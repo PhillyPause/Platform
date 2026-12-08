@@ -109,7 +109,7 @@ What answers Cloudflare's Security Insights scan, and where each one is set:
 | Always Use HTTPS | On | Cloudflare, SSL/TLS, Edge Certificates. The app cannot do it: Cloudflare reaches it over HTTPS whatever the reader used |
 | Minimum TLS version | TLS 1.2 | Cloudflare, same page |
 | HSTS | One year, no subdomains, no preload | The app (`AddHsts` in `Program.cs`), so Cloudflare's own HSTS stays off. `UseForwardedHeaders` must come before `UseHsts`, or no header is ever sent |
-| `security.txt` | `/.well-known/security.txt` | The app (`SecurityTxt.cs`); its `Expires` is always a year ahead |
+| `security.txt` | Contact `support@`, Canonical on the apex, `en` | Cloudflare, Security, Settings, Security.txt, which answers `/.well-known/security.txt` at the edge for both hosts; the scan looks only at this setting. Its `Expires` is fixed: **renew it before 7 December 2027**, a year at a time. The app serves the same file (`SecurityTxt.cs`, always a year ahead) if the setting is ever switched off |
 | DMARC | `v=DMARC1; p=quarantine; pct=100;` | Cloudflare DNS, `_dmarc` TXT. Google Workspace (the apex) and Resend (`mail.`) both sign with DKIM on the domain, so our own mail passes. A new service that sends as `@phillypause.org` needs its DKIM record first, or its mail lands in spam |
 | Bot Fight Mode | Off, on purpose | It challenges machines the free plan cannot exempt: mail providers posting one-click unsubscribes and calendar apps fetching `.ics` feeds |
 
