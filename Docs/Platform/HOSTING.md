@@ -102,6 +102,17 @@ Two things to keep true:
 - `Program.cs` honours `X-Forwarded-Proto`, which is what makes that redirect
   see the real scheme through two proxies rather than looping.
 
+What answers Cloudflare's Security Insights scan, and where each one is set:
+
+| Setting | Value | Where |
+|---|---|---|
+| Always Use HTTPS | On | Cloudflare, SSL/TLS, Edge Certificates. The app cannot do it: Cloudflare reaches it over HTTPS whatever the reader used |
+| Minimum TLS version | TLS 1.2 | Cloudflare, same page |
+| HSTS | One year, no subdomains, no preload | The app (`AddHsts` in `Program.cs`), so Cloudflare's own HSTS stays off. `UseForwardedHeaders` must come before `UseHsts`, or no header is ever sent |
+| `security.txt` | `/.well-known/security.txt` | The app (`SecurityTxt.cs`); its `Expires` is always a year ahead |
+| DMARC | `v=DMARC1; p=quarantine; pct=100;` | Cloudflare DNS, `_dmarc` TXT. Google Workspace (the apex) and Resend (`mail.`) both sign with DKIM on the domain, so our own mail passes. A new service that sends as `@phillypause.org` needs its DKIM record first, or its mail lands in spam |
+| Bot Fight Mode | Off, on purpose | It challenges machines the free plan cannot exempt: mail providers posting one-click unsubscribes and calendar apps fetching `.ics` feeds |
+
 ## ManyHands
 
 ManyHands is served by this same component, so the spec has one ingress rule
