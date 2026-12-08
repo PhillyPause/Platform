@@ -1,6 +1,7 @@
 using ManyHands.Data;
 using Syncfusion.Blazor;
 using Microsoft.AspNetCore.HttpOverrides;
+using Website.Portal;
 using Website.Portal.Act;
 using Website.Portal.Components;
 using Website.Portal.Volunteer;
@@ -70,6 +71,11 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
     options.KnownProxies.Clear();
 });
 
+// A year, the length scanners and the preload list look for. Subdomains are
+// left out: mail.phillypause.org and the rest serve no web pages of ours.
+builder.Services.AddHsts(options => options.MaxAge = TimeSpan.FromDays(365));
+builder.Services.AddSingleton(TimeProvider.System);
+
 var app = builder.Build();
 
 if (manyHandsEnabled)
@@ -78,6 +84,10 @@ if (manyHandsEnabled)
     // nothing else can be migrating at the same time.
     app.Services.MigrateManyHands();
 }
+
+// First, so everything after it sees the scheme the reader used. HSTS is only
+// sent on HTTPS, so behind the proxy it is never sent until this has run.
+app.UseForwardedHeaders();
 
 if (app.Environment.IsDevelopment())
 {
@@ -88,8 +98,6 @@ else
     app.UseExceptionHandler("/Error", createScopeForErrors: true);
     app.UseHsts();
 }
-
-app.UseForwardedHeaders();
 
 // Only in production: locally the site runs on plain HTTP by default, and
 // redirecting with no HTTPS port bound just logs a warning on every request.
@@ -120,6 +128,7 @@ app.UseAntiforgery();
 
 app.MapStaticAssets();
 app.MapDefaultEndpoints();
+app.MapSecurityTxt();
 
 if (manyHandsEnabled)
 {
