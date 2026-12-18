@@ -24,6 +24,8 @@
 
     <link rel="icon" href="@Assets["phillypause-logo.svg"]" type="image/svg+xml" />
     <meta name="theme-color" content="#043464" />
+    @* So a feed reader given any page finds the events feed. *@
+    <link rel="alternate" type="application/rss+xml" title="@Website.Portal.Feeds.EventsFeed.Title" href="@Website.Portal.Feeds.EventsFeed.Path" />
     <ImportMap />
     @if (_renderMode is not null)
     {

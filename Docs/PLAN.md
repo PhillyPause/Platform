@@ -383,7 +383,7 @@ flipped, a runbook in [`HOSTING.md`](Platform/HOSTING.md). The front page's Next
 stays hand-edited.
 
 **P5 — The originals**
-`/act/congress` delegation data, `/pennsylvania`, press kit, RSS, generated OG
+`/act/congress` delegation data, `/pennsylvania`, press kit, generated OG
 images per page.
 
 P2 is the long pole. P1 is a day. P0 is a conversation.

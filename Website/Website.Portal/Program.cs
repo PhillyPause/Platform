@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Website.Portal;
 using Website.Portal.Act;
 using Website.Portal.Components;
+using Website.Portal.Feeds;
 using Website.Portal.Volunteer;
 using Website.Content;
 
@@ -129,6 +130,8 @@ app.UseAntiforgery();
 app.MapStaticAssets();
 app.MapDefaultEndpoints();
 app.MapSecurityTxt();
+app.MapSitemap();
+app.MapEventsFeed();
 
 if (manyHandsEnabled)
 {

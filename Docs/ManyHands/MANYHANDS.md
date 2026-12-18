@@ -119,7 +119,10 @@ their own pages. Helpers that are not components live in
 Endpoints that are not pages: `/volunteer/calendar.ics`,
 `/volunteer/calendar/{key}.ics`, `/volunteer/me/export.json`, and
 `/volunteer/unsubscribe/{key}/one-click`, which a mail client's own
-unsubscribe button posts to with no token (RFC 8058).
+unsubscribe button posts to with no token (RFC 8058). The site's own
+`/rss.xml` and `/sitemap.xml` (`Website.Portal/Feeds`) carry the published
+activities still to come, newest published first in the feed; with
+ManyHands off the feed is empty and the sitemap lists the other pages.
 
 Three things about signing in:
 
