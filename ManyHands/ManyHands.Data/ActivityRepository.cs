@@ -74,6 +74,30 @@ public sealed class ActivityRepository(NpgsqlDataSource db)
         return rows.Select(ToItem).ToList();
     }
 
+    /// <summary>
+    /// What the RSS feed and the sitemap carry: the same activities as the
+    /// events list, newest published first, as a feed reader expects.
+    /// Activities published before <c>published_at</c> existed count from
+    /// when they were created, as 0004 recorded them.
+    /// </summary>
+    public async Task<IReadOnlyList<ActivityFeedItem>> GetFeedAsync(int limit = 100, CancellationToken ct = default)
+    {
+        await using var conn = await db.OpenConnectionAsync(ct);
+        var rows = await conn.QueryAsync<ActivityFeedItem>(new CommandDefinition(
+            """
+            SELECT a.id, a.title, a.slug, a.description, a.location, a.starts_at,
+                   COALESCE(a.published_at, a.created_at) AS published_at
+            FROM activities a
+            WHERE a.is_published
+              AND (a.ends_at IS NULL OR a.ends_at > now())
+            ORDER BY published_at DESC, a.id
+            LIMIT @limit
+            """,
+            new { limit },
+            cancellationToken: ct));
+        return rows.AsList();
+    }
+
     /// <summary>One published activity, or null for a draft or an unknown id.</summary>
     public async Task<ActivityListItem?> GetPublishedByIdAsync(Guid id, CancellationToken ct = default)
     {

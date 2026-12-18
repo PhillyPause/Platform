@@ -64,6 +64,18 @@ public sealed record ActivityListItem(
     public int? SpotsRemaining => Capacity is int cap ? Math.Max(0, cap - SignupCount) : null;
 }
 
+/// <summary>One item in the site's RSS feed and sitemap: a published activity that has not finished.</summary>
+public sealed record ActivityFeedItem(
+    Guid Id,
+    string Title,
+    /// <summary>Its readable address: <see cref="ManyHandsPaths.Activity"/>.</summary>
+    string Slug,
+    string? Description,
+    string? Location,
+    DateTimeOffset? StartsAt,
+    /// <summary>When it was first published: what a feed reader sorts by.</summary>
+    DateTimeOffset PublishedAt);
+
 /// <summary>One row on the members page.</summary>
 public sealed record Member(
     Guid Id,
