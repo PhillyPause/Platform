@@ -1,0 +1,18 @@
+# The signs, each printed at 18 x 24 inches and as four letter sheets to tape
+# together. A line is its words, "||" for the pause bars, or "___" for space
+# to write in. Style: amber, navy, cream, outline (to color in) or blank.
+# Seven words at most: people read a sign walking past it.
+- { name: regulate-ai-now, title: "Regulate AI Now!!", style: amber, lines: ["Regulate", "AI", "now!!"] }
+- { name: philly-says-pause, title: "Philly Says Pause", style: amber, lines: ["||", "Philly says", "Pause"] }
+- { name: stop-the-race, title: "Stop the AI Death Race", style: navy, lines: ["Stop", "the AI", "death race"] }
+- { name: we-the-people, title: "We the People Say Pause", style: cream, lines: ["We the", "people", "say pause"] }
+- { name: humans-in-charge, title: "Keep Humans in Charge", style: navy, lines: ["Keep", "humans", "in charge"] }
+- { name: prove-its-safe, title: "Prove It's Safe First", style: amber, lines: ["Prove", "it’s safe", "first"] }
+- { name: laws-not-promises, title: "AI Needs Laws, Not Promises", style: navy, lines: ["AI needs", "laws,", "not promises"] }
+- { name: too-fast, title: "72% Say AI Is Moving Too Fast", style: cream, lines: ["72%", "say AI is", "moving too fast"], note: "Pew Research Center survey of 5,273 U.S. adults, October 2026" }
+- { name: jobs, title: "Protect Philly Jobs", style: amber, lines: ["Protect", "Philly", "jobs"] }
+- { name: kids, title: "Protect Our Kids", style: cream, lines: ["Protect", "our", "kids"] }
+- { name: data-centers, title: "Data Centers: Pay Your Share", style: navy, lines: ["Data centers:", "pay your", "share"] }
+- { name: harrisburg, title: "Harrisburg: Pass an AI Safety Law", style: cream, lines: ["Harrisburg:", "pass an AI", "safety law"] }
+- { name: here-because, title: "I'm Here Because (write your own)", style: blank, lines: ["I’m here", "because", "___"] }
+- { name: color-in, title: "Kids Say Pause (color it in)", style: outline, lines: ["Kids say", "||", "Pause"] }
