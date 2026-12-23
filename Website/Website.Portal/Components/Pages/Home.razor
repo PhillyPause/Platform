@@ -14,6 +14,7 @@
 @inject NavigationManager Navigation
 @inject IConfiguration Configuration
 @inject ContentStore Content
+@inject TimeProvider Clock
 
 @* The home page, as a broadsheet front: masthead and nav, the lead story on
    the July 2026 incident, and the dialogs: watch, speakers, past events,
@@ -91,6 +92,16 @@ else
      hang off general-sibling selectors, which skip over it. *@
   <AccountBar />
 
+  @if (RallyAhead)
+  {
+    <RallyBanner ManyHandsOn="ManyHandsOn" />
+  }
+
+  @* Everything under the banner, so that the phone's rally bar, which sticks
+     to the bottom of this and not of the page, appears only once the banner
+     has been scrolled past. *@
+  <div class="underbanner">
+
   @* The front: masthead, nav, lead story and the event box, laid out as one
      grid in broadsheet.css (three columns, then two, then one) rather than
      with fixed offsets, so nothing can slide under anything else. *@
@@ -109,6 +120,10 @@ else
     </div>
 
     <nav class="navband" aria-label="Sections">
+      @if (RallyAhead)
+      {
+        <a class="navlink navrally" href="@RallyFormUrl">Rally</a>
+      }
       <label class="navlink navwatch" for="watch-open"><svg width="9" height="10" viewBox="0 0 9 10" aria-hidden="true"><path d="M0 0 9 5 0 10z" fill="currentColor"></path></svg>Watch</label>
       <label class="navlink" for="primer-open">Learn</label>
       <label class="navlink" for="volunteer-open">Volunteer</label>
@@ -151,7 +166,7 @@ else
         <div style="font-size: 14px; font-weight: 600; color: #AE2012; margin-top: 4px">Noon &ndash; 1:30 pm</div>
 
         <div style="margin-top: 13px; padding-top: 13px; border-top: 1px solid #CFC7B6">
-          <div style="font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 800; letter-spacing: -0.01em">Philly Says Pause</div>
+          <div style="font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 800; letter-spacing: -0.01em">@Rally.Name</div>
           <div style="font-size: 13px; font-weight: 600; color: #AE2012; margin-top: 2px">Stop the AI death race</div>
           <p style="font-size: 13px; line-height: 1.55; color: #4A443A; margin: 6px 0 0">AI is being developed at an ever faster pace, and our government has neither regulated the industry nor required safeguards. We will demand an immediate pause on building artificial superintelligence, and a treaty with China to keep it paused until it can be made safe.</p>
           <p style="font-size: 13px; line-height: 1.55; color: #4A443A; margin: 8px 0 0">Corporate profits must not come before the safety of humanity. Hear from AI safety experts, and make your voice heard on the most important issue of our lifetime.</p>
@@ -162,9 +177,16 @@ else
           <a href="https://www.google.com/maps/search/?api=1&amp;query=15th+and+Market+Streets+Philadelphia+PA" target="_blank" rel="noopener" style="text-decoration: none; color: #4A443A">15th &amp; Market Streets, Philadelphia</a>
           <div style="margin-top: 7px; font-weight: 600; color: #15110C">Open to the public</div>
           @* RSVPs are ManyHands signups: the rally is published as an activity
-             under /team, and Events is where people say they are coming. Off,
-             Join us is the nearest thing. *@
-          <div>RSVP recommended &mdash; <label class="boxlink" for="@(ManyHandsOn ? "events-open" : "join-open")">@(ManyHandsOn ? "sign up" : "join us")</label></div>
+             under /team, and the banner is where people say they are coming.
+             Off, Join us is the nearest thing. *@
+          @if (RallyAhead && ManyHandsOn)
+          {
+            <div>RSVP recommended &mdash; <a class="boxlink" href="@RallyFormUrl">sign up</a></div>
+          }
+          else
+          {
+            <div>RSVP recommended &mdash; <label class="boxlink" for="@(ManyHandsOn ? "events-open" : "join-open")">@(ManyHandsOn ? "sign up" : "join us")</label></div>
+          }
         </div>
 
         <div style="margin-top: 13px; padding-top: 13px; border-top: 1px solid #CFC7B6">
@@ -342,6 +364,15 @@ else
     </div>
   </div>
 
+  @if (RallyAhead)
+  {
+    <div class="rallybar">
+      <span>Rally &middot; Sat, Jan 30, noon<br>City Hall</span>
+      <a href="@RallyFormUrl">I&rsquo;ll be there</a>
+    </div>
+  }
+  </div>
+
   @* Watch. Opens by itself on a reader's first visit, and from the nav after
      that (wwwroot/watch.js). It never autoplays: the poster is a plain link to
      the video on YouTube, which the script turns into an embedded player only
@@ -359,7 +390,7 @@ else
 
         <div class="watchframe">
           <a class="watchposter" href="https://www.youtube.com/watch?v=@VideoId" target="_blank" rel="noopener"
-             data-watch-play data-video="@VideoId" data-title="@VideoTitle">
+             data-watch-play data-watch-hold="@RallyAhead" data-video="@VideoId" data-title="@VideoTitle">
             <span class="watchkicker">Start here &middot; @VideoLength</span>
             <span class="watchtitle">@VideoTitle</span>
             <span class="watchplay" aria-hidden="true"><svg width="26" height="30" viewBox="0 0 9 10"><path d="M0 0 9 5 0 10z" fill="currentColor"></path></svg></span>
@@ -904,6 +935,15 @@ else
 
     // Set by KioskSite.razor: this page as the table's screen frames it.
     [Parameter] public bool Framed { get; set; }
+
+    // Not on the table's screen, which has its own way to join.
+    private bool RallyAhead => !Framed && Rally.IsAhead(Clock.GetUtcNow());
+
+    // In full rather than a bare #anchor, which <base> would strip of its
+    // tracking code.
+    private string RallyFormUrl => TrackingCode.Append("/", TrackingCode.Normalize(HttpContext?.Request.Query[TrackingCode.QueryName])) + "#" + Rally.Anchor;
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
     private bool EventsOpen => ManyHandsOn && IsAt(ManyHandsPaths.Events);
 

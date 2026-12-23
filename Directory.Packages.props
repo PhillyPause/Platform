@@ -40,7 +40,7 @@
          parsed at runtime (PLAN.md 2.3). Markdig ships the YAML frontmatter
          extension; YamlDotNet reads the block it hands back. -->
     <PackageVersion Include="Markdig" Version="1.4.1" />
-    <PackageVersion Include="YamlDotNet" Version="18.1.0" />
+    <PackageVersion Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
 
   <ItemGroup Label="ManyHands">

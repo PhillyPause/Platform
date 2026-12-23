@@ -1,0 +1,113 @@
+@inject ActivityRepository Activities
+@inject SignupRepository Signups
+@inject FormThrottle Throttle
+@inject ILogger<RallyForm> Logger
+
+@* Registering for the rally from the front page: a name and an email, the
+   same signup as the activity's own page makes (ActivityPage), so the
+   details, the reminder and the roster all follow. Posts to the front page,
+   which answers in the form's place. *@
+
+@if (_done is not null)
+{
+    <div class="rsvp-done" role="status">
+        <p class="rsvp-done-head">@_done</p>
+        <p>Bring a friend: <b>phillypause.org</b> is all they need.</p>
+    </div>
+}
+else if (_activity is null)
+{
+    @* Unpublished, or the database is out of reach. The rally is still on. *@
+    <p class="rsvp-note">Free and open to everyone. You do not need to register: just come.</p>
+}
+else
+{
+    <EditForm Model="Input" FormName="rally" OnValidSubmit="RegisterAsync" action="@(TrackingCode.Append("/", Source) + "#" + Rally.Anchor)" class="rsvp-form">
+        <DataAnnotationsValidator />
+        <label>
+            <span>Your name</span>
+            <InputText @bind-Value="Input!.DisplayName" autocomplete="name" maxlength="100" />
+        </label>
+        <label>
+            <span>Email</span>
+            <InputText @bind-Value="Input!.Email" type="email" autocomplete="email" required maxlength="254" />
+        </label>
+        <button type="submit">I&rsquo;ll be there</button>
+        <div class="rsvp-note">
+            <ValidationMessage For="() => Input!.Email" />
+            @if (_refused is not null)
+            {
+                <p class="rsvp-error" role="alert">@_refused</p>
+            }
+            Free and open to everyone. We email you the details and a reminder the day before.
+            Questions? <a href="mailto:rally@@phillypause.org?subject=Rally%20question">rally@@phillypause.org</a>
+        </div>
+    </EditForm>
+}
+
+@code {
+    [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromForm(FormName = "rally")] private RallyInput? Input { get; set; }
+
+    // The flyer or partner link that brought them (?src=flyer-jobs).
+    private string? Source => TrackingCode.Normalize(HttpContext.Request.Query[TrackingCode.QueryName]);
+
+    private ActivityListItem? _activity;
+    private string? _done;
+    private string? _refused;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Input ??= new();
+        try
+        {
+            _activity = await Activities.GetPublishedBySlugAsync(Rally.Slug);
+        }
+        catch (Exception e) when (e is Npgsql.NpgsqlException or TimeoutException)
+        {
+            // The front page never fails for want of ManyHands (CLAUDE.md).
+            Logger.LogWarning(e, "The rally form is left out: the database is unreachable");
+        }
+    }
+
+    private async Task RegisterAsync()
+    {
+        if (_activity is null) return;
+
+        if (!Throttle.AllowPublicWrite(HttpContext))
+        {
+            _refused = "That is a lot of signups from one place. Wait a few minutes and try again.";
+            return;
+        }
+
+        switch (await Signups.SignUpAsync(_activity.Id, Input!.DisplayName ?? string.Empty, Input.Email, [], referral: Source))
+        {
+            case SignupResult.Ok { AlreadySignedUp: true }:
+                _done = "You were already down for this one. See you at City Hall!";
+                break;
+            case SignupResult.Ok { Status: SignupStatus.Waitlisted }:
+                _done = "You are on the waitlist. We will email you if a place opens.";
+                break;
+            case SignupResult.Ok:
+                _done = "You are in! The details are on their way to your inbox.";
+                break;
+            case SignupResult.InvalidEmail:
+                _refused = "That does not look like an email address.";
+                break;
+            default:
+                _refused = "Registering has closed.";
+                break;
+        }
+    }
+
+    private sealed class RallyInput
+    {
+        [StringLength(100)]
+        public string? DisplayName { get; set; }
+
+        [Required(ErrorMessage = "We need an email to send you the details.")]
+        [StringLength(254)]
+        public string Email { get; set; } = string.Empty;
+    }
+}

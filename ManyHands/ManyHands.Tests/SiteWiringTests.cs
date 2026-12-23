@@ -14,7 +14,7 @@ namespace ManyHands.Tests;
 public sealed class SiteWiringTests(DatabaseFixture db) : IAsyncLifetime
 {
     private const string StaticEventDay = "Saturday 30 January";
-    private const string StaticEventName = "Philly Says Pause";
+    private const string StaticEventName = "Regulate AI Now!!";
 
     private PortalFactory _portal = null!;
 
@@ -39,15 +39,6 @@ public sealed class SiteWiringTests(DatabaseFixture db) : IAsyncLifetime
 
         home.Should().Contain(StaticEventDay).And.Contain(StaticEventName)
             .And.NotContain("Tomorrow's leafleting");
-    }
-
-    /// <summary>RSVPs for the hand-written event are ManyHands signups, so its RSVP link opens Events.</summary>
-    [Fact]
-    public async Task The_next_events_RSVP_opens_events()
-    {
-        var home = await _portal.Browser().GetStringAsync("/");
-
-        home.Should().Contain("<label class=\"boxlink\" for=\"events-open\">sign up</label>");
     }
 
     [Fact]
