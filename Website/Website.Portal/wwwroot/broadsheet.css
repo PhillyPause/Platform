@@ -153,6 +153,139 @@ a:hover { color: #15110C; }
 .broadsheet .account-bar { margin-bottom: 24px; }
 .broadsheet .account-bar-inner { max-width: 1180px; padding-inline: 32px; }
 
+/* The rally banner (RallyBanner.razor): the poster's amber, navy and cream,
+   and its two display faces, above the paper. Its own colours throughout, so
+   it reads as the poster and the front beneath it stays the paper. */
+.rally, .rsvp, .rallybar, .navrally { --amber: #FFA72D; --navy: #062F55; --cream: #FFF8E9; }
+.broadsheet:has(.rally) .account-bar { margin-bottom: 0; }
+.rally { background: var(--amber); color: var(--navy); overflow: hidden; }
+.rally p, .rsvp p, .rsvp h2 { margin: 0; }
+.rally-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(330px, 44%, 640px);
+  gap: 26px;
+  align-items: end;
+  padding-left: max(32px, calc((100% - 1180px) / 2 + 32px));
+}
+.rally-copy { align-self: center; container-type: inline-size; padding: 28px 0; }
+.rally-kicker, .rally-when {
+  font-family: Montserrat, sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.rally-kicker {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 3px solid var(--navy);
+  font-size: clamp(11px, 2.5cqi, 15px);
+  letter-spacing: 0.08em;
+}
+.rally .rally-name {
+  margin: 12px 0 14px;
+  font-family: Oswald, Impact, sans-serif;
+  font-size: min(132px, 22cqi);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.012em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.rally-when { font-size: min(21px, 4.9cqi); letter-spacing: 0.04em; }
+.rally-art { align-self: stretch; min-height: clamp(300px, 34vw, 440px); background: right bottom / cover no-repeat; }
+
+.rsvp { background: var(--navy); color: var(--cream); scroll-margin-top: 0; }
+.rsvp-in {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 20px 32px 22px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 34px;
+  align-items: center;
+}
+.rsvp .rsvp-head {
+  color: var(--amber);
+  font: 700 28px/1.1 Oswald, Impact, sans-serif;
+  text-transform: uppercase;
+}
+.rsvp .rsvp-where { margin-top: 6px; font-size: 14.5px; line-height: 1.5; }
+.rsvp-form { display: grid; grid-template-columns: 1fr 1.25fr auto; gap: 10px; align-items: end; }
+.rsvp-form label > span { display: block; margin-bottom: 4px; font-size: 13px; font-weight: 600; }
+.rsvp-form input {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 0;
+  background: #FFF;
+  color: #15110C;
+  font: 16px Archivo, sans-serif;
+}
+.rsvp-form button, .rallybar a {
+  border: 0;
+  background: var(--amber);
+  color: var(--navy);
+  font-family: Oswald, Impact, sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-decoration: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.rsvp-form button { height: 48px; padding: 0 26px; font-size: 20px; }
+.rsvp-form button:hover, .rallybar a:hover { background: var(--cream); color: var(--navy); }
+.rsvp-form :focus-visible, .rallybar a:focus-visible { outline: 3px solid var(--cream); outline-offset: 2px; }
+.rsvp-note { font-size: 13px; line-height: 1.5; }
+.rsvp-form .rsvp-note { grid-column: 1 / -1; }
+.rsvp-note a, .rsvp-link { color: var(--amber); font-weight: 600; cursor: pointer; }
+.rsvp-error, .rsvp .validation-message { color: var(--amber); font-size: 15px; font-weight: 700; }
+.rsvp .rsvp-done-head { margin-bottom: 4px; color: var(--amber); font: 700 26px/1.2 Oswald, Impact, sans-serif; }
+
+.navrally, .navrally:hover, .navrally:focus-visible { background: var(--amber); color: var(--navy); text-decoration: none; }
+.navband .navlink.navrally { margin-left: 0; margin-right: 4px; padding-inline: 11px; }
+.navband:has(.navrally) .navlink { padding-inline: 11px; }
+
+/* The phone's rally bar. Sticky inside .underbanner, so it cannot rise over
+   the banner's own form, and gone once the reader has registered. */
+.rallybar { display: none; }
+@media (max-width: 759px) {
+  .rally-in { display: block; padding: 0; }
+  .rally-copy { margin: 0 20px; padding: 16px 0 10px; }
+  .rally .rally-name { margin: 8px 0; font-size: min(132px, 23.5cqi); }
+  .rally-kicker { padding-bottom: 7px; border-width: 2px; font-size: 12.5px; letter-spacing: 0.05em; }
+  .rally-city { display: none; }
+  .rally-art { min-height: 0; height: clamp(165px, 45vw, 400px); background-position: center 42%; }
+  .rsvp-in { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 16px 20px 18px; }
+  .rsvp-form { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .navband .navlink.navrally { margin: 0; padding-inline: 4px; }
+  .navband:has(.navrally) { grid-template-columns: repeat(4, minmax(0, 1fr)); letter-spacing: 0.04em; }
+  .navband:has(.navrally) .navlink { padding-inline: 2px; }
+  .navband:has(.navrally) > :nth-child(4) { border-bottom: 1px solid #CFC7B6; }
+  .navband:has(.navrally) .joinbtn { grid-column: span 2; }
+  .rallybar {
+    position: sticky;
+    bottom: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 14px calc(9px + env(safe-area-inset-bottom));
+    background: var(--navy);
+    color: var(--cream);
+    border-top: 4px solid var(--amber);
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .rallybar a { padding: 10px 18px; font-size: 18px; }
+  .broadsheet:has(.rsvp-done) .rallybar { display: none; }
+}
+
 .front {
   max-width: 1180px;
   margin: 0 auto;

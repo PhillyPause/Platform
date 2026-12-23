@@ -21,5 +21,10 @@ the master drawn at full size on white by headless Chrome, trimmed to the
 artwork and scaled to 280 pixels wide, twice the width the email shows it
 at. Change the master, and make it again the same way.
 
+The rally banner's picture, `wwwroot/img/rally.webp`, is the art panel of the
+"Regulate AI Now!!" flyer, and the banner's amber `#FFA72D`, navy `#062F55`
+and cream `#FFF8E9` are the flyer's own, as are Oswald and Montserrat.
+`Rally.cs` holds its name and times; it comes down by itself when it ends.
+
 The retired logo, PauseAI US's mark with a Liberty Bell flag, never goes
 in `Brand/` or anywhere else in the repo (CLAUDE.md).

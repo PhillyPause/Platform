@@ -5,6 +5,7 @@
 
    1. It opens the dialog once, on a reader's first visit. Remembered per video
       id, so when the video changes it is offered once more, and never again.
+      Not while a rally leads the page: data-watch-hold keeps it shut.
    2. It swaps the poster for the player when pressed. The poster is a real
       link to the video on YouTube, so without this script it still works, in
       a new window. With it, nothing loads from YouTube until that press.
@@ -44,6 +45,10 @@ function introduceOnce() {
   // Not the home page, or the reader already has a dialog open (a restored
   // back-navigation can bring one back checked).
   if (!toggle || !poster || !none?.checked) return;
+
+  // The rally has the front page to itself until it is over (Rally.cs).
+  // Not marked as seen, so the video is still offered afterwards.
+  if (poster.hasAttribute('data-watch-hold')) return;
 
   const key = SEEN_PREFIX + poster.dataset.video;
   try {

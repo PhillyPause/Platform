@@ -1,0 +1,39 @@
+@using Website.Portal.Volunteer
+@using Website.Portal.Components.Volunteer
+@inject TimeProvider Clock
+
+@* The rally poster, across the top of the front page: its art, its words and
+   its colours (Docs/Outreach/BRAND.md), with registering built in, because
+   the flyers' QR codes open the front page, mostly on a phone. Home shows it
+   while the rally is still ahead (Rally). *@
+
+<section class="rally" aria-labelledby="rally-head">
+    <div class="rally-in">
+        <div class="rally-copy">
+            <p class="rally-kicker"><span><span class="rally-city">Philadelphia </span>AI Safety Rally</span> <span>@Rally.Countdown(Clock.GetUtcNow())</span></p>
+            <h2 id="rally-head" class="rally-name">Regulate<br> AI Now!!</h2>
+            <p class="rally-when">Jan 30 <span aria-hidden="true">&#9733;</span> Noon <span aria-hidden="true">&#9733;</span> City Hall</p>
+        </div>
+        <div class="rally-art" role="img" aria-label="Three Philadelphians looking up, with City Hall and the skyline behind them" style="background-image: url('@Assets["img/rally.webp"]')"></div>
+    </div>
+</section>
+<section class="rsvp" id="@Rally.Anchor" aria-labelledby="rsvp-head">
+    <div class="rsvp-in">
+        <div>
+            <h2 id="rsvp-head" class="rsvp-head">Join us at City Hall</h2>
+            <p class="rsvp-where">Saturday, January 30, 2027 &middot; Noon&ndash;1:30&nbsp;pm<br>Southwest Plaza, 15th &amp; Market Streets</p>
+        </div>
+        @if (ManyHandsOn)
+        {
+            <RallyForm />
+        }
+        else
+        {
+            <p class="rsvp-note">Free and open to everyone. <label class="rsvp-link" for="join-open">Join us</label> to hear more.</p>
+        }
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public bool ManyHandsOn { get; set; }
+}
