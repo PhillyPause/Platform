@@ -1,0 +1,47 @@
+@using System.Globalization
+@inject TimeProvider Clock
+@inject IWebHostEnvironment Environment
+
+@* What the Downloads dialog holds: Downloads.cs, a group at a time. The
+   addresses are the plain ones rather than fingerprinted, so a link somebody
+   passes on keeps working when a file is replaced. *@
+
+@{ var groups = Downloads.Available(Clock.GetUtcNow()); }
+
+@foreach (var group in groups)
+{
+    <section class="dlgroup">
+        <h2>@group.Title</h2>
+        <p class="joinlede">@group.Note</p>
+        <ul class="dlitems">
+            @foreach (var item in group.Items)
+            {
+                <li class="dlitem">
+                    <img src="@item.PictureHref" width="360" height="466" loading="lazy" alt="">
+                    <div>
+                        <h3>@item.Title</h3>
+                        <p>@item.About</p>
+                        <div class="dlfiles">
+                            @foreach (var file in item.Files)
+                            {
+                                <a class="dlfile" href="@file.Href" download="@file.Name" aria-label="@($"Download {item.Title}, {file.Label}, {file.Kind}")">
+                                    <span>@file.Label</span> <span class="dlsize">@file.Kind, @Size(file)</span>
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </li>
+            }
+        </ul>
+    </section>
+}
+@if (groups.Count is 0)
+{
+    <p class="joinlede">Nothing to download just now.</p>
+}
+
+@code {
+    private string Size(Downloads.File file) =>
+        (Environment.WebRootFileProvider.GetFileInfo(file.Href).Length / 1_000_000d)
+            .ToString("0.0", CultureInfo.InvariantCulture) + " MB";
+}
