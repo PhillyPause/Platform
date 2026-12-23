@@ -84,6 +84,13 @@ services:
         scope: RUN_TIME
         value: "true"
 
+      # The organizers' app (MANYHANDS.md section 5): without it, a trial banner.
+      # Encrypted by App Platform; only the EV[...] form is committed.
+      - key: SYNCFUSION_LICENSE_KEY
+        scope: RUN_TIME
+        type: SECRET
+        value: EV[1:sO4zS1GfLGD/MkEvf0/l360dSum4Cwh1:AQoveUwyTdqIaAH2JAytaanIGQSL8IlcYE1X42SoG0DafzBHMCGbV81p3HmwXCpV8e72u89crQH9QozzHJaOGdVbN6OtaSECD060AcmnVgfHaHpJom7olr4fGfJpe5Bbc+FcZg==]
+
       # The first admin: an admin the first time they sign in.
       - key: ManyHands__Admins__0
         scope: RUN_TIME
