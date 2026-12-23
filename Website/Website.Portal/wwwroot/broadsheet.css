@@ -162,12 +162,14 @@ a:hover { color: #15110C; }
 .rally p, .rsvp p, .rsvp h2 { margin: 0; }
 .rally-in {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(330px, 44%, 640px);
+  grid-template-columns: minmax(0, 1fr) 46%;
   gap: 26px;
   align-items: end;
-  padding-left: max(32px, calc((100% - 1180px) / 2 + 32px));
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 32px;
 }
-.rally-copy { align-self: center; container-type: inline-size; padding: 28px 0; }
+.rally-copy { position: relative; z-index: 1; align-self: center; container-type: inline-size; padding: 28px 0; }
 .rally-kicker, .rally-when {
   font-family: Montserrat, sans-serif;
   font-weight: 700;
@@ -194,7 +196,27 @@ a:hover { color: #15110C; }
   white-space: nowrap;
 }
 .rally-when { font-size: min(21px, 4.9cqi); letter-spacing: 0.04em; }
-.rally-art { align-self: stretch; min-height: clamp(300px, 34vw, 440px); background: right bottom / cover no-repeat; }
+/* The people keep to the content's width; the sun behind them is background,
+   and runs on to the edge of the window. Sized by the picture's own width, so
+   it stays behind their heads. */
+.rally-art { --sun-y: 64cqw; position: relative; isolation: isolate; container-type: inline-size; }
+.rally-art img { display: block; width: 100%; height: auto; }
+.rally-art::before, .rally-art::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 57cqw;
+  top: var(--sun-y);
+  translate: -50% -50%;
+  border-radius: 50%;
+}
+.rally-art::before { width: 112cqw; height: 112cqw; background: #FFEDC6; }
+.rally-art::after {
+  width: 5000px;
+  height: 5000px;
+  background: repeating-conic-gradient(from -33.6deg, #FFEDC6 0 3.4deg, transparent 3.4deg 18.5deg);
+  mask: conic-gradient(from -36deg, #000 0 130deg, transparent 130deg);
+}
 
 .rsvp { background: var(--navy); color: var(--cream); scroll-margin-top: 0; }
 .rsvp-in {
@@ -258,7 +280,8 @@ a:hover { color: #15110C; }
   .rally .rally-name { margin: 8px 0; font-size: min(132px, 23.5cqi); }
   .rally-kicker { padding-bottom: 7px; border-width: 2px; font-size: 12.5px; letter-spacing: 0.05em; }
   .rally-city { display: none; }
-  .rally-art { min-height: 0; height: clamp(165px, 45vw, 400px); background-position: center 42%; }
+  .rally-art { --sun-y: 50cqw; height: clamp(165px, 45vw, 400px); overflow: hidden; }
+  .rally-art img { height: 100%; object-fit: cover; object-position: center 42%; }
   .rsvp-in { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 16px 20px 18px; }
   .rsvp-form { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .navband .navlink.navrally { margin: 0; padding-inline: 4px; }
