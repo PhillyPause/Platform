@@ -156,7 +156,7 @@ a:hover { color: #15110C; }
 /* The rally banner (RallyBanner.razor): the poster's amber, navy and cream,
    and its two display faces, above the paper. Its own colours throughout, so
    it reads as the poster and the front beneath it stays the paper. */
-.rally, .rsvp, .rallybar, .navrally { --amber: #FFA72D; --navy: #062F55; --cream: #FFF8E9; }
+.rally, .rsvp, .rallybar { --amber: #FFA72D; --navy: #062F55; --cream: #FFF8E9; }
 .broadsheet:has(.rally) .account-bar { margin-bottom: 0; }
 .rally { background: var(--amber); color: var(--navy); overflow: hidden; }
 .rally p, .rsvp p, .rsvp h2 { margin: 0; }
@@ -267,10 +267,6 @@ a:hover { color: #15110C; }
 .rsvp-error, .rsvp .validation-message { color: var(--amber); font-size: 15px; font-weight: 700; }
 .rsvp .rsvp-done-head { margin-bottom: 4px; color: var(--amber); font: 700 26px/1.2 Oswald, Impact, sans-serif; }
 
-.navrally, .navrally:hover, .navrally:focus-visible { background: var(--amber); color: var(--navy); text-decoration: none; }
-.navband .navlink.navrally { margin-left: 0; margin-right: 4px; padding-inline: 11px; }
-.navband:has(.navrally) .navlink { padding-inline: 11px; }
-
 /* The phone's rally bar. Sticky inside .underbanner, so it cannot rise over
    the banner's own form, and gone once the reader has registered. */
 .rallybar { display: none; }
@@ -284,11 +280,6 @@ a:hover { color: #15110C; }
   .rally-art img { height: 100%; object-fit: cover; object-position: center 42%; }
   .rsvp-in { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 16px 20px 18px; }
   .rsvp-form { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .navband .navlink.navrally { margin: 0; padding-inline: 4px; }
-  .navband:has(.navrally) { grid-template-columns: repeat(4, minmax(0, 1fr)); letter-spacing: 0.04em; }
-  .navband:has(.navrally) .navlink { padding-inline: 2px; }
-  .navband:has(.navrally) > :nth-child(4) { border-bottom: 1px solid #CFC7B6; }
-  .navband:has(.navrally) .joinbtn { grid-column: span 2; }
   .rallybar {
     position: sticky;
     bottom: 0;

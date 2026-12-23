@@ -5,7 +5,7 @@ namespace Website.Portal;
 /// <summary>
 /// The rally the front page leads with, hand-edited like its Next event box.
 /// Everything that puts the rally first asks <see cref="IsAhead"/>, so the
-/// banner, the phone bar and the Rally tab come down by themselves when it
+/// banner and the phone bar come down by themselves when it
 /// ends, and the video goes back to introducing itself.
 /// </summary>
 public static class Rally
