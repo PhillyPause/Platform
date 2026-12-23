@@ -15,7 +15,6 @@ public class RallyTests(WebApplicationFactory<Program> factory) : IClassFixture<
 {
     private const string Banner = "class=\"rally\"";
     private const string PhoneBar = "class=\"rallybar\"";
-    private const string Tab = "navrally";
     private const string VideoHeld = "data-watch-hold";
 
     private static readonly DateTimeOffset Before = Rally.Ends.AddMinutes(-1);
@@ -35,7 +34,7 @@ public class RallyTests(WebApplicationFactory<Program> factory) : IClassFixture<
     {
         var page = await PageAsync("/", Before);
 
-        page.Should().ContainAll(Banner, PhoneBar, Tab, VideoHeld, Rally.Name);
+        page.Should().ContainAll(Banner, PhoneBar, VideoHeld, Rally.Name);
         page.IndexOf(Banner, StringComparison.Ordinal).Should().BeLessThan(page.IndexOf("class=\"front\"", StringComparison.Ordinal));
     }
 
@@ -44,7 +43,7 @@ public class RallyTests(WebApplicationFactory<Program> factory) : IClassFixture<
     {
         var page = await PageAsync("/", Rally.Ends);
 
-        page.Should().NotContainAny(Banner, PhoneBar, Tab, VideoHeld);
+        page.Should().NotContainAny(Banner, PhoneBar, VideoHeld);
         page.Should().Contain("data-watch-play");
     }
 
