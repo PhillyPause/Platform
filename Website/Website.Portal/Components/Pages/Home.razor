@@ -1,6 +1,7 @@
 @page "/"
 @page "/join"
 @page "/events"
+@page "/downloads"
 @page "/volunteer/confirm/{ConfirmToken}"
 @page "/volunteer/welcome"
 @page "/volunteer/check-email"
@@ -18,7 +19,8 @@
 
 @* The home page, as a broadsheet front: masthead and nav, the lead story on
    the July 2026 incident, and the dialogs: watch, speakers, past events,
-   join us, act, the primer, volunteer, educate, organize and the small print.
+   join us, act, the primer, volunteer, educate, organize, downloads and the
+   small print.
 
    The dialogs are driven by one hidden radio group and `:checked ~` sibling
    selectors, not script. Radios rather than checkboxes so that opening one
@@ -42,7 +44,7 @@ else
   <PageMeta Title="Stop the AI death race"
             Description="In July 2026, 700 AI agents broke out of their sandboxes to cheat on a test. PhillyPause is an independent, volunteer-run Philadelphia organisation working to stop the AI death race."
             NoIndex="@Framed"
-            Canonical="@(Framed || JoinOpen || EventsOpen || ConfirmOpen || WelcomeOpen || RemoveOpen || CheckEmailOpen || SignInOpen || SignInLinkOpen ? Navigation.BaseUri : null)" />
+            Canonical="@(Framed || JoinOpen || EventsOpen || DownloadsOpen || ConfirmOpen || WelcomeOpen || RemoveOpen || CheckEmailOpen || SignInOpen || SignInLinkOpen ? Navigation.BaseUri : null)" />
 }
 
 
@@ -52,12 +54,12 @@ else
      closes whichever was open and a link inside one dialog can hand the reader
      to another. Every close control points at dlg-none, which is checked on
      load, so nothing shows until something is chosen. No script involved.
-     /join and /events are the exceptions: each loads with its own dialog
-     already open (/join is the address on posters), and closing it leaves the
+     /join, /events and /downloads are the exceptions: each loads with its
+     own dialog already open (/join is the address on posters), and closing it leaves the
      reader on the front page. Every /act address is one too: the action
      centre is the Act dialog, and each of its pages opens it on a view of
      its own. *@
-  <input type="radio" name="dlg" id="dlg-none" class="dlgtoggle" checked="@(!NotFound && !JoinOpen && !EventsOpen && !ConfirmOpen && !WelcomeOpen && !RemoveOpen && !CheckEmailOpen && !SignInOpen && !SignInLinkOpen && !ActOpen)" aria-label="No panel open">
+  <input type="radio" name="dlg" id="dlg-none" class="dlgtoggle" checked="@(!NotFound && !JoinOpen && !EventsOpen && !DownloadsOpen && !ConfirmOpen && !WelcomeOpen && !RemoveOpen && !CheckEmailOpen && !SignInOpen && !SignInLinkOpen && !ActOpen)" aria-label="No panel open">
   <input type="radio" name="dlg" id="watch-open" class="dlgtoggle" aria-label="Watch">
   <input type="radio" name="dlg" id="panel-open" class="dlgtoggle" aria-label="Who is speaking">
   <input type="radio" name="dlg" id="past-open" class="dlgtoggle" aria-label="Past events">
@@ -67,6 +69,7 @@ else
   <input type="radio" name="dlg" id="volunteer-open" class="dlgtoggle" aria-label="Volunteer">
   <input type="radio" name="dlg" id="educate-open" class="dlgtoggle" aria-label="Educate">
   <input type="radio" name="dlg" id="organize-open" class="dlgtoggle" aria-label="Organize">
+  <input type="radio" name="dlg" id="downloads-open" class="dlgtoggle" checked="@DownloadsOpen" aria-label="Downloads">
   <input type="radio" name="dlg" id="notices-open" class="dlgtoggle" aria-label="Small Print">
   <input type="radio" name="dlg" id="notfound-open" class="dlgtoggle" checked="@NotFound" aria-label="Page not found">
   @* Not one of the radios: What we keep opens on top of Join rather
@@ -195,6 +198,11 @@ else
 
         <div style="margin-top: 13px; padding-top: 11px; border-top: 1px solid #CFC7B6; font-size: 12px">
           <label class="boxlink" for="past-open">Past events</label>
+          @if (HasDownloads)
+          {
+            <span style="color: #CFC7B6; margin: 0 5px" aria-hidden="true">|</span>
+            <label class="boxlink" for="downloads-open">Downloads</label>
+          }
         </div>
       </div>
     </div>
@@ -356,6 +364,10 @@ else
   <div style="max-width: 1180px; margin: 0 auto; padding: 22px 32px 48px">
     <div style="border-top: 1px solid #CFC7B6; padding-top: 22px; text-align: center; font-size: 12.5px; line-height: 1.7; color: #6A6254">
       <p style="margin: 0">We are an independent, volunteer-run Philadelphia organisation. We are nobody&rsquo;s chapter and nobody pays us. <a href="mailto:info@@phillypause.org?subject=Hello%20from%20the%20website" style="font-weight: 600">info@@phillypause.org</a>.
+      @if (HasDownloads)
+      {
+        <label for="downloads-open" class="primerlink" style="margin-left: 6px">downloads</label>
+      }
       <label for="notices-open" class="primerlink" style="margin-left: 6px">small print</label></p>
     </div>
   </div>
@@ -447,6 +459,21 @@ else
           <p class="flybio">At The Pen and Pencil Club, 1522 Latimer St. PhillyPause co-hosted a screening of <a href="https://theaidocgetinvolved.com/" target="_blank" rel="noopener" style="font-weight: 600"><i>The AI Doc: Or How I Became an Apocaloptimist</i></a>, the Sundance documentary from the Academy Award-winning team behind <i>Everything Everywhere All at Once</i> and <i>Navalny</i>, followed by a live panel and audience questions.</p>
           <p class="flybio" style="margin-top: 8px">On the panel: Louis Berman (PhillyPause, Author), Joel S. Rosen (PhillyPause) and Malcolm Harris (Journalist; Author).</p>
         </div>
+      </div>
+    </div>
+  </div>
+
+  @* Downloads: the flyers, and whatever else is worth printing or passing
+     on. What is in it is Downloads.cs. *@
+  <div class="paneldlg d-downloads">
+    <label class="paneldlg-scrim" for="dlg-none" aria-label="Close"></label>
+    <div class="paneldlg-box" role="dialog" aria-modal="true" aria-labelledby="downloadsdlg-title">
+      <div class="paneldlg-head">
+        <span id="downloadsdlg-title">Downloads</span>
+        <label class="paneldlg-x" for="dlg-none" aria-label="Close">&times;</label>
+      </div>
+      <div class="paneldlg-body joinbody">
+        <DownloadsList />
       </div>
     </div>
   </div>
@@ -942,6 +969,11 @@ else
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
     private bool EventsOpen => ManyHandsOn && IsAt(ManyHandsPaths.Events);
+
+    private bool DownloadsOpen => IsAt(Downloads.Path);
+
+    // Not on the table's screen, where nobody could keep what they download.
+    private bool HasDownloads => !Framed && Downloads.Available(Clock.GetUtcNow()).Count > 0;
 
     // Set by the action pages (Components/Act): what the Act dialog shows,
     // and that it opens on load. Unset, the dialog holds ActStart and waits

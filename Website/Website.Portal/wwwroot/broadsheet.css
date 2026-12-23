@@ -197,15 +197,18 @@ a:hover { color: #15110C; }
 }
 .rally-when { font-size: min(21px, 4.9cqi); letter-spacing: 0.04em; }
 /* The people keep to the content's width; the sun behind them is background,
-   and runs on to the edge of the window. Sized by the picture's own width, so
-   it stays behind their heads. */
-.rally-art { --sun-y: 64cqw; position: relative; isolation: isolate; container-type: inline-size; }
-.rally-art img { display: block; width: 100%; height: auto; }
+   and runs on to the edge of the window. Everything here is sized by the
+   column, which is as wide as the flyer's own picture. The banner's picture
+   is wider, 1381 to its 1100: the flyer cuts off the outer two at the
+   shoulder, and here they are whole. The left shoulder reaches past the
+   column, into the empty corner under the name. */
+.rally-art { --wide: 125.55%; --sun-x: 45.4cqw; --sun-y: 64cqw; position: relative; isolation: isolate; container-type: inline-size; }
+.rally-art img { display: block; width: var(--wide); max-width: none; height: auto; margin-left: calc(100% - var(--wide)); }
 .rally-art::before, .rally-art::after {
   content: "";
   position: absolute;
   z-index: -1;
-  left: 57cqw;
+  left: var(--sun-x);
   top: var(--sun-y);
   translate: -50% -50%;
   border-radius: 50%;
@@ -264,6 +267,8 @@ a:hover { color: #15110C; }
 .rsvp-note { font-size: 13px; line-height: 1.5; }
 .rsvp-form .rsvp-note { grid-column: 1 / -1; }
 .rsvp-note a, .rsvp-link { color: var(--amber); font-weight: 600; cursor: pointer; }
+.rsvp-link:hover { text-decoration: underline; }
+.rsvp-flyers { display: inline-block; margin-top: 7px; font-size: 14.5px; }
 .rsvp-error, .rsvp .validation-message { color: var(--amber); font-size: 15px; font-weight: 700; }
 .rsvp .rsvp-done-head { margin-bottom: 4px; color: var(--amber); font: 700 26px/1.2 Oswald, Impact, sans-serif; }
 
@@ -276,8 +281,9 @@ a:hover { color: #15110C; }
   .rally .rally-name { margin: 8px 0; font-size: min(132px, 23.5cqi); }
   .rally-kicker { padding-bottom: 7px; border-width: 2px; font-size: 12.5px; letter-spacing: 0.05em; }
   .rally-city { display: none; }
-  .rally-art { --sun-y: 50cqw; height: clamp(165px, 45vw, 400px); overflow: hidden; }
-  .rally-art img { height: 100%; object-fit: cover; object-position: center 42%; }
+  /* The phone's own edges cut them off instead, so the faces stay large. */
+  .rally-art { --sun-x: 57cqw; --sun-y: 50cqw; height: clamp(165px, 45vw, 400px); overflow: hidden; }
+  .rally-art img { height: 100%; margin-left: -14%; object-fit: cover; object-position: center 42%; }
   .rsvp-in { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 16px 20px 18px; }
   .rsvp-form { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .rallybar {
@@ -495,6 +501,7 @@ html:has(.dlgtoggle:checked:not(#dlg-none)) { overflow: hidden; }
 #volunteer-open:checked ~ .paneldlg.d-volunteer { display: grid; }
 #educate-open:checked ~ .paneldlg.d-educate { display: grid; }
 #organize-open:checked ~ .paneldlg.d-organize { display: grid; }
+#downloads-open:checked ~ .paneldlg.d-downloads { display: grid; }
 #notices-open:checked ~ .paneldlg.d-notices { display: grid; }
 #events-open:checked ~ .paneldlg.d-events { display: grid; }
 #confirm-open:checked ~ .paneldlg.d-confirm { display: grid; }
@@ -560,6 +567,38 @@ html:has(.dlgtoggle:checked:not(#dlg-none)) { overflow: hidden; }
 /* Events (EventsList.razor): the kinds as small pills, then one event per
    row on the same hairlines as the four ways in Join. */
 .d-events .paneldlg-box { width: min(760px, 100%); }
+/* Downloads (DownloadsList.razor): two to a row, a picture of each beside
+   its buttons, which say what they are and how big. */
+.d-downloads .paneldlg-box { width: min(840px, 100%); }
+.dlgroup + .dlgroup { margin-top: 26px; padding-top: 20px; border-top: 1px solid #15110C; }
+.dlitems {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 20px 26px;
+  margin: 18px 0 0;
+  padding: 18px 0 0;
+  border-top: 1px solid #CFC7B6;
+  list-style: none;
+}
+.dlitem { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 16px; }
+.dlitem img { display: block; width: 100%; height: auto; border: 1px solid #CFC7B6; }
+.dlitem h3 { margin: 0 0 5px; font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 800; line-height: 1.2; letter-spacing: -0.01em; }
+.dlitem p { margin: 0 0 11px; font-size: 13.5px; line-height: 1.5; color: #4A443A; }
+.dlfiles { display: grid; gap: 7px; }
+.dlfile {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  border: 1px solid #15110C;
+  color: #15110C;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.dlfile:hover, .dlfile:focus-visible { background: #AE2012; border-color: #AE2012; color: #FBF8F1; }
+.dlsize { font-size: 11.5px; font-weight: 400; white-space: nowrap; }
 /* Joining's dialogs (CheckEmailDialog, ConfirmJoinDialog, WelcomeDialog,
    RemoveDialog) and Not found: the short ones are narrower than Join. */
 .d-confirm .paneldlg-box,

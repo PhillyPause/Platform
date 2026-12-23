@@ -22,9 +22,23 @@ artwork and scaled to 280 pixels wide, twice the width the email shows it
 at. Change the master, and make it again the same way.
 
 The rally banner's picture, `wwwroot/img/rally.webp`, is the people from the
-"Regulate AI Now!!" flyer on a clear background (the sun behind them is CSS), and the banner's amber `#FFA72D`, navy `#062F55`
-and cream `#FFF8E9` are the flyer's own, as are Oswald and Montserrat.
-`Rally.cs` holds its name and times; it comes down by itself when it ends.
+"Regulate AI Now!!" flyer on a clear background (the sun behind them is CSS).
+It is wider than the flyer's: the flyer cuts off the outer two at the
+shoulder, and the banner's copy draws the rest of the leather jacket and the
+pale shirt in the same three inks. The banner's amber `#FFA72D`, navy
+`#062F55` and cream `#FFF8E9` are the flyer's own, as are Oswald and
+Montserrat. `Rally.cs` holds its name and times; it comes down by itself when
+it ends.
+
+## Downloads
+
+The front page's Downloads dialog, also at `phillypause.org/downloads`, hands
+out the flyers. To add something, put the file in
+`Website/Website.Portal/wwwroot/downloads` with a picture of it (a WebP 360
+pixels wide), and add it to a group in `Website/Website.Portal/Downloads.cs`.
+A group can have an end date: the rally's flyers come down when the rally
+ends. To replace a file, keep its name, so links people have passed on still
+work.
 
 The retired logo, PauseAI US's mark with a Liberty Bell flag, never goes
 in `Brand/` or anywhere else in the repo (CLAUDE.md).
