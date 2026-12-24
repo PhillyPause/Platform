@@ -5,7 +5,8 @@ namespace Website.Portal;
 /// add something: put the PDF in <c>wwwroot/downloads</c>, or have
 /// <c>Brand/Downloads/build.cs</c> print it there, and list it in a group
 /// here. Keep it to the few things that do the most good, one PDF each: a
-/// title is all the reader sees, so it has to say what the thing is.
+/// title is all the reader sees, so it has to say what the thing is, in few
+/// enough words to fit one line on a phone.
 /// </summary>
 public static class Downloads
 {
@@ -40,18 +41,18 @@ public static class Downloads
                 new("Flyer: Out of Control", "regulate-ai-now-out-of-control.pdf"),
                 new("Flyer: Hardworking Philadelphians", "regulate-ai-now-jobs.pdf"),
                 new("Flyer: Protect Our Kids", "regulate-ai-now-kids.pdf"),
-                new("Flyer: Make Data Centers Pay Their Share", "regulate-ai-now-data-centers.pdf")
+                new("Flyer: Make Data Centers Pay", "regulate-ai-now-data-centers.pdf")
             ],
             "Post flyers where you have permission, never on poles, mailboxes or cars.",
             Rally.Ends),
         new("For any day",
             [
                 new("Sign Ideas", "sign-ideas.pdf"),
-                new("Incidents Card: Six Months of AI Gone Wrong", "incidents-card.pdf"),
-                new("Incidents Card, With Quotes on the Back", "incidents-card-quotes.pdf"),
+                new("Incidents Card", "incidents-card.pdf"),
+                new("Incidents Card, With Quotes", "incidents-card-quotes.pdf"),
                 new("What to Say About AI", "what-to-say.pdf"),
-                new("Position Paper: Pause the Race to Superintelligence", "position-pause.pdf"),
-                new("One-Page Ask for Your Elected Officials", "one-page-brief.pdf")
+                new("Position Paper: Pause the Race", "position-pause.pdf"),
+                new("One-Page Ask for Officials", "one-page-brief.pdf")
             ])
     ];
 

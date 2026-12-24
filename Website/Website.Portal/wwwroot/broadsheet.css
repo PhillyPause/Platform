@@ -569,7 +569,7 @@ html:has(.dlgtoggle:checked:not(#dlg-none)) { overflow: hidden; }
 .d-events .paneldlg-box { width: min(760px, 100%); }
 /* Downloads (DownloadsList.razor): a column to a group where there is room,
    each title the link that downloads it, and the note across the foot. */
-.d-downloads .paneldlg-box { width: min(760px, 100%); }
+.d-downloads .paneldlg-box { width: min(840px, 100%); }
 .dlgroups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 26px 36px; }
 .dlitems { margin: 10px 0 0; padding: 0; border-bottom: 1px solid #CFC7B6; list-style: none; }
 .dlitem {
@@ -592,6 +592,13 @@ html:has(.dlgtoggle:checked:not(#dlg-none)) { overflow: hidden; }
 .dlflag { color: #AE2012; white-space: nowrap; }
 /* Across the foot, under a rule of its own: one line wherever it fits. */
 .dlnote { margin: 24px 0 0; padding-top: 18px; border-top: 1px solid #15110C; color: #4E463A; font: 400 13px/1.45 Archivo, sans-serif; text-align: center; text-wrap: balance; }
+/* A title keeps to one line on a phone too: less margin, and type that gives
+   a little as the screen narrows. */
+@media (max-width: 400px) {
+  .d-downloads .paneldlg-body { padding-inline: 16px; }
+  .d-downloads .paneldlg-head { padding-left: 16px; }
+  .dlitem { gap: 8px; font-size: clamp(12.5px, calc(6.2vw - 7.5px), 15.5px); }
+}
 /* Joining's dialogs (CheckEmailDialog, ConfirmJoinDialog, WelcomeDialog,
    RemoveDialog) and Not found: the short ones are narrower than Join. */
 .d-confirm .paneldlg-box,
