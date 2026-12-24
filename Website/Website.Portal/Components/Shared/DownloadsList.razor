@@ -1,8 +1,10 @@
 @inject TimeProvider Clock
 
 @* What the Downloads dialog holds: Downloads.cs, a group to a column, and the
-   groups' notes across the foot. The addresses are the plain ones rather than fingerprinted, so a link somebody
-   passes on keeps working when a file is replaced. *@
+   groups' notes across the foot. A row downloads its file; the eye in it opens
+   the file in a new tab instead. The addresses are the plain ones rather than
+   fingerprinted, so a link somebody passes on keeps working when a file is
+   replaced. *@
 
 <div class="dlgroups">
     @foreach (var group in _groups)
@@ -13,14 +15,11 @@
                 @foreach (var item in group.Items)
                 {
                     <li>
-                        @if (item.Flag is null)
-                        {
-                            <a class="dlitem" href="@item.Href" download="@item.Name">@item.Title</a>
-                        }
-                        else
-                        {
-                            <a class="dlitem dlmust" href="@item.Href" download="@item.Name"><span>@item.Title <span class="dlflag">(@item.Flag)</span></span></a>
-                        }
+                        <a class="@(item.Flag is null ? "dlitem" : "dlitem dlmust")" href="@item.Href" download="@item.Name" title="Download">
+                            <span>@item.Title@if (item.Flag is not null) { @(" ")<span class="dlflag">(@item.Flag)</span> }</span>
+                            <span class="dlbtn" aria-hidden="true">@DownGlyph</span>
+                        </a>
+                        <a class="dlbtn dleye" href="@item.Href" target="_blank" rel="noopener" title="Open" aria-label="Open @item.Title">@EyeGlyph</a>
                     </li>
                 }
             </ul>
@@ -36,4 +35,8 @@
     private IReadOnlyList<Downloads.Group> _groups = [];
 
     protected override void OnInitialized() => _groups = Downloads.Available(Clock.GetUtcNow());
+
+    private static readonly RenderFragment DownGlyph = @<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"></path></svg>;
+
+    private static readonly RenderFragment EyeGlyph = @<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>;
 }

@@ -47,7 +47,8 @@ keep the file for as long as someone might open one.
 ## Downloads
 
 The front page's Downloads dialog, also at `phillypause.org/downloads`, is a
-short list of PDFs, each one a title that downloads it.
+short list of PDFs. A title, or the arrow at the end of its row, downloads the
+file; the eye beside the arrow opens it in a new tab.
 `Website/Website.Portal/Downloads.cs` holds the list in groups; a group can
 have an end date, and the rally's own comes down when the rally ends, along
 with its note at the foot of the dialog. One thing can carry a flag, for what
