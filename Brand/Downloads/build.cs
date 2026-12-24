@@ -37,9 +37,12 @@ if (root is null)
 var source = Path.Combine(root.FullName, "Brand", "Downloads");
 var target = Path.Combine(root.FullName, "Website", "Website.Portal", "wwwroot", "downloads");
 var logo = StripProlog(await File.ReadAllTextAsync(Path.Combine(root.FullName, "Brand", "Logo", "PhillyPause.svg")));
+// The papers' foot: the same artwork without the empty space around it, as on the card
+var mark = logo.Replace("width=\"1254\" height=\"1254\" viewBox=\"0 0 1254 1254\"", "viewBox=\"209 180 841 924\"");
+const string star = """ <svg class="star" viewBox="0 0 24 24"><path d="M12 1.2l3.2 7.2 7.8.8-5.9 5.2 1.7 7.7L12 18.1l-6.8 4 1.7-7.7L1 9.2l7.8-.8z"/></svg> """;
 var css = await File.ReadAllTextAsync(Path.Combine(source, "print.css"));
 var qr = new SvgQRCode(new QRCodeGenerator().CreateQrCode(Site, QRCodeGenerator.ECCLevel.M))
-    .GetGraphic(4, "#062F55", "#FFFFFF", drawQuietZones: false, SvgQRCode.SizingMode.ViewBoxAttribute);
+    .GetGraphic(4, "#FFFFFF", "#062F55", drawQuietZones: false, SvgQRCode.SizingMode.ViewBoxAttribute);
 
 var yaml = new DeserializerBuilder().WithNamingConvention(CamelCaseNamingConvention.Instance).Build();
 var markdown = new MarkdownPipelineBuilder().UseYamlFrontMatter().UseAdvancedExtensions().Build();
@@ -89,38 +92,51 @@ finally
     work.Delete(recursive: true);
 }
 
+// One sheet for each page: the title bar on the first, a thin one on the rest,
+// and the foot on the last. "<!-- page -->" in the Markdown turns the page.
 string Document(string text)
 {
     var parsed = Markdown.Parse(text, markdown);
     var block = parsed.Descendants<YamlFrontMatterBlock>().First();
     var about = yaml.Deserialize<About>(block.Lines.ToString());
-    var body = parsed.ToHtml(markdown);
+    var parts = parsed.ToHtml(markdown).Split("<!-- page -->");
 
-    return Page(about.Title, $"doc {about.Layout}", $"""
-        <header>
-          <div><p class="kicker">{Text(about.Kicker)}</p><h1>{Text(about.Title)}</h1><p class="lede">{Text(about.Lede)}</p></div>
-          <div class="mark">{logo}</div>
-        </header>
-        <main>{body}</main>
-        <aside class="about">
-          <div>{qr}</div>
-          <p><b>PhillyPause</b> is an independent, volunteer-run Philadelphia organization.
-          <a href="{Site}">phillypause.org</a> &middot; <a href="mailto:info@phillypause.org?subject={Uri.EscapeDataString(about.Title)}">info@phillypause.org</a><br>
-          Our words are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: copy them and pass them on. {Text(about.Updated)}.</p>
-        </aside>
-        """);
+    return Page(about.Title, string.Concat(parts.Select((part, i) => $"""
+        <section class="sheet">
+          {(i == 0 ? Top(about) : $"<div class=\"more\"><b>{Text(about.Title)}</b><span>Page {i + 1} of {parts.Length}</span></div>")}
+          <main>{part}</main>
+          {(i == parts.Length - 1 ? Foot(about) : $"<footer class=\"strip\"><div class=\"mark\">{mark}</div><span>Independent, volunteer-run, Philadelphia's own</span><b>More on the back</b></footer>")}
+        </section>
+        """)));
 }
 
-string Page(string title, string kind, string body) => $$"""
+string Top(About about) => $"""
+    <header class="top">
+      <p class="kicker">{Text(about.Kicker).Replace(" * ", star)}</p>
+      <h1>{Text(about.Title)}</h1>
+      <p class="lede">{Text(about.Lede)}</p>
+    </header>
+    """;
+
+string Foot(About about) => $"""
+    <footer class="foot">
+      <div class="mark">{mark}</div>
+      <p><strong>We're asking for a pause, and for real rules.</strong>
+      PhillyPause is an independent, volunteer-run Philadelphia organization. Join us: <a href="{Site}"><b>phillypause.org</b></a><br>
+      Questions? <a href="mailto:info@phillypause.org?subject={Uri.EscapeDataString(about.Title)}">info@phillypause.org</a>. Copy this and pass it on: our words are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. {Text(about.Updated)}.</p>
+      <div>{qr}</div>
+    </footer>
+    """;
+
+string Page(string title, string body) => $$"""
     <!doctype html>
     <html lang="en-US">
     <head>
     <meta charset="utf-8">
     <title>{{Text(title)}} | PhillyPause</title>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,700;1,400&family=Oswald:wght@700&display=block">
     <style>{{css}}</style>
     </head>
-    <body class="{{kind}}">{{Curl(body)}}
+    <body>{{Curl(body)}}
     </body>
     </html>
     """;
@@ -190,5 +206,4 @@ internal sealed class About
     public string Kicker { get; set; } = "";
     public string Lede { get; set; } = "";
     public string Updated { get; set; } = "";
-    public string Layout { get; set; } = "";
 }

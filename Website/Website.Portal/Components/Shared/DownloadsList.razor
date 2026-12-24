@@ -1,24 +1,39 @@
 @inject TimeProvider Clock
 
-@* What the Downloads dialog holds: Downloads.cs, a group to a column. The
-   addresses are the plain ones rather than fingerprinted, so a link somebody
+@* What the Downloads dialog holds: Downloads.cs, a group to a column, and the
+   groups' notes across the foot. The addresses are the plain ones rather than fingerprinted, so a link somebody
    passes on keeps working when a file is replaced. *@
 
 <div class="dlgroups">
-    @foreach (var group in Downloads.Available(Clock.GetUtcNow()))
+    @foreach (var group in _groups)
     {
         <section>
             <h2>@group.Title</h2>
             <ul class="dlitems">
                 @foreach (var item in group.Items)
                 {
-                    <li><a class="dlitem" href="@item.Href" download="@item.Name">@item.Title</a></li>
+                    <li>
+                        @if (item.Flag is null)
+                        {
+                            <a class="dlitem" href="@item.Href" download="@item.Name">@item.Title</a>
+                        }
+                        else
+                        {
+                            <a class="dlitem dlmust" href="@item.Href" download="@item.Name"><span>@item.Title <span class="dlflag">(@item.Flag)</span></span></a>
+                        }
+                    </li>
                 }
             </ul>
-            @if (group.Note is not null)
-            {
-                <p class="dlnote">@group.Note</p>
-            }
         </section>
     }
 </div>
+@foreach (var note in _groups.Select(group => group.Note).OfType<string>())
+{
+    <p class="dlnote">@note</p>
+}
+
+@code {
+    private IReadOnlyList<Downloads.Group> _groups = [];
+
+    protected override void OnInitialized() => _groups = Downloads.Available(Clock.GetUtcNow());
+}

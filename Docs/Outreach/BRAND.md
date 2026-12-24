@@ -39,9 +39,11 @@ it ends.
 The front page's Downloads dialog, also at `phillypause.org/downloads`, is a
 short list of PDFs, each one a title that downloads it.
 `Website/Website.Portal/Downloads.cs` holds the list in groups; a group can
-have an end date, and the rally's own comes down when the rally ends. A test
-fails if a file is listed and missing, or there and not listed. To replace a
-file, keep its name, so links people have passed on still work.
+have an end date, and the rally's own comes down when the rally ends, along
+with its note at the foot of the dialog. One thing can carry a flag, for what
+nobody should miss: the Rally Day Guide's "Must read!". A test fails if a file
+is listed and missing, or there and not listed. To replace a file, keep its
+name, so links people have passed on still work.
 
 What goes in it:
 
@@ -52,15 +54,18 @@ What goes in it:
 - **One PDF of each thing, in color.** Any printer makes its own grayscale.
 - **No file type or size in the list.** They are all small PDFs.
 
-The flyers are drawn elsewhere and kept only as PDFs. Everything else is
-written in `Brand/Downloads/` and printed from there, through Chrome:
+The flyers are drawn elsewhere and kept only as PDFs. A new copy of one needs
+two things checked: a curly apostrophe in "before it's too late!", and a title
+like "Flyer: Protect Our Kids | PhillyPause", which a browser's tab shows.
+Everything else is
+written in `Brand/Downloads/`, and printed from there through Chrome:
 
 | Source | Prints |
 |---|---|
 | `sign-ideas.html` | The Sign Ideas infographic, one page. The signs are a list in its script, and drawn from it |
 | `*.md` | One PDF for each, with its name |
 | `../Incidents/card.html` | The two Incidents cards: one front, with 52 incidents or 12 quotes on the back |
-| `print.css` | How the Markdown ones look: the flyers' colours, Oswald and DM Sans |
+| `print.css` | How the Markdown ones look: the flyers' colors, Oswald and DM Sans, the Incidents card's title bar and foot |
 
 ```
 dotnet run Brand/Downloads/build.cs             # everything, under half a minute
@@ -68,13 +73,27 @@ dotnet run Brand/Downloads/build.cs sign brief  # only names containing these wo
 ```
 
 It writes into `Website/Website.Portal/wwwroot/downloads`; commit the PDFs
-with the source. It prints how many pages each one takes: Sign Ideas, and a
-guide on `layout: tight`, are meant to fit one. In these files:
+with the source. It prints how many pages each one takes. Everything here fits
+one, except the position paper and the politician briefing, which fill both
+sides of a sheet. If a count goes up, something has run over: cut words, or
+move `<!-- page -->`, which is where a paper turns the page. In these files:
 
+- **They read as one set.** A paper is called the same thing in the list, in its
+  own title and wherever another paper names it, in title case. Our ask is in
+  the same words in all of them, and in the site's own
+  ([the-ask.md](../../Website/Website.Content/Content/act/learn/the-ask.md)).
+  When one changes, or comes off the list, read the others.
 - Every figure has a footnote naming its source. The same figure can be in more
   than one of them: change it in each. Anything about the Hugging Face incident
   has to be in [INCIDENT_FACTS.md](../INCIDENT_FACTS.md).
 - `updated:` is the month its facts were last checked, printed at the foot.
+- In `kicker:`, ` * ` prints as the flyers' star.
+- **The politician briefing goes stale fastest.** Its lede has the day it was
+  checked. Before a batch is printed, open its sources again and look for new
+  votes and statements. A stand is what someone said or did, never a guess, and
+  goes in with a source; data centers are marked as the separate question they
+  are. `{.for}`, `{.rules}`, `{.against}` or `{.none}` after a stand draws its
+  square.
 - Spelling is American, as on the flyers.
 - Sign Ideas keeps its own advice: seven words or fewer to a sign, and no
   wooden or metal poles. It carries no date, so it outlasts any one rally.

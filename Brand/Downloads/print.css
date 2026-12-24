@@ -1,85 +1,93 @@
-/* The look of everything build.cs prints: the rally flyers' navy, amber and
-   cream, Oswald and DM Sans (Docs/Outreach/BRAND.md). */
-:root { --amber: #FFA72D; --navy: #062F55; --cream: #FFF8E9; }
+/* The look of the papers build.cs prints: the flyers' navy, amber and cream, in
+   Oswald and DM Sans, with the Incidents card's title bar and foot
+   (Docs/Outreach/BRAND.md). Every page is a sheet, printed to its edges. */
+
+/* Fixed-weight fonts, not the variable ones: print shops want real embedded fonts */
+@font-face { font-family: 'DM Sans'; font-style: italic; font-weight: 400; font-display: block; src: url(https://fonts.gstatic.com/s/dmsans/v17/rP2rp2ywxg089UriCZaSExd86J3t9jz86Mvy4qCRAL19DksVat-JDV30TGI.ttf) format('truetype'); }
+@font-face { font-family: 'DM Sans'; font-style: normal; font-weight: 400; font-display: block; src: url(https://fonts.gstatic.com/s/dmsans/v17/rP2tp2ywxg089UriI5-g4vlH9VoD8CmcqZG40F9JadbnoEwAopxRSW3z.ttf) format('truetype'); }
+@font-face { font-family: 'DM Sans'; font-style: normal; font-weight: 700; font-display: block; src: url(https://fonts.gstatic.com/s/dmsans/v17/rP2tp2ywxg089UriI5-g4vlH9VoD8CmcqZG40F9JadbnoEwARZtRSW3z.ttf) format('truetype'); }
+@font-face { font-family: 'Oswald'; font-style: normal; font-weight: 700; font-display: block; src: url(https://fonts.gstatic.com/s/oswald/v57/TK3_WkUHHAIjg75cFRf3bXL8LICs1xZosUZiYA.ttf) format('truetype'); }
+
+:root { --amber: #FFA72D; --navy: #062F55; --cream: #FFF8E9; --red: #C4261D; --ink: #14202B; --side: 0.6in; }
 * { box-sizing: border-box; }
+@page { size: letter; margin: 0; }
 html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-body { margin: 0; color: #14202B; font-family: 'DM Sans', sans-serif; }
+body { margin: 0; color: var(--ink); font: 9.8pt/1.42 'DM Sans', sans-serif; }
 p, h1, h2, h3, ul, ol { margin: 0; }
 a { color: inherit; }
-h1, h2, h3, .kicker { font-family: Oswald, Impact, sans-serif; font-weight: 700; }
 
-/* Guides, papers and fact sheets */
-@page { size: letter; margin: 0.6in 0.7in 0.65in; }
-@page {
-  @bottom-left { content: "phillypause.org"; color: #51606E; font: 8pt 'DM Sans', sans-serif; }
-  @bottom-right { content: "Page " counter(page) " of " counter(pages); color: #51606E; font: 8pt 'DM Sans', sans-serif; }
-}
-.doc { font-size: 10.3pt; line-height: 1.45; }
-.doc header {
-  display: grid;
-  grid-template-columns: 1fr 0.95in;
-  gap: 0.25in;
-  align-items: center;
-  padding: 0.22in 0.28in 0.24in;
-  background: var(--navy);
-  border-bottom: 0.09in solid var(--amber);
-  color: var(--cream);
-}
-.doc .kicker { color: var(--amber); font-size: 10.5pt; letter-spacing: 0.08em; text-transform: uppercase; }
-.doc h1 { margin: 0.03in 0 0.07in; font-size: 27pt; line-height: 1.1; }
-.doc .lede { font-size: 11.3pt; line-height: 1.4; }
-.mark svg { display: block; width: 100%; height: auto; }
-.doc .mark svg g { fill: var(--cream); }
-.doc main { padding-top: 0.13in; }
-.doc h2 { margin: 0.17in 0 0.05in; color: var(--navy); font-size: 14.5pt; line-height: 1.2; break-after: avoid; }
-.doc h3 { margin: 0.1in 0 0.02in; color: var(--navy); font: 700 10.6pt/1.35 'DM Sans', sans-serif; break-after: avoid; }
-.doc main p + p, .doc main ul + p, .doc main ol + p { margin-top: 0.07in; }
-.doc ul, .doc ol { padding-left: 0.22in; }
-.doc main p + ul, .doc main p + ol { margin-top: 0.04in; }
-.doc li { margin: 0.028in 0; break-inside: avoid; }
-.doc li::marker { color: #B86A00; font-weight: 700; }
-.doc main p, .doc li { orphans: 3; widows: 3; }
+/* A hair under 11 inches, so rounding never adds a blank page */
+.sheet { display: flex; flex-direction: column; width: 8.5in; min-height: 10.99in; }
+.sheet + .sheet { break-before: page; }
+.sheet:has(.rules) { --side: 0.5in; }
+.sheet main { flex: 1; padding: 0.17in var(--side) 0.12in; }
 
-/* ::: ask, the box that says what we want; ::: two, side by side; ::: big, figures */
-.ask { margin: 0.1in 0 0.04in; padding: 0.13in 0.2in 0.15in; background: var(--cream); border-left: 0.07in solid var(--amber); break-inside: avoid; }
-.ask h2:first-child { margin-top: 0; }
+/* The title bar, and the thin one that carries the title onto the next page */
+.top { padding: 0.2in var(--side) 0.19in; background: var(--navy); color: var(--cream); }
+.top .kicker, .more { font: 700 10.5pt/1.3 'DM Sans', sans-serif; letter-spacing: 0.09em; text-transform: uppercase; }
+.star { width: 1.15em; height: 1.15em; margin: 0 0.3em; vertical-align: -0.2em; fill: var(--amber); }
+.top h1 { margin: 0.02in 0 0.03in; color: var(--amber); font: 700 31pt/1.1 Oswald, sans-serif; letter-spacing: 0.01em; text-transform: uppercase; }
+.top .lede { font-size: 11pt; line-height: 1.35; }
+.more { display: flex; justify-content: space-between; align-items: baseline; padding: 0.13in var(--side); background: var(--navy); color: var(--cream); font-size: 8.5pt; }
+.more b { color: var(--amber); font: 700 14pt/1.1 Oswald, sans-serif; letter-spacing: 0.02em; }
+
+/* The foot, as on the Incidents card; a strip where the paper goes on overleaf */
+.foot { display: grid; grid-template-columns: 0.56in 1fr 0.62in; gap: 0.2in; align-items: center; padding: 0.11in var(--side) 0.13in; background: var(--navy); color: var(--cream); font-size: 8.6pt; line-height: 1.4; break-inside: avoid; }
+.foot strong { display: block; color: var(--amber); font: 700 13pt/1.25 Oswald, sans-serif; letter-spacing: 0.01em; }
+.foot svg, .strip svg { display: block; width: 100%; height: auto; }
+.foot .mark svg g, .strip .mark svg g { fill: #FFF; }
+.strip { display: grid; grid-template-columns: 0.3in 1fr auto; gap: 0.12in; align-items: center; padding: 0.06in var(--side); background: var(--navy); color: var(--cream); font-size: 8.6pt; }
+.strip b { color: var(--amber); }
+
+/* Text */
+h2 { margin: 0.17in 0 0.05in; color: var(--navy); font: 700 14pt/1.2 Oswald, sans-serif; letter-spacing: 0.02em; text-transform: uppercase; break-after: avoid; }
+h3 { margin: 0.1in 0 0.02in; color: var(--navy); font: 700 10.2pt/1.35 'DM Sans', sans-serif; break-after: avoid; }
+main > h2:first-child, .ask h2:first-child, .two > div > :first-child { margin-top: 0; }
+main p + p, main ul + p, main ol + p { margin-top: 0.07in; }
+main p + ul, main p + ol { margin-top: 0.04in; }
+ul, ol { padding-left: 0.2in; }
+li { margin: 0.028in 0; break-inside: avoid; }
+li::marker { color: #B86A00; font-weight: 700; }
+
+/* ::: ask, the box that says what we want; :::: two, side by side */
+.ask { margin: 0 0 0.16in; padding: 0.11in 0.18in 0.13in; background: var(--cream); border-left: 0.07in solid var(--amber); break-inside: avoid; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 0.35in; }
-.two > div > h2:first-child { margin-top: 0.15in; }
-.doc blockquote { margin: 0.05in 0; padding: 0.02in 0 0.02in 0.16in; border-left: 0.04in solid var(--amber); font-size: 11pt; }
-.doc table { width: 100%; margin: 0.06in 0; border-collapse: collapse; }
-.doc th { padding: 0.04in 0.08in; background: var(--navy); color: var(--cream); font-size: 9.4pt; text-align: left; }
-.doc td { padding: 0.055in 0.08in; border-bottom: 1px solid #C9D0D6; vertical-align: top; }
-.doc tr { break-inside: avoid; }
+.two + .two { margin-top: 0.15in; }
 
-/* .figures: a table with no heading row, its first column the number */
-.figures thead { display: none; }
-.figures td:first-child { width: 1.35in; color: var(--navy); font: 700 17pt/1.15 Oswald, sans-serif; white-space: nowrap; }
+table { width: 100%; margin: 0.05in 0; border-collapse: collapse; }
+th { padding: 0.04in 0.08in; background: var(--navy); color: var(--cream); font-size: 9pt; text-align: left; }
+td { padding: 0.055in 0.08in; border-bottom: 1px solid #C9D0D6; vertical-align: top; }
+tr { break-inside: avoid; }
 
-.footnotes { margin-top: 0.15in; color: #3C4A57; font-size: 8.1pt; line-height: 1.38; }
-.footnotes::before { content: "Sources"; display: block; margin-bottom: 0.02in; color: var(--navy); font: 700 11pt Oswald, sans-serif; }
+/* The briefing: ::: key, and the same squares beside each name */
+.key { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.2in; margin: 0 0 0.12in; font-size: 8.8pt; line-height: 1.35; }
+.key p { margin: 0 !important; }
+.key strong { display: block; }
+strong:is(.for, .rules, .against, .none)::before { content: ""; display: inline-block; width: 0.095in; height: 0.095in; margin-right: 0.055in; border: 1.4pt solid var(--square); background: var(--square); }
+.for { --square: var(--navy); }
+.rules { --square: var(--amber); }
+.against { --square: var(--red); }
+.none { --square: #7C8894; }
+strong.none::before { background: none; }
+main:has(.rules) table { table-layout: fixed; margin-top: 0.06in; font-size: 8.8pt; line-height: 1.32; }
+main:has(.rules) :is(th, td) { padding: 0.035in 0.08in; }
+main:has(.rules) :is(th, td):nth-child(1) { width: 1.98in; }
+main:has(.rules) :is(th, td):nth-child(2) { width: 1.25in; white-space: nowrap; }
+main:has(.rules) .footnotes { margin-top: 0.09in; font-size: 7pt; line-height: 1.32; }
+main:has(.rules) .footnotes ol { columns: auto; padding: 0; counter-reset: source; }
+main:has(.rules) .footnotes :is(li, p) { display: inline; }
+main:has(.rules) .footnotes li::before { counter-increment: source; content: counter(source) ". "; color: #B86A00; font-weight: 700; }
+main:has(.rules) .footnotes li::after { content: "  "; }
+
+/* ::: fill, space to write */
+.fill { display: grid; grid-template-columns: 1fr 1fr; gap: 0.04in 0.3in; margin-top: 0.06in; }
+.fill p { margin: 0 !important; padding-top: 0.25in; border-bottom: 1px solid var(--navy); font-size: 8.6pt; }
+
+.footnotes { margin-top: 0.14in; color: #3C4A57; font-size: 7.8pt; line-height: 1.36; }
+.footnotes::before { content: "Sources"; display: block; margin-bottom: 0.02in; color: var(--navy); font: 700 10.5pt Oswald, sans-serif; letter-spacing: 0.02em; text-transform: uppercase; }
 .footnotes hr, .footnote-back-ref { display: none; }
-.footnotes ol { padding-left: 0.2in; }
-.footnotes li { margin: 0.012in 0; }
+.footnotes ol { columns: 2; column-gap: 0.35in; padding-left: 0.2in; }
+.footnotes li { margin: 0 0 0.024in; }
+.footnotes p + p { margin: 0; }
 .footnote-ref { text-decoration: none; }
 .footnote-ref sup { padding-left: 0.02in; color: #9A5800; font-size: 6.8pt; font-weight: 700; line-height: 0; }
-
-.about { display: grid; grid-template-columns: 0.62in 1fr; gap: 0.16in; align-items: center; margin-top: 0.18in; padding-top: 0.12in; border-top: 0.03in solid var(--navy); font-size: 8.8pt; line-height: 1.45; break-inside: avoid; }
-.about svg { display: block; width: 0.62in; height: 0.62in; }
-
-/* Set a little smaller, for a guide that has to fit one page */
-@page tight { margin: 0.45in 0.65in 0.55in; }
-.tight { page: tight; font-size: 9.6pt; line-height: 1.4; }
-.tight header { padding: 0.15in 0.25in 0.17in; }
-.tight h1 { font-size: 24pt; }
-.tight .lede { font-size: 10.5pt; }
-.tight main { padding-top: 0.08in; }
-.tight h2 { margin-top: 0.13in; font-size: 13.5pt; }
-.tight .two > div > h2:first-child { margin-top: 0.12in; }
-.tight blockquote { font-size: 9.8pt; }
-.tight .ask { margin-top: 0.07in; padding: 0.09in 0.18in 0.1in; }
-.tight .about { margin-top: 0.12in; padding-top: 0.09in; }
-.tight .fill p { padding-top: 0.24in; }
-
-/* Space to write */
-.fill { display: grid; grid-template-columns: 1fr 1fr; gap: 0.04in 0.3in; margin-top: 0.1in; }
-.fill p { margin: 0 !important; padding-top: 0.32in; border-bottom: 1px solid var(--navy); font-size: 8.8pt; }

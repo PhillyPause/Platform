@@ -167,7 +167,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>@page { size: ${5.5 + 2 * 
 document.getElementById('logo').innerHTML = LOGO;
 const LIST = INCIDENTS.filter(i => !i.spare);
 const back = new URLSearchParams(location.search).get('back') || 'list';
-const end = `<div class="end"><div class="logo">${LOGO}</div><p><strong>We’re asking for a pause, and for real rules.</strong><br>PhillyPause is an independent, volunteer-run Philadelphia group.<br>Join us: <b>phillypause.org</b></p><div class="qr">${QR}</div></div>`;
+const end = `<div class="end"><div class="logo">${LOGO}</div><p><strong>We’re asking for a pause, and for real rules.</strong><br>PhillyPause is an independent, volunteer-run Philadelphia organization.<br>Join us: <b>phillypause.org</b></p><div class="qr">${QR}</div></div>`;
 
 if (back === 'list') {
   document.getElementById('flip').textContent = `${LIST.length} more\non the back`;

@@ -52,9 +52,31 @@ public partial class DownloadsTests(WebApplicationFactory<Program> factory) : IC
     {
         var page = await PageAsync("/", Before);
 
-        foreach (var item in Items)
+        foreach (var item in Items.Where(item => item.Flag is null))
             page.Should().Contain($"href=\"{item.Href}\" download=\"{item.Name}\">{item.Title}</a>");
         page.Should().Contain(Opener);
+    }
+
+    [Fact]
+    public async Task The_one_not_to_miss_comes_first_with_its_flag_after_its_title()
+    {
+        var flagged = Items.Where(item => item.Flag is not null).Should().ContainSingle().Which;
+
+        var page = await PageAsync("/", Before);
+
+        Items.First().Should().Be(flagged);
+        page.Should().Contain($"href=\"{flagged.Href}\" download=\"{flagged.Name}\"><span>{flagged.Title} <span class=\"dlflag\">({flagged.Flag})</span></span></a>");
+    }
+
+    [Fact]
+    public async Task A_groups_note_is_at_the_foot_of_the_dialog_after_every_group()
+    {
+        var note = Downloads.All.Select(group => group.Note).OfType<string>().Should().ContainSingle().Which;
+
+        var page = await PageAsync("/", Before);
+
+        page.IndexOf(note, StringComparison.Ordinal).Should().BeGreaterThan(page.IndexOf(Items.Last().Href, StringComparison.Ordinal));
+        (await PageAsync("/", Rally.Ends)).Should().NotContain(note);
     }
 
     [Theory]
