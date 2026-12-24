@@ -19,14 +19,13 @@ public partial class DownloadsTests(WebApplicationFactory<Program> factory) : IC
     private const string Opener = "for=\"downloads-open\"";
     private const string PdfType = "application/pdf";
     private const string FlyerName = "regulate-ai-now-";
-    private const string SignName = "sign-regulate-ai-now.pdf";
+    private const string SignIdeas = "sign-ideas.pdf";
 
     private static readonly DateTimeOffset Before = Rally.Ends.AddMinutes(-1);
 
-    private static IEnumerable<Downloads.File> Files =>
-        Downloads.All.SelectMany(group => group.Items).SelectMany(item => item.Files);
+    private static IEnumerable<Downloads.Item> Items => Downloads.All.SelectMany(group => group.Items);
 
-    public static TheoryData<string> Served => [.. Files.Select(file => file.Href)];
+    public static TheoryData<string> Served => [.. Items.Select(item => item.Href)];
 
     private sealed class ClockAt(DateTimeOffset now) : TimeProvider
     {
@@ -49,13 +48,13 @@ public partial class DownloadsTests(WebApplicationFactory<Program> factory) : IC
     }
 
     [Fact]
-    public async Task Every_file_has_a_button_that_downloads_it()
+    public async Task Every_title_is_a_link_that_downloads_it()
     {
         var page = await PageAsync("/", Before);
 
-        foreach (var file in Files)
-            page.Should().Contain($"href=\"{file.Href}\" download=\"{file.Name}\"");
-        page.Should().Contain(Opener).And.NotContainAny("-0.0 MB", " 0 KB");
+        foreach (var item in Items)
+            page.Should().Contain($"href=\"{item.Href}\" download=\"{item.Name}\">{item.Title}</a>");
+        page.Should().Contain(Opener);
     }
 
     [Theory]
@@ -73,7 +72,7 @@ public partial class DownloadsTests(WebApplicationFactory<Program> factory) : IC
     {
         var folder = factory.Services.GetRequiredService<IWebHostEnvironment>().WebRootFileProvider.GetDirectoryContents(Downloads.Folder);
 
-        Files.Select(file => file.Name).Should().BeEquivalentTo(folder.Select(file => file.Name));
+        Items.Select(item => item.Name).Should().BeEquivalentTo(folder.Select(file => file.Name));
     }
 
     [Fact]
@@ -81,7 +80,7 @@ public partial class DownloadsTests(WebApplicationFactory<Program> factory) : IC
     {
         var page = await PageAsync("/", Rally.Ends);
 
-        page.Should().NotContain($"\"{FlyerName}").And.ContainAll(Opener, SignName);
+        page.Should().NotContain($"\"{FlyerName}").And.ContainAll(Opener, SignIdeas);
     }
 
     [Fact]

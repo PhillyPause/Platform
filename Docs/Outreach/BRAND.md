@@ -8,7 +8,7 @@ outside the code that serves it.
 | [`Brand/Logo/`](../../Brand/Logo/) | `PhillyPause.svg`, the master: the navy Liberty Bell with its pause bars over the PhillyPause wordmark, cleared to use (PLAN.md §3.1) |
 | [`Brand/YouTube/`](../../Brand/YouTube/) | The channel's picture, banner and watermark; [YOUTUBE.md](YOUTUBE.md) says where each goes |
 | [`Brand/Print/`](../../Brand/Print/) | The 24 × 36 single-sided poster |
-| [`Brand/Downloads/`](../../Brand/Downloads/) | The words and layout of the signs, guides and papers the site hands out ([Downloads](#downloads)) |
+| [`Brand/Downloads/`](../../Brand/Downloads/) | The Sign Ideas infographic and the papers the site hands out ([Downloads](#downloads)) |
 
 Two copies of the logo are in use: the site's,
 `Website/Website.Portal/wwwroot/phillypause-logo.svg`, and the explainer
@@ -33,38 +33,47 @@ it ends.
 
 ## Downloads
 
-The front page's Downloads dialog, also at `phillypause.org/downloads`, hands
-out signs, flyers, guides and papers as PDFs. It shows titles only, so a title
-has to say what the thing is. `Website/Website.Portal/Downloads.cs` lists them
-in groups; a group can have an end date, and the rally's own comes down when
-the rally ends. A test fails if a file is listed and missing, or there and not
-listed. To replace a file, keep its name, so links people have passed on still
-work.
+The front page's Downloads dialog, also at `phillypause.org/downloads`, is a
+short list of PDFs, each one a title that downloads it.
+`Website/Website.Portal/Downloads.cs` holds the list in groups; a group can
+have an end date, and the rally's own comes down when the rally ends. A test
+fails if a file is listed and missing, or there and not listed. To replace a
+file, keep its name, so links people have passed on still work.
+
+What goes in it:
+
+- **Only what does real good.** A short list gets read. Something new has to
+  earn its place, and may take another's.
+- **No signs to print.** A handmade sign does far more than a printed one, so
+  there is one infographic, Sign Ideas, to get people making their own.
+- **One PDF of each thing, in color.** Any printer makes its own grayscale.
+- **No file type or size in the list.** They are all small PDFs.
 
 The flyers are drawn elsewhere and kept only as PDFs. Everything else is
 written in `Brand/Downloads/` and printed from there, through Chrome:
 
 | Source | Prints |
 |---|---|
-| `signs.yml` | Every sign twice: a poster of 18 × 24 inches, and four letter sheets to tape together at home |
-| `rally/`, `guides/`, `papers/`, `facts/`, `officials/` | One PDF for each Markdown file, with its name |
-| `print.css` | How all of it looks: the flyers' colours, Oswald and DM Sans |
+| `sign-ideas.html` | The Sign Ideas infographic, one page. The signs are a list in its script, and drawn from it |
+| `*.md` | One PDF for each, with its name |
+| `print.css` | How the Markdown ones look: the flyers' colours, Oswald and DM Sans |
 
 ```
-dotnet run Brand/Downloads/build.cs            # everything, about half a minute
-dotnet run Brand/Downloads/build.cs jobs kids  # only names containing these words
+dotnet run Brand/Downloads/build.cs             # everything, under half a minute
+dotnet run Brand/Downloads/build.cs sign brief  # only names containing these words
 ```
 
 It writes into `Website/Website.Portal/wwwroot/downloads`; commit the PDFs
-with the source. It prints how many pages each one takes: a guide on
-`layout: tight` is meant to fit one. In these files:
+with the source. It prints how many pages each one takes: Sign Ideas, and a
+guide on `layout: tight`, are meant to fit one. In these files:
 
-- Every figure has a footnote naming its source, and the fact sheet repeats the
-  main ones: change a figure there too. Anything about the Hugging Face incident has
-  to be in [INCIDENT_FACTS.md](../INCIDENT_FACTS.md).
+- Every figure has a footnote naming its source. The same figure can be in more
+  than one of them: change it in each. Anything about the Hugging Face incident
+  has to be in [INCIDENT_FACTS.md](../INCIDENT_FACTS.md).
 - `updated:` is the month its facts were last checked, printed at the foot.
 - Spelling is American, as on the flyers.
-- Signs carry no date, so they outlast any one rally.
+- Sign Ideas keeps its own advice: seven words or fewer to a sign, and no
+  wooden or metal poles. It carries no date, so it outlasts any one rally.
 
 The retired logo, PauseAI US's mark with a Liberty Bell flag, never goes
 in `Brand/` or anywhere else in the repo (CLAUDE.md).

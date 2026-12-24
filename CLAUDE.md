@@ -30,7 +30,7 @@ The full plan — architecture, content strategy, licensing, phases — is
 | `Platform/Platform.AppHost/` | .NET Aspire: local orchestration only, never deployed |
 | `Platform/Platform.ServiceDefaults/` | `AddServiceDefaults()`: OpenTelemetry and health checks, for every service |
 | `Docs/` | PLAN and INCIDENT_FACTS at the top, which everything cites; then a folder per area: `Platform/` HOSTING, `ManyHands/` MANYHANDS, `Website/` ACT (the action centre, `/act`, and its officials directory in `Content/_officials`), KIOSK (the table's screen, `/kiosk`) and PHOTO_SOURCES, `Outreach/` BRAND (what `Brand/` holds and how its copies stay true) and YOUTUBE (the channel's settings). DESIGN / CONTENT / MOTION join as they land |
-| `Brand/` | The master logo (`Logo/PhillyPause.svg`), the YouTube images, the print poster, and the sources of the signs, guides and papers at `/downloads`; described in `Docs/Outreach/BRAND.md` |
+| `Brand/` | The master logo (`Logo/PhillyPause.svg`), the YouTube images, the print poster, and the sources of the Sign Ideas infographic and the papers at `/downloads`; described in `Docs/Outreach/BRAND.md` |
 | `Video/Explainer/` | The explainer film's Python pipeline; artwork and audio in Git LFS. `RENDERING.md` builds every export, `CURRENT_APPROVED_STATE.md` is the approved spec. Not part of the solution or the deploy |
 
 Projects are `<Product>.<Role>` — product area first, job second. Folder,
