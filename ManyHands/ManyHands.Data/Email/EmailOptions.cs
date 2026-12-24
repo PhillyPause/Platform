@@ -37,6 +37,12 @@ public sealed class EmailOptions
     /// <summary>The public origin every link in an email is built on.</summary>
     public string PublicBaseUrl { get; set; } = "http://localhost:5203";
 
+    /// <summary>
+    /// The activities whose emails carry a picture and something to read
+    /// first, by slug. Set in code by the site, which holds the pictures.
+    /// </summary>
+    public Dictionary<string, ActivityFeature> Features { get; } = [];
+
     public bool UsesResend =>
         string.Equals(Provider, "resend", StringComparison.OrdinalIgnoreCase);
 }

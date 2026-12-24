@@ -33,8 +33,6 @@ public sealed class OutboxDispatcher(
 {
     private readonly DiscordOptions _discord = discordOptions.Value;
 
-    private string ManageUrl => email.Link(ManyHandsPaths.Me);
-
     private string BaseUrl => email.PublicBaseUrl;
 
     public async Task DispatchAsync(OutboxMessage message, CancellationToken ct)
@@ -92,12 +90,11 @@ public sealed class OutboxDispatcher(
             ? email.Link(ManyHandsPaths.ConfirmJoin(await tokens.IssueConfirmationAsync(n.VolunteerId, ct)))
             : null;
 
-        var (subject, body) = EmailTemplates.SignupConfirmation(
-            n.DisplayName, n.Title, n.StartsAt, n.Location,
-            waitlisted: n.Status == SignupStatus.Waitlisted,
-            ManageUrl, email.UnsubscribeUrl(n.CommsKey), confirmUrl);
+        var content = EmailTemplates.SignupConfirmation(
+            email.Site, n.DisplayName, About(n), waitlisted: n.Status == SignupStatus.Waitlisted,
+            email.UnsubscribeUrl(n.CommsKey), confirmUrl);
 
-        await email.SendAsync(n.AsVolunteer(), subject, body, "signup.confirmation", ct: ct);
+        await email.SendAsync(n.AsVolunteer(), content, "signup.confirmation", ct: ct);
 
         // Nothing past the email may fail this row: the retry would send the
         // email again. Both Discord steps are best effort.
@@ -156,11 +153,10 @@ public sealed class OutboxDispatcher(
         // Cancelled or gone between queue and dispatch: say nothing.
         if (n is null || n.Status != SignupStatus.Confirmed) return;
 
-        var (subject, body) = EmailTemplates.WaitlistPromoted(
-            n.DisplayName, n.Title, n.StartsAt, n.Location,
-            ManageUrl, email.UnsubscribeUrl(n.CommsKey));
+        var content = EmailTemplates.WaitlistPromoted(
+            email.Site, n.DisplayName, About(n), email.UnsubscribeUrl(n.CommsKey));
 
-        await email.SendAsync(n.AsVolunteer(), subject, body, "signup.promoted", ct: ct);
+        await email.SendAsync(n.AsVolunteer(), content, "signup.promoted", ct: ct);
     }
 
     private async Task HandleReminderAsync(OutboxMessage message, CancellationToken ct)
@@ -170,14 +166,17 @@ public sealed class OutboxDispatcher(
         var n = await notifications.GetSignupAsync(signupId, ct);
 
         // Cancelled after the reminder was queued, or the time was cleared: do not nag.
-        if (n?.StartsAt is not DateTimeOffset startsAt || n.Status != SignupStatus.Confirmed) return;
+        if (n?.StartsAt is null || n.Status != SignupStatus.Confirmed) return;
 
-        var (subject, body) = EmailTemplates.ActivityReminder(
-            n.DisplayName, n.Title, startsAt, n.Location, n.MeetingUrl,
-            ManageUrl, email.UnsubscribeUrl(n.CommsKey));
+        var content = EmailTemplates.ActivityReminder(
+            email.Site, n.DisplayName, About(n), email.UnsubscribeUrl(n.CommsKey));
 
-        await email.SendAsync(n.AsVolunteer(), subject, body, "activity.reminder", ct: ct);
+        await email.SendAsync(n.AsVolunteer(), content, "activity.reminder", ct: ct);
     }
+
+    /// <summary>The activity a signup's email is about, with its picture if it has one.</summary>
+    private EmailActivity About(SignupNotification n) =>
+        new(n.Title, n.Slug, n.StartsAt, n.Location, n.MeetingUrl, email.FeatureOf(n.Slug));
 
     private async Task HandleWelcomeAsync(OutboxMessage message, CancellationToken ct)
     {
@@ -186,13 +185,9 @@ public sealed class OutboxDispatcher(
         var volunteer = await volunteers.GetByIdAsync(volunteerId, ct);
         if (volunteer is null) return;
 
-        var (subject, body) = EmailTemplates.Welcome(
-            volunteer.DisplayName,
-            activitiesUrl: email.Link(ManyHandsPaths.Events),
-            ManageUrl,
-            email.UnsubscribeUrl(volunteer.CommsKey));
+        var content = EmailTemplates.Welcome(email.Site, volunteer.DisplayName, email.UnsubscribeUrl(volunteer.CommsKey));
 
-        await email.SendAsync(volunteer, subject, body, "member.welcome", ct: ct);
+        await email.SendAsync(volunteer, content, "member.welcome", ct: ct);
     }
 
     /// <summary>
@@ -211,14 +206,11 @@ public sealed class OutboxDispatcher(
         var confirmUrl = email.Link(ManyHandsPaths.ConfirmJoin(await tokens.IssueConfirmationAsync(volunteerId, ct)));
         var removeUrl = email.Link(ManyHandsPaths.Remove(volunteer.CommsKey));
 
-        var logoUrl = email.Link(EmailTemplates.LogoPath);
+        var content = nudge
+            ? EmailTemplates.ConfirmNudge(email.Site, volunteer.DisplayName, confirmUrl, removeUrl)
+            : EmailTemplates.ConfirmJoin(email.Site, volunteer.DisplayName, confirmUrl, removeUrl, AuthTokenRepository.ConfirmationLifetime);
 
-        var (subject, body, html) = nudge
-            ? EmailTemplates.ConfirmNudge(volunteer.DisplayName, confirmUrl, removeUrl, logoUrl)
-            : EmailTemplates.ConfirmJoin(volunteer.DisplayName, confirmUrl, removeUrl, AuthTokenRepository.ConfirmationLifetime, logoUrl);
-
-        await email.SendAsync(volunteer, subject, body, nudge ? OutboxKinds.MemberNudge : OutboxKinds.MemberConfirm,
-            html: html, ct: ct);
+        await email.SendAsync(volunteer, content, nudge ? OutboxKinds.MemberNudge : OutboxKinds.MemberConfirm, ct: ct);
     }
 
     /// <summary>
@@ -276,12 +268,12 @@ public sealed class OutboxDispatcher(
             if (!volunteer.CanReceiveEmail || volunteer.EmailVerifiedAt is null) continue;
             if (!await pings.TryClaimAsync(activityId, volunteer.Id, PingChannel.Email, ct)) continue;
 
-            var (subject, body) = EmailTemplates.InterestPing(
-                volunteer.DisplayName, activity.Title, activity.StartsAt, activity.Location,
-                activityUrl: email.Link(ManyHandsPaths.Activity(activity.Slug)),
-                unsubscribeUrl: email.UnsubscribeUrl(volunteer.CommsKey));
+            var content = EmailTemplates.InterestPing(
+                email.Site, volunteer.DisplayName,
+                new(activity.Title, activity.Slug, activity.StartsAt, activity.Location, Feature: email.FeatureOf(activity.Slug)),
+                email.UnsubscribeUrl(volunteer.CommsKey));
 
-            var status = await email.SendAsync(volunteer, subject, body, "interest.ping", ct: ct);
+            var status = await email.SendAsync(volunteer, content, "interest.ping", ct: ct);
             var sent = status is EmailStatus.Sent or EmailStatus.Simulated;
             await pings.MarkDeliveredAsync(activityId, volunteer.Id, PingChannel.Email, sent, ct);
             if (sent) emails++;
@@ -329,15 +321,15 @@ public sealed class OutboxDispatcher(
         // Revoked, accepted or expired since: all normal, and nothing to send.
         if (await invites.IssueLinkAsync(inviteId, ct) is not { } issued) return;
 
-        var (subject, body) = EmailTemplates.Invite(
-            issued.Invite.InvitedByName, issued.Invite.Note,
+        var content = EmailTemplates.Invite(
+            email.Site, issued.Invite.InvitedByName, issued.Invite.Note,
             joinUrl: email.Link(ManyHandsPaths.AcceptInvite(issued.Token)),
             validFor: InviteRepository.Lifetime);
 
         // No volunteer yet, and so no unsubscribe: there is nothing to leave
         // until they accept. One unsolicited invite is what the organizer
         // vouched for by sending it.
-        await email.SendRawAsync(null, issued.Invite.Email, subject, body, "invite.sent", ct: ct);
+        await email.SendRawAsync(null, issued.Invite.Email, content, "invite.sent", ct: ct);
     }
 
     internal static Guid? ReadGuid(string payload, string property)

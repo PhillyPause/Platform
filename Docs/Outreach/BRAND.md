@@ -9,6 +9,7 @@ outside the code that serves it.
 | [`Brand/YouTube/`](../../Brand/YouTube/) | The channel's picture, banner and watermark; [YOUTUBE.md](YOUTUBE.md) says where each goes |
 | [`Brand/Print/`](../../Brand/Print/) | The 24 × 36 single-sided poster |
 | [`Brand/Downloads/`](../../Brand/Downloads/) | The Sign Ideas infographic and the papers the site hands out ([Downloads](#downloads)) |
+| [`Brand/Email/`](../../Brand/Email/) | `rally.html`, the picture across the top of the rally's emails ([below](#the-rallys-email-picture)) |
 | [`Brand/Incidents/`](../../Brand/Incidents/) | The Incidents cards, and their files for a print shop ([below](#the-incidents-cards)) |
 
 Two copies of the logo are in use: the site's,
@@ -19,7 +20,7 @@ if either drifts: change the master, then copy it over both. The Incidents
 card carries the same artwork, cropped, in `Brand/Incidents/logo.js`, and a
 test compares that too.
 
-The joining emails show `Website/Website.Portal/wwwroot/img/email-logo.png`
+Every email we send volunteers shows `Website/Website.Portal/wwwroot/img/email-logo.png`
 instead, because mail clients do not draw SVG. It is a rendering, not a copy:
 the master drawn at full size on white by headless Chrome, trimmed to the
 artwork and scaled to 280 pixels wide, twice the width the email shows it
@@ -33,6 +34,15 @@ pale shirt in the same three inks. The banner's amber `#FFA72D`, navy
 `#062F55` and cream `#FFF8E9` are the flyer's own, as are Oswald and
 Montserrat. `Rally.cs` holds its name and times; it comes down by itself when
 it ends.
+
+### The rally's email picture
+
+`wwwroot/img/email-rally.jpg` is that banner again, at twice the 560 pixels an
+email shows it at, because a mail client would drop its layout and Outlook
+does not draw WebP. Change `Brand/Email/rally.html`, open it in headless
+Chrome at 1120 × 500 and save the screenshot as a JPEG at quality 82. Emails
+already sent show the new one too: they link to it rather than carry it, so
+keep the file for as long as someone might open one.
 
 ## Downloads
 

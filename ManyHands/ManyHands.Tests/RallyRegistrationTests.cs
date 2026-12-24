@@ -1,6 +1,7 @@
 using Dapper;
 using ManyHands.Core;
 using ManyHands.Data;
+using ManyHands.Data.Email;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
@@ -60,6 +61,8 @@ public sealed class RallyRegistrationTests(DatabaseFixture db) : IAsyncLifetime
         var page = await response.Content.ReadAsStringAsync();
 
         Assert.Contains("You are in!", page);
+        Assert.Contains("href=\"mailto:?subject=Come%20with%20me%3A%20Regulate%20AI%20Now%21%21&amp;body=", page);
+        Assert.Contains("/?src=friend</textarea>", page);
         await using var conn = await db.DataSource.OpenConnectionAsync();
         var referral = await conn.QuerySingleAsync<string>(
             """
@@ -67,6 +70,26 @@ public sealed class RallyRegistrationTests(DatabaseFixture db) : IAsyncLifetime
             WHERE g.activity_id = @rally AND v.email = @email
             """, new { rally, email });
         Assert.Equal("flyer-jobs", referral);
+    }
+
+    [Fact]
+    public async Task Before_registering_there_is_nothing_to_send_a_friend()
+    {
+        await RallyAsync();
+
+        Assert.DoesNotContain("Send to a friend", await _beforeRally.CreateClient().GetStringAsync("/"));
+    }
+
+    /// <summary>Its emails carry the banner and the guide, and both are there to be fetched.</summary>
+    [Fact]
+    public async Task The_rallys_emails_have_their_picture_and_guide_on_the_site()
+    {
+        var feature = _beforeRally.Services.GetRequiredService<EmailDispatcher>().FeatureOf(Rally.Slug);
+        var browser = _beforeRally.CreateClient();
+
+        Assert.NotNull(feature);
+        Assert.Equal("image/jpeg", (await browser.GetAsync(feature.BannerPath)).Content.Headers.ContentType?.MediaType);
+        Assert.Equal("application/pdf", (await browser.GetAsync(feature.GuidePath)).Content.Headers.ContentType?.MediaType);
     }
 
     [Fact]

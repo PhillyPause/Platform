@@ -19,6 +19,9 @@ public static class ManyHandsPaths
     /// <summary>One activity and its signup form, at its readable address (<see cref="ActivitySlug"/>).</summary>
     public static string Activity(string slug) => $"{Events}/{slug}";
 
+    /// <summary>One activity as a calendar file, for the link in its emails.</summary>
+    public static string ActivityCalendar(string slug) => $"{Events}/{slug}/calendar.ics";
+
     /// <summary>
     /// Where activities lived before they had readable addresses. Emails and
     /// Discord posts already sent carry it, so it answers with a permanent

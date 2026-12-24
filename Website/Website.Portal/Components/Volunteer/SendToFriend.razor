@@ -1,0 +1,17 @@
+@* "Send to a friend", for someone who has just signed up or joined: opens an
+   email in their own mail app, written and ready but for the address. Copy
+   is for whoever reads mail in a browser tab, or would rather text (act.js).
+   Nothing is sent from here (FriendInvite). *@
+
+<div class="friend">
+    <a class="@ButtonClass" href="@Invite.MailTo">Send to a friend</a>
+    <button class="friend-copy" type="button" data-copy="#friend-text">Copy the message</button>
+    <textarea id="friend-text" class="friend-text" readonly tabindex="-1" aria-hidden="true">@Invite.Body</textarea>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public required FriendInvite Invite { get; set; }
+
+    /// <summary>The page's own button, so this looks like where it is.</summary>
+    [Parameter] public string ButtonClass { get; set; } = "signupbtn";
+}

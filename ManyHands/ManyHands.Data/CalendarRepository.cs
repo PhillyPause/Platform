@@ -6,7 +6,7 @@ using Npgsql;
 namespace ManyHands.Data;
 
 /// <summary>
-/// The reads behind the two ICS feeds. Both need an end time, so ongoing work
+/// The reads behind the two ICS feeds and the one-activity file. A feed needs an end time, so ongoing work
 /// never appears: an activity with no times could only be an all-day event
 /// repeating forever, a permanent smear across every subscriber's calendar.
 /// "Call your representative" belongs on the activities page, not in a diary.
@@ -35,6 +35,25 @@ public sealed class CalendarRepository(NpgsqlDataSource db)
             """,
             new { backfill = Backfill }, cancellationToken: ct));
         return rows.AsList();
+    }
+
+    /// <summary>
+    /// One published, dated activity, for the "Add it to your calendar" link in
+    /// its emails; null when there is none to add. The id is the feed's own, so
+    /// adding both does not put it in a diary twice. One with no end is drawn
+    /// as an hour.
+    /// </summary>
+    public async Task<CalendarEntry?> GetActivityAsync(string slug, CancellationToken ct = default)
+    {
+        await using var conn = await db.OpenConnectionAsync(ct);
+        return await conn.QuerySingleOrDefaultAsync<CalendarEntry>(new CommandDefinition(
+            """
+            SELECT a.id AS uid, a.title, a.description, a.location, a.meeting_url,
+                   a.starts_at, COALESCE(a.ends_at, a.starts_at + interval '1 hour') AS ends_at, false AS is_tentative
+            FROM activities a
+            WHERE a.slug = @slug AND a.is_published AND a.starts_at IS NOT NULL
+            """,
+            new { slug }, cancellationToken: ct));
     }
 
     /// <summary>

@@ -1,6 +1,8 @@
+@using ManyHands.Data.Email
 @inject ActivityRepository Activities
 @inject SignupRepository Signups
 @inject FormThrottle Throttle
+@inject EmailDispatcher Email
 @inject ILogger<RallyForm> Logger
 
 @* Registering for the rally from the front page: a name and an email, the
@@ -12,7 +14,11 @@
 {
     <div class="rsvp-done" role="status">
         <p class="rsvp-done-head">@_done</p>
-        <p>Bring a friend: <b>phillypause.org</b> is all they need.</p>
+        @if (_friend is not null)
+        {
+            <p>Bring a friend. We have written the email, and you pick who gets it.</p>
+            <SendToFriend Invite="_friend" ButtonClass="rsvp-btn" />
+        }
     </div>
 }
 else if (_activity is null)
@@ -55,6 +61,7 @@ else
 
     private ActivityListItem? _activity;
     private string? _done;
+    private FriendInvite? _friend;
     private string? _refused;
 
     protected override async Task OnInitializedAsync()
@@ -81,7 +88,10 @@ else
             return;
         }
 
-        switch (await Signups.SignUpAsync(_activity.Id, Input!.DisplayName ?? string.Empty, Input.Email, [], referral: Source))
+        var result = await Signups.SignUpAsync(
+            _activity.Id, Input!.DisplayName ?? string.Empty, Input.Email, [], referral: Source);
+
+        switch (result)
         {
             case SignupResult.Ok { AlreadySignedUp: true }:
                 _done = "You were already down for this one. See you at City Hall!";
@@ -98,6 +108,13 @@ else
             default:
                 _refused = "Registering has closed.";
                 break;
+        }
+
+        // Nobody brings a friend to a full square.
+        if (result is SignupResult.Ok { Status: SignupStatus.Confirmed })
+        {
+            _friend = FriendInvite.ToActivity(
+                _activity.Title, Show.When(_activity.StartsAt), _activity.Location, Email.Link(Rally.Path));
         }
     }
 

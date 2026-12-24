@@ -26,6 +26,8 @@ public sealed class EmailDispatchTests(DatabaseFixture db)
         Options.Create(new EmailOptions()),
         NullLogger<EmailDispatcher>.Instance);
 
+    private static EmailContent Message(string subject) => new(subject, "b", "<p>b</p>");
+
     private OutboxDispatcher Dispatcher() => TestData.Dispatcher(db.DataSource, Email());
 
     private async Task<IReadOnlyList<SentRow>> SentToAsync(string address)
@@ -37,6 +39,29 @@ public sealed class EmailDispatchTests(DatabaseFixture db)
         return rows.AsList();
     }
 
+    /// <summary>What goes to the mail provider: both versions, and the picture for the activity that has one.</summary>
+    [Fact]
+    public async Task A_signup_confirmation_goes_out_as_text_and_html_with_its_activitys_picture()
+    {
+        var activity = await TestData.ActivityAsync(db.DataSource);
+        var slug = (await TestData.PathAsync(db.DataSource, activity)).Split('/')[^1];
+        var options = new EmailOptions();
+        options.Features[slug] = new("/img/banner.jpg", "Come", "/", "The Guide", "/downloads/guide.pdf");
+        var sender = new RecordingEmailSender();
+        var mail = new EmailDispatcher(sender, new EmailMessageRepository(db.DataSource),
+            Options.Create(options), NullLogger<EmailDispatcher>.Instance);
+        var ok = Assert.IsType<SignupResult.Ok>(
+            await new SignupRepository(db.DataSource).SignUpAsync(activity, "maya okafor", TestData.NewEmail(), []));
+
+        await TestData.Dispatcher(db.DataSource, mail).DispatchAsync(
+            TestData.Message(OutboxKinds.SignupConfirmed, new { signupId = ok.SignupId }), CancellationToken.None);
+
+        var sent = Assert.Single(sender.Sent);
+        Assert.StartsWith("Hi Maya Okafor,", sent.BodyText);
+        Assert.Contains("Hi Maya Okafor,", sent.BodyHtml);
+        Assert.Contains($"{options.PublicBaseUrl}/img/banner.jpg", sent.BodyHtml);
+        Assert.Contains($"/events/{slug}/calendar.ics", sent.BodyText);
+    }
 
     [Fact]
     public async Task A_signup_confirmation_reaches_the_volunteer()
@@ -109,7 +134,7 @@ public sealed class EmailDispatchTests(DatabaseFixture db)
         var address = TestData.NewEmail();
 
         for (var i = 0; i < EmailDispatcher.FloodCap + pastTheCap; i++)
-            await email.SendRawAsync(null, address, $"m{i}", "b", "signup.confirmation");
+            await email.SendRawAsync(null, address, Message($"m{i}"), "signup.confirmation");
 
         var byStatus = (await SentToAsync(address))
             .GroupBy(r => r.Status)
@@ -126,9 +151,9 @@ public sealed class EmailDispatchTests(DatabaseFixture db)
         var noisy = TestData.NewEmail();
 
         for (var i = 0; i <= EmailDispatcher.FloodCap; i++)
-            await email.SendRawAsync(null, noisy, $"m{i}", "b", "signup.confirmation");
+            await email.SendRawAsync(null, noisy, Message($"m{i}"), "signup.confirmation");
 
         Assert.Equal(EmailStatus.Simulated,
-            await email.SendRawAsync(null, TestData.NewEmail(), "hello", "b", "signup.confirmation"));
+            await email.SendRawAsync(null, TestData.NewEmail(), Message("hello"), "signup.confirmation"));
     }
 }

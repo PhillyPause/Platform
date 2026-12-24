@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<!-- The picture across the top of the rally's emails: the front page's banner
+     (RallyBanner.razor) at an email's width. BRAND.md says how to draw it. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Regulate AI Now!!</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Oswald:wght@700&display=block">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { position: relative; width: 1120px; height: 500px; overflow: hidden; background: #FFA72D; color: #062F55; }
+  .sun, .rays { position: absolute; left: 820px; top: 400px; translate: -50% -50%; border-radius: 50%; }
+  .sun { width: 620px; height: 620px; background: #FFEDC6; }
+  .rays {
+    width: 3000px; height: 3000px;
+    background: repeating-conic-gradient(from -33.6deg, #FFEDC6 0 3.4deg, transparent 3.4deg 18.5deg);
+    mask: conic-gradient(from -36deg, #000 0 130deg, transparent 130deg);
+  }
+  img { position: absolute; right: -14px; bottom: 0; width: 668px; }
+  .words { position: absolute; left: 44px; top: 50%; translate: 0 -50%; }
+  .kicker, .when { font: 700 23px/1.2 Montserrat, sans-serif; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; }
+  .kicker { padding-bottom: 12px; border-bottom: 4px solid; }
+  h1 { margin: 16px 0 20px; font: 700 124px/1.02 Oswald, Impact, sans-serif; letter-spacing: -0.012em; text-transform: uppercase; }
+  .when { letter-spacing: 0.02em; }
+</style>
+</head>
+<body>
+<div class="rays"></div>
+<div class="sun"></div>
+<img src="../../Website/Website.Portal/wwwroot/img/rally.webp" alt="">
+<div class="words">
+  <p class="kicker">Philadelphia AI Safety Rally</p>
+  <h1>Regulate<br>AI Now!!</h1>
+  <p class="when">Jan 30 &#9733; Noon &#9733; City Hall</p>
+</div>
+</body>
+</html>

@@ -1,9 +1,11 @@
 @page "/events/{Slug}"
+@using ManyHands.Data.Email
 @inject ActivityRepository Activities
 @inject ActivityTypeRepository Types
 @inject SignupRepository Signups
 @inject VolunteerRepository Volunteers
 @inject FormThrottle Throttle
+@inject EmailDispatcher Email
 
 @if (_activity is null)
 {
@@ -54,6 +56,11 @@
         {
             <h2 id="signup-head">@_outcome.Heading</h2>
             <p>@_outcome.Text</p>
+            @if (_friend is not null)
+            {
+                <p>Bring a friend. We have written the email, and you pick who gets it.</p>
+                <SendToFriend Invite="_friend" ButtonClass="mh-btn mh-btn-primary" />
+            }
             <p><a href="@ManyHandsPaths.Events" data-enhance-nav="false">See the other events</a></p>
         }
         else
@@ -102,6 +109,7 @@
     private IReadOnlyList<ActivityType> _types = [];
     private IReadOnlyCollection<short> _suggested = [];
     private Outcome? _outcome;
+    private FriendInvite? _friend;
     private string? _refused;
 
     private sealed record Outcome(string Heading, string Text);
@@ -149,6 +157,13 @@
         {
             case SignupResult.Ok ok:
                 _outcome = Describe(ok);
+                // Nobody brings a friend to a full room.
+                if (ok.Status == SignupStatus.Confirmed)
+                {
+                    _friend = FriendInvite.ToActivity(
+                        _activity.Title, _activity.StartsAt is null ? null : Show.When(_activity.StartsAt),
+                        _activity.Location, Email.Link(ManyHandsPaths.Activity(_activity.Slug)));
+                }
                 break;
             case SignupResult.InvalidEmail:
                 _refused = "That does not look like an email address.";

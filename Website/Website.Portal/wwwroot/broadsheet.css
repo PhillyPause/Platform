@@ -249,7 +249,7 @@ a:hover { color: #15110C; }
   color: #15110C;
   font: 16px Archivo, sans-serif;
 }
-.rsvp-form button, .rallybar a {
+.rsvp-form button, .rsvp-btn, .rallybar a {
   border: 0;
   background: var(--amber);
   color: var(--navy);
@@ -262,8 +262,9 @@ a:hover { color: #15110C; }
   cursor: pointer;
 }
 .rsvp-form button { height: 48px; padding: 0 26px; font-size: 20px; }
-.rsvp-form button:hover, .rallybar a:hover { background: var(--cream); color: var(--navy); }
-.rsvp-form :focus-visible, .rallybar a:focus-visible { outline: 3px solid var(--cream); outline-offset: 2px; }
+.rsvp-btn { display: inline-block; padding: 9px 22px; font-size: 18px; line-height: 26px; }
+.rsvp-form button:hover, .rsvp-btn:hover, .rallybar a:hover { background: var(--cream); color: var(--navy); }
+.rsvp-form :focus-visible, .rsvp-done :focus-visible, .rallybar a:focus-visible { outline: 3px solid var(--cream); outline-offset: 2px; }
 .rsvp-note { font-size: 13px; line-height: 1.5; }
 .rsvp-form .rsvp-note { grid-column: 1 / -1; text-align: center; }
 .rsvp-note a, .rsvp-link { color: var(--amber); font-weight: 600; cursor: pointer; }

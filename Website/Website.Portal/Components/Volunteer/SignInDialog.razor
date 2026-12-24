@@ -134,12 +134,12 @@ else
             var code = await Tokens.IssueCodeAsync(volunteerId);
             Attempts.Clear(volunteerId);
 
-            var (subject, body) = ManyHands.Data.Email.EmailTemplates.MagicLink(
-                volunteer.DisplayName, Email.Link(ManyHandsPaths.RedeemSignIn(token)), code, AuthTokenRepository.Lifetime);
+            var content = ManyHands.Data.Email.EmailTemplates.MagicLink(
+                Email.Site, volunteer.DisplayName, Email.Link(ManyHandsPaths.RedeemSignIn(token)), code, AuthTokenRepository.Lifetime);
 
             // Requested by the person themselves, so it goes even to someone who
             // unsubscribed from everything else.
-            await Email.SendAsync(volunteer, subject, body, "magic-link", bypassOptIn: true);
+            await Email.SendAsync(volunteer, content, "magic-link", bypassOptIn: true);
 
             // Locally no mail leaves the machine, and digging the link out of
             // the console is the wrong way to try the site. Never in production,
