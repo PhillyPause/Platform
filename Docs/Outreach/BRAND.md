@@ -53,6 +53,8 @@ What goes in it:
   there is one infographic, Sign Ideas, to get people making their own.
 - **One PDF of each thing, in color.** Any printer makes its own grayscale.
 - **No file type or size in the list.** They are all small PDFs.
+- **One line to a title,** on a phone too: 33 characters at most, or a test
+  fails. A long title is cut short in the list, never on the paper.
 
 The flyers are drawn elsewhere and kept only as PDFs. A new copy of one needs
 two things checked: a curly apostrophe in "before it's too late!", and a title
@@ -78,8 +80,8 @@ one, except the position paper and the politician briefing, which fill both
 sides of a sheet. If a count goes up, something has run over: cut words, or
 move `<!-- page -->`, which is where a paper turns the page. In these files:
 
-- **They read as one set.** A paper is called the same thing in the list, in its
-  own title and wherever another paper names it, in title case. Our ask is in
+- **They read as one set.** A paper has one name, in title case: its own title,
+  the list (which may cut it short) and any other paper that names it. Our ask is in
   the same words in all of them, and in the site's own
   ([the-ask.md](../../Website/Website.Content/Content/act/learn/the-ask.md)).
   When one changes, or comes off the list, read the others.

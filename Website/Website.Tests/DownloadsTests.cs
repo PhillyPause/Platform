@@ -20,6 +20,7 @@ public partial class DownloadsTests(WebApplicationFactory<Program> factory) : IC
     private const string PdfType = "application/pdf";
     private const string FlyerName = "regulate-ai-now-";
     private const string SignIdeas = "sign-ideas.pdf";
+    private const int OneLineOnAPhone = 33;
 
     private static readonly DateTimeOffset Before = Rally.Ends.AddMinutes(-1);
 
@@ -56,6 +57,10 @@ public partial class DownloadsTests(WebApplicationFactory<Program> factory) : IC
             page.Should().Contain($"href=\"{item.Href}\" download=\"{item.Name}\">{item.Title}</a>");
         page.Should().Contain(Opener);
     }
+
+    [Fact]
+    public void Every_title_fits_one_line_on_a_phone() =>
+        Items.Should().OnlyContain(item => item.Title.Length <= OneLineOnAPhone);
 
     [Fact]
     public async Task The_one_not_to_miss_comes_first_with_its_flag_after_its_title()
