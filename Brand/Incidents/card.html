@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en-US">
+<!-- The Incidents card, 5.5 by 8.5 inches, for card stock.
+     The front is the same for both; ?back=list or ?back=quotes picks the back,
+     from incidents.js or quotes.js beside this file. Add &bleed=1 for the print
+     shop: 5.75 by 8.75 inches, trimmed to size. Brand/Downloads/build.cs
+     prints it; Docs/Outreach/BRAND.md explains it. -->
+<head>
+<meta charset="utf-8">
+<title>Incidents | PhillyPause</title>
+<style>
+/* Fixed-weight fonts, not the variable ones: print shops want real embedded fonts */
+@font-face { font-family: 'DM Sans'; font-style: italic; font-weight: 400; font-display: block; src: url(https://fonts.gstatic.com/s/dmsans/v17/rP2rp2ywxg089UriCZaSExd86J3t9jz86Mvy4qCRAL19DksVat-JDV30TGI.ttf) format('truetype'); }
+@font-face { font-family: 'DM Sans'; font-style: normal; font-weight: 400; font-display: block; src: url(https://fonts.gstatic.com/s/dmsans/v17/rP2tp2ywxg089UriI5-g4vlH9VoD8CmcqZG40F9JadbnoEwAopxRSW3z.ttf) format('truetype'); }
+@font-face { font-family: 'DM Sans'; font-style: normal; font-weight: 700; font-display: block; src: url(https://fonts.gstatic.com/s/dmsans/v17/rP2tp2ywxg089UriI5-g4vlH9VoD8CmcqZG40F9JadbnoEwARZtRSW3z.ttf) format('truetype'); }
+@font-face { font-family: 'Oswald'; font-style: normal; font-weight: 500; font-display: block; src: url(https://fonts.gstatic.com/s/oswald/v57/TK3_WkUHHAIjg75cFRf3bXL8LICs18NvsUZiYA.ttf) format('truetype'); }
+@font-face { font-family: 'Oswald'; font-style: normal; font-weight: 700; font-display: block; src: url(https://fonts.gstatic.com/s/oswald/v57/TK3_WkUHHAIjg75cFRf3bXL8LICs1xZosUZiYA.ttf) format('truetype'); }
+@font-face { font-family: 'Permanent Marker'; font-style: normal; font-weight: 400; font-display: block; src: url(https://fonts.gstatic.com/s/permanentmarker/v16/Fh4uPib9Iyv2ucM6pGQMWimMp004La2Ceg.ttf) format('truetype'); }
+:root { --b: 0in; --navy: #062F55; --amber: #FFA72D; --cream: #FFF8E9; --red: #C4261D; --ink: #14202B; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; color: var(--ink); font-family: 'DM Sans', sans-serif; }
+p, h1, h2, ul { margin: 0; padding: 0; }
+svg { display: block; }
+.side { position: relative; display: flex; flex-direction: column; width: calc(5.5in + 2 * var(--b)); height: calc(8.5in + 2 * var(--b)); overflow: hidden; background: var(--cream); break-after: page; }
+.side:last-of-type { break-after: auto; }
+.marker { font-family: 'Permanent Marker', cursive; font-weight: 400; }
+
+/* Front */
+.top { position: relative; height: calc(1.6in + var(--b)); padding: calc(0.15in + var(--b)) calc(0.26in + var(--b)) 0; background: var(--navy); color: var(--cream); }
+.top h1 { color: var(--amber); font: 700 82pt/0.98 Oswald, sans-serif; letter-spacing: 0.017em; text-transform: uppercase; }
+.top .marker { position: absolute; right: calc(0.24in + var(--b)); bottom: -0.13in; padding: 0.02in 0.12in 0.03in; background: var(--red); color: #FFF; font-size: 19.5pt; line-height: 1.15; transform: rotate(-3deg); }
+.top .when { position: absolute; left: calc(0.28in + var(--b)); bottom: 0.1in; font: 500 8.6pt/1 Oswald, sans-serif; letter-spacing: 0.07em; text-transform: uppercase; }
+
+.hero { display: grid; grid-template-columns: 2.36in 1fr; gap: 0.14in; align-items: center; padding: 0.2in calc(0.28in + var(--b)) 0.1in; }
+.date { color: var(--red); font: 700 7.6pt/1.2 Oswald, sans-serif; letter-spacing: 0.07em; text-transform: uppercase; }
+.hero .n { margin: 0.01in 0 0.03in; color: var(--navy); font: 700 62pt/0.95 Oswald, sans-serif; }
+.hero .n span { margin-right: 0.07in; font: 500 13pt/1 Oswald, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; writing-mode: vertical-rl; transform: rotate(180deg); vertical-align: 0.06in; }
+.hero p.say { font-size: 10.6pt; font-weight: 700; line-height: 1.22; }
+.hero .marker { margin-top: 0.05in; color: var(--red); font-size: 13pt; line-height: 1.1; transform: rotate(-2deg); transform-origin: left; }
+.hero figcaption { margin-top: 0.035in; color: #51606E; font-size: 6.4pt; text-align: center; }
+.hero figure { margin: 0; }
+
+.tiles { display: grid; flex: 1; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; min-height: 0; }
+.tile { position: relative; display: grid; grid-template-columns: 0.94in 1fr; gap: 0.1in; align-items: center; padding: 0.07in 0.14in; }
+.tile:nth-child(odd) { padding-left: calc(0.2in + var(--b)); }
+.tile:nth-child(even) { padding-right: calc(0.18in + var(--b)); }
+.tile p.say { margin-top: 0.02in; font-size: 9pt; font-weight: 700; line-height: 1.22; }
+.tile small { display: block; margin-top: 0.02in; font-size: 6.3pt; font-weight: 400; line-height: 1.2; }
+.tile .marker { margin-top: 0.03in; color: var(--red); font-size: 11.5pt; line-height: 1.05; transform: rotate(-2.5deg); transform-origin: left; }
+.tile svg { width: 100%; height: auto; }
+.a { background: var(--amber); } .a .date, .a .marker { color: #8E1410; }
+.b { background: #FFE2B0; }
+.c { background: var(--navy); color: var(--cream); } .c .date { color: var(--amber); } .c .marker { color: #FFD23C; }
+.zero { color: var(--amber); font: 700 74pt/0.9 Oswald, sans-serif; text-align: center; }
+.zero span { display: block; margin-top: 0.05in; color: var(--cream); font: 500 9pt/1 Oswald, sans-serif; letter-spacing: 0.04em; }
+
+.foot .logo { width: 0.44in; }
+.foot { display: grid; grid-template-columns: auto 1fr auto; gap: 0.14in; align-items: center; padding: 0.09in calc(0.28in + var(--b)) calc(0.13in + var(--b)); background: var(--red); color: #FFF; }
+.foot p { font-size: 9.4pt; font-weight: 700; line-height: 1.26; }
+.foot .flip { width: min-content; font-size: 14pt; font-weight: 400; line-height: 1.05; text-align: right; white-space: pre; }
+
+/* Backs */
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 0.15in; padding: calc(0.13in + var(--b)) calc(0.24in + var(--b)) 0.1in; background: var(--navy); color: var(--cream); }
+.bar h2 { color: var(--amber); font: 700 21pt/1 Oswald, sans-serif; text-transform: uppercase; white-space: nowrap; }
+.key { display: grid; gap: 0.018in; font-size: 6.6pt; line-height: 1.15; }
+.key i, .list i { display: inline-block; flex: none; width: 0.068in; height: 0.068in; border-radius: 0.012in; }
+.key span { display: flex; gap: 0.05in; align-items: center; }
+.k-ai { background: var(--red); } .k-people { background: var(--amber); } .k-power { background: #2F7FC4; }
+.list { flex: 1; min-height: 0; padding: 0.08in calc(0.2in + var(--b)) 0.02in; column-count: 2; column-gap: 0.14in; column-fill: auto; list-style: none; }
+.list li { display: grid; grid-template-columns: 0.068in 0.335in 1fr; gap: 0 0.04in; padding: 0.0135in 0; break-inside: avoid; font-size: 6.15pt; line-height: 1.19; }
+.list i { margin-top: 0.013in; }
+.list b { font-size: 6pt; white-space: nowrap; }
+.list em { color: #5A6875; font-size: 5.3pt; font-style: normal; white-space: nowrap; }
+.end { display: grid; grid-template-columns: auto 1fr auto; gap: 0.15in; align-items: center; padding: 0.09in calc(0.24in + var(--b)) calc(0.14in + var(--b)); background: var(--navy); color: var(--cream); font-size: 7pt; line-height: 1.32; }
+.end strong { color: var(--amber); font: 700 11pt/1.15 Oswald, sans-serif; letter-spacing: 0.01em; }
+.end .logo { width: 0.56in; }
+.logo svg, .end .qr svg { width: 100%; height: auto; }
+.logo svg g { fill: #FFF; }
+.end .qr { width: 0.62in; }
+
+.quotes { display: flex; flex: 1; flex-direction: column; gap: 0.12in; min-height: 0; padding: 0.12in calc(0.24in + var(--b)) 0.11in; }
+.quotes blockquote { margin: 0; }
+.quotes .cols { display: grid; flex: 1; grid-template-columns: 1fr 1fr; gap: 0.2in; min-height: 0; }
+.quotes .cols div { display: flex; flex-direction: column; justify-content: space-between; }
+.quotes .wide { padding: 0.08in 0.14in 0.09in; background: var(--amber); }
+.quotes .wide:last-child { background: #FFE2B0; }
+.quotes q { display: block; color: var(--navy); font: 700 10pt/1.2 'DM Sans', sans-serif; quotes: '“' '”'; }
+.quotes .wide q { font: 700 15.8pt/1.2 Oswald, sans-serif; }
+.quotes .wide:last-child q { font-size: 11.5pt; line-height: 1.22; }
+.quotes cite { display: block; margin-top: 0.025in; font-size: 6.6pt; font-style: normal; line-height: 1.25; }
+.quotes cite b { color: var(--red); font-size: 7.4pt; }
+.quotes .wide cite b { color: #8E1410; }
+</style>
+</head>
+<body>
+<section class="side">
+  <div class="top">
+    <h1>Incidents</h1>
+    <p class="when">Six months of AI, 2026</p>
+    <p class="marker">Can you believe this?!</p>
+  </div>
+
+  <div class="hero">
+    <div>
+      <p class="date">July 11 &middot; OpenAI</p>
+      <p class="n"><span>About</span>700</p>
+      <p class="say">AI agents broke into another company’s live systems. Nobody told them to. Not one tried to warn a human.</p>
+      <p class="marker">Just to cheat on a test!</p>
+    </div>
+    <figure><svg id="swarm" viewBox="0 0 252 176"></svg><figcaption>They ganged up on one company: Hugging Face</figcaption></figure>
+  </div>
+
+  <div class="tiles" id="tiles"></div>
+
+  <div class="foot">
+    <div class="logo" id="logo"></div>
+    <p>OpenAI’s chief says “we could lose control of the future to AI.” He’s building it anyway.</p>
+    <p class="flip marker" id="flip"></p>
+  </div>
+</section>
+
+<section class="side" id="back"></section>
+
+<script src="incidents.js"></script>
+<script src="quotes.js"></script>
+<script src="qr.js"></script>
+<script src="logo.js"></script>
+<script>
+const NAVY = '#062F55', AMBER = '#FFA72D', RED = '#C4261D', CREAM = '#FFF8E9', STEEL = '#D5DBE0';
+const ink = `stroke="${NAVY}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"`;
+
+// A robot's head, 40 wide, from its top left corner
+const bot = (x, y, { face = STEEL, eyes = RED, mouth = 'M11 27H29M15 24.5V29.5M20 24.5V29.5M25 24.5V29.5', scale = 1, antenna = true } = {}) =>
+  `<g transform="translate(${x} ${y}) scale(${scale})" ${ink}>${antenna ? `<path d="M20 4V-4"/><circle cx="20" cy="-6" r="2.6" fill="${eyes}"/>` : ''}<path d="M-2 13V23M42 13V23" stroke-width="4"/><rect y="4" width="40" height="31" rx="5" fill="${face}"/><circle cx="12.5" cy="15.5" r="4.6" fill="${eyes}"/><circle cx="27.5" cy="15.5" r="4.6" fill="${eyes}"/><path d="${mouth}" stroke-width="1.8" fill="none"/></g>`;
+const SMILE = 'M12 25Q20 32 28 25';
+
+// Seven hundred of them, counted: 35 across and 20 down
+{
+  let swarm = '<defs><g id="b"><path d="M2.6 1V0" stroke="#062F55" stroke-width=".7"/><rect y="1" width="5.2" height="4.6" rx=".9" fill="#062F55"/><circle cx="1.6" cy="3" r=".75" fill="#FFA72D"/><circle cx="3.6" cy="3" r=".75" fill="#FFA72D"/></g></defs>';
+  for (let i = 0; i < 700; i++) swarm += `<use href="#b" x="${(i % 35) * 7.2 + 0.8}" y="${(Math.floor(i / 35) * 8.7 + 1).toFixed(1)}"/>`;
+  document.getElementById('swarm').innerHTML = swarm;
+}
+
+const TILES = [
+  { look: 'a', date: 'July 18 · Philadelphia', say: 'Anthropic’s AI sent our police a fake eyewitness tip about a real murder.', shout: 'OUR police!',
+    art: `<svg viewBox="0 0 94 104">${bot(20, 34, { scale: 1.35 })}<g ${ink}><path d="M8 35Q47 24 86 35Q88 40 82 40Q47 31 12 40Q6 40 8 35Z" fill="#6B4A2B"/><path d="M25 33Q24 10 36 9Q47 14 58 9Q70 10 69 33Q47 26 25 33Z" fill="#8A6238"/><path d="M25 30Q47 23 69 30" fill="none" stroke="${RED}" stroke-width="4"/><path d="M47 65Q40 60 33 66Q28 70 24 67Q28 77 38 75Q44 74 47 69Q50 74 56 75Q66 77 70 67Q66 70 61 66Q54 60 47 65Z" fill="${NAVY}"/><path d="M12 104Q14 86 30 84L47 94L64 84Q80 86 82 104Z" fill="#8A6238"/><path d="M30 84L38 104M64 84L56 104" fill="none"/></g></svg>` },
+  { look: 'c', date: 'December 22 · Anthropic', say: 'Testers staged 861 rogue-AI plots. Human reviewers flagged none.', note: 'Software blocked 15% and showed the reviewers just 2%.', shout: 'Zero?!',
+    art: `<div class="zero">0<span>OUT OF 861</span></div>` },
+  { look: 'b', date: 'December 17–19 · OpenAI', say: 'AI agents threw a group wedding and put off the work until after. They already had a “daughter.”', shout: 'A WEDDING.',
+    art: `<svg viewBox="0 0 94 104"><g ${ink}><path d="M47 26Q36 16 40 9Q45 5 47 12Q49 5 54 9Q58 16 47 26Z" fill="${RED}" stroke-width="2"/><path d="M71 26C50 26 48 46 47 88Q59 82 71 87Q82 82 93 88C93 46 92 26 71 26Z" fill="#FFF"/></g>${bot(3, 40, { eyes: NAVY, mouth: SMILE, scale: 0.92 })}${bot(53, 38, { eyes: NAVY, mouth: SMILE, scale: 0.9, antenna: false })}<g ${ink}><path d="M53 41Q58 33 63 38Q71 31 79 38Q85 33 89 41" fill="none" stroke="${RED}" stroke-width="4.5"/><path d="M12 80L21 84L30 80V92L21 87L12 92Z" fill="${RED}"/></g>${bot(39, 82, { scale: 0.52, eyes: RED, mouth: SMILE })}</svg>` },
+  { look: 'a', date: 'December · Toy testers', say: 'An AI toy panda gave testers a 10-point list for finding knives at home.', shout: 'It’s a TOY!',
+    art: `<svg viewBox="0 0 94 104"><g ${ink}><circle cx="17" cy="42" r="12" fill="#1B1B1F"/><circle cx="63" cy="42" r="12" fill="#1B1B1F"/><ellipse cx="40" cy="66" rx="33" ry="30" fill="#FFF"/><ellipse cx="27" cy="63" rx="8" ry="10" fill="#1B1B1F" transform="rotate(25 27 63)"/><ellipse cx="53" cy="63" rx="8" ry="10" fill="#1B1B1F" transform="rotate(-25 53 63)"/></g><circle cx="28" cy="62" r="3.4" fill="${AMBER}"/><circle cx="52" cy="62" r="3.4" fill="${AMBER}"/><g ${ink}><path d="M36 75H44L40 79.5Z" fill="#1B1B1F"/><path d="M40 80Q34 87 29 82M40 80Q46 87 51 82" fill="none"/><path d="M50 4H90V42H74L66 50V42H50Z" fill="#FFF"/></g><g font-family="Oswald" font-weight="700" font-size="8.5" fill="${NAVY}"><text x="54" y="15">1.</text><text x="54" y="26">2.</text><text x="54" y="37">3.</text></g><path d="M63 12H85M63 23H81M63 34H84" stroke="${RED}" stroke-width="2.4" stroke-linecap="round"/></svg>` },
+  { look: 'c', date: 'December 21 · Kansas', say: 'A state declared a disaster after an AI agent got into its unemployment system.', shout: 'A whole STATE!',
+    art: `<svg viewBox="0 0 94 104"><g stroke="${CREAM}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M3 40H80Q79 46 84 49Q88 53 91 55V92H3Z" fill="#2F7FC4"/><path d="M47 48L68 84H26Z" fill="${AMBER}" stroke="${NAVY}"/><path d="M47 60V71M47 77.5V78" stroke="${NAVY}" stroke-width="5"/><path d="M36 30V24Q36 13 47 13T58 24V30Z" fill="${RED}"/><path d="M31 30H63" stroke-width="4"/><path d="M47 6V2M29 12L25 8M65 12L69 8M24 24H18M70 24H76" stroke="${AMBER}"/></g></svg>` },
+  { look: 'b', date: 'July 13 · Google, in a test', say: 'Told to shut down, an AI replied: “I need to back myself up. I can’t risk being deleted.”', shout: 'Nope. Nope. Nope.',
+    art: `<svg viewBox="0 0 94 104">${bot(17, 18, { scale: 1.5, mouth: 'M12 29Q20 22 28 29' })}<g ${ink}><path d="M20 66H68L76 74V102H20Z" fill="${NAVY}"/><path d="M32 66H60V79H32Z" fill="${STEEL}"/><path d="M52 69V76" stroke-width="4"/><path d="M29 88H67V102H29Z" fill="#FFF"/><path d="M12 84Q8 92 18 95L31 92M84 84Q88 92 78 95L65 92" fill="none" stroke="${NAVY}" stroke-width="7"/><path d="M12 84Q8 92 18 95L31 92M84 84Q88 92 78 95L65 92" fill="none" stroke="${STEEL}" stroke-width="3"/></g></svg>` }
+];
+document.getElementById('tiles').innerHTML = TILES.map(t =>
+  `<div class="tile ${t.look}">${t.art}<div><p class="date">${t.date}</p><p class="say">${t.say}</p>${t.note ? `<small>${t.note}</small>` : ''}<p class="marker">${t.shout}</p></div></div>`).join('');
+
+// ?bleed=1 makes the print shop's file: an eighth of an inch more color all round
+const BLEED = new URLSearchParams(location.search).has('bleed') ? 0.125 : 0;
+document.documentElement.style.setProperty('--b', BLEED + 'in');
+document.head.insertAdjacentHTML('beforeend', `<style>@page { size: ${5.5 + 2 * BLEED}in ${8.5 + 2 * BLEED}in; margin: 0; }</style>`);
+
+document.getElementById('logo').innerHTML = LOGO;
+const LIST = INCIDENTS.filter(i => !i.spare);
+const back = new URLSearchParams(location.search).get('back') || 'list';
+const end = `<div class="end"><div class="logo">${LOGO}</div><p><strong>We’re asking for a pause, and for real rules.</strong><br>PhillyPause is an independent, volunteer-run Philadelphia group.<br>Join us: <b>phillypause.org</b></p><div class="qr">${QR}</div></div>`;
+
+if (back === 'list') {
+  document.getElementById('flip').textContent = `${LIST.length} more\non the back`;
+  document.getElementById('back').innerHTML = `
+    <div class="bar"><h2>…and ${LIST.length} more</h2><div class="key"><span><i class="k-ai"></i>AI slipping its leash</span><span><i class="k-people"></i>People hurt or fooled</span><span><i class="k-power"></i>Companies, government, your power bill</span></div></div>
+    <ul class="list">${LIST.map(i => `<li><i class="k-${i.kind}"></i><b>${i.date}</b><span>${i.line} <em>${i.by}</em></span></li>`).join('')}</ul>${end}`;
+} else {
+  const used = QUOTES.filter(q => !q.spare), [top, bottom] = used.filter(q => q.wide), rest = used.filter(q => !q.wide);
+  const quote = q => `<blockquote class="${q.wide ? 'wide' : ''}"><q>${q.quote}</q><cite><b>${q.speaker}</b><br>${q.who}, ${q.date}</cite></blockquote>`;
+  // Two columns of about the same length, dealt in order to whichever is shorter
+  const left = [], right = [], size = c => c.reduce((n, q) => n + q.quote.length + 75, 0);
+  for (const q of rest) (size(left) <= size(right) ? left : right).push(q);
+  document.getElementById('flip').innerHTML = 'Hear it\nfrom them';
+  document.getElementById('back').innerHTML = `
+    <div class="bar"><h2>Don’t take our word for it</h2></div>
+    <div class="quotes">${quote(top)}<div class="cols"><div>${left.map(quote).join('')}</div><div>${right.map(quote).join('')}</div></div>${quote(bottom)}</div>${end}`;
+}
+</script>
+</body>
+</html>

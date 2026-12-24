@@ -9,12 +9,15 @@ outside the code that serves it.
 | [`Brand/YouTube/`](../../Brand/YouTube/) | The channel's picture, banner and watermark; [YOUTUBE.md](YOUTUBE.md) says where each goes |
 | [`Brand/Print/`](../../Brand/Print/) | The 24 × 36 single-sided poster |
 | [`Brand/Downloads/`](../../Brand/Downloads/) | The Sign Ideas infographic and the papers the site hands out ([Downloads](#downloads)) |
+| [`Brand/Incidents/`](../../Brand/Incidents/) | The Incidents cards, and their files for a print shop ([below](#the-incidents-cards)) |
 
 Two copies of the logo are in use: the site's,
 `Website/Website.Portal/wwwroot/phillypause-logo.svg`, and the explainer
 video's, `Video/Explainer/production/assets/brand/logo.svg`. Both have to
 stay byte for byte the same as `Brand/Logo/PhillyPause.svg`, and a test fails
-if either drifts: change the master, then copy it over both.
+if either drifts: change the master, then copy it over both. The Incidents
+card carries the same artwork, cropped, in `Brand/Incidents/logo.js`, and a
+test compares that too.
 
 The joining emails show `Website/Website.Portal/wwwroot/img/email-logo.png`
 instead, because mail clients do not draw SVG. It is a rendering, not a copy:
@@ -56,6 +59,7 @@ written in `Brand/Downloads/` and printed from there, through Chrome:
 |---|---|
 | `sign-ideas.html` | The Sign Ideas infographic, one page. The signs are a list in its script, and drawn from it |
 | `*.md` | One PDF for each, with its name |
+| `../Incidents/card.html` | The two Incidents cards: one front, with 52 incidents or 12 quotes on the back |
 | `print.css` | How the Markdown ones look: the flyers' colours, Oswald and DM Sans |
 
 ```
@@ -74,6 +78,25 @@ guide on `layout: tight`, are meant to fit one. In these files:
 - Spelling is American, as on the flyers.
 - Sign Ideas keeps its own advice: seven words or fewer to a sign, and no
   wooden or metal poles. It carries no date, so it outlasts any one rally.
+
+### The Incidents cards
+
+A two-sided card to hand out, 5.5 by 8.5 inches on card stock. The front is
+drawn in `card.html`; the backs are lists in `incidents.js` and `quotes.js`,
+where `spare: true` keeps a line off the card, ready to swap in.
+
+- [INCIDENTS.md](INCIDENTS.md) has the source of every line. Nothing goes on
+  without one that somebody has opened and read, and the wording is never
+  stronger than it: "Lawsuit:", "Prosecutors:" and "in a test" stay.
+- The backs are full. Look at the printed page after a change: a line that no
+  longer fits runs off the side without a warning.
+- `build.cs incidents` prints four files: the two in the Downloads list, and
+  `incidents-list-fedex.pdf` and `incidents-quotes-fedex.pdf` beside the source,
+  with an eighth of an inch of bleed, for a print shop. At FedEx Office, order
+  them as double-sided 5.5 by 8.5 postcards: it prints ordinary documents with a
+  white margin.
+- The fonts are fixed-weight files on purpose. Chrome puts variable ones into a
+  PDF in a form print shops can refuse.
 
 The retired logo, PauseAI US's mark with a Liberty Bell flag, never goes
 in `Brand/` or anywhere else in the repo (CLAUDE.md).

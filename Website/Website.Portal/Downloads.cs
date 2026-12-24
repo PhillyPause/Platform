@@ -39,6 +39,8 @@ public static class Downloads
         new("For any day",
             [
                 new("Sign Ideas", "sign-ideas.pdf"),
+                new("Incidents card: six months of AI gone wrong", "incidents-card.pdf"),
+                new("Incidents card, with quotes on the back", "incidents-card-quotes.pdf"),
                 new("What to say about AI", "what-to-say.pdf"),
                 new("Position paper: Pause the race to superintelligence", "position-pause.pdf"),
                 new("One-page brief for your elected officials", "one-page-brief.pdf")
