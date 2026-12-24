@@ -1,8 +1,7 @@
 ---
-title: Rally day guide
-kicker: Regulate AI Now!! · Saturday, January 30, 2027
+title: Rally Day Guide
+kicker: Must read! * Saturday, January 30, 2027 * Noon * City Hall
 lede: Where to be, what to bring and what to expect. Print it, or keep it on your phone.
-layout: tight
 updated: December 2026
 ---
 
@@ -10,7 +9,7 @@ updated: December 2026
 **When:** Saturday, January 30, 2027, noon to 1:30 p.m.\
 **Where:** City Hall's Southwest Plaza, 15th and Market Streets, Philadelphia\
 **Speaking:** John Sherman, Louis Berman and Joel S. Rosen, with more to be announced\
-**Cost:** Free and open to everyone. Tell us you're coming at [phillypause.org](https://phillypause.org), and we'll email you the details and a reminder.\
+**Cost:** Free and open to everyone. Tell us you're coming at [phillypause.org](https://phillypause.org), and we'll email you a reminder.\
 **Questions:** [rally@phillypause.org](mailto:rally@phillypause.org?subject=Rally%20question)
 :::
 
@@ -26,7 +25,7 @@ updated: December 2026
 
 ## Bring
 
-- A sign you made yourself. For ideas, see [phillypause.org/downloads](https://phillypause.org/downloads).
+- A sign you made yourself. Our *Sign Ideas* will get you started.
 - Warm layers, a hat, gloves and thick soles. You'll be standing outdoors in January.
 - Water, a snack and any medicine you need.
 - A charged phone, and a friend.
@@ -34,7 +33,7 @@ updated: December 2026
 ## Leave at home
 
 - Anything that could be taken for a weapon, pocketknives included.
-- Wooden or metal sign poles. Use your hands or a cardboard tube.
+- Wooden or metal sign poles. Hold your sign, or use a cardboard tube.
 :::
 ::: b
 ## How we behave
@@ -55,12 +54,14 @@ Children are welcome. Write your phone number on their wristband or inside a sle
 
 ## Cameras
 
-It's a public place, so expect to be photographed. Ask before you post a close-up of someone, and always ask a parent first.
+It's a public place, so expect to be photographed. Ask before you post a close-up of someone, and always ask a parent first. If a reporter stops you, *What to Say About AI* has you covered.
 :::
 ::::
 
 ## Before you go home
 
-1. **Tell one official.** [phillypause.org/act](https://phillypause.org/act) finds yours from your address, and gives you a script. It takes five minutes.
+1. **Tell one official.** The *PA Politician Briefing* says who stands where, and [phillypause.org/act](https://phillypause.org/act) gives you the number and a script. It takes five minutes.
 2. **Join us** at [phillypause.org/join](https://phillypause.org/join). That's how you hear what happens next.
 3. **Tell two people** why you came.
+
+Everything named here is free at [phillypause.org/downloads](https://phillypause.org/downloads).

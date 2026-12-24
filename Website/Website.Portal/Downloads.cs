@@ -15,35 +15,43 @@ public static class Downloads
     /// <summary>Where the files are, under <c>wwwroot</c>.</summary>
     public const string Folder = "downloads/";
 
-    /// <summary>One thing to download: its title, and its file's name in <c>wwwroot/downloads</c>.</summary>
-    public sealed record Item(string Title, string Name)
+    /// <summary>
+    /// One thing to download: its title, and its file's name in <c>wwwroot/downloads</c>.
+    /// <paramref name="Flag"/> is for the one thing nobody should miss: it follows the
+    /// title in red, and sets the pair in bold capitals.
+    /// </summary>
+    public sealed record Item(string Title, string Name, string? Flag = null)
     {
         public string Href => Folder + Name;
     }
 
-    /// <summary>Things that belong together. With <paramref name="Until"/>, it comes down by itself then.</summary>
+    /// <summary>
+    /// Things that belong together. A <paramref name="Note"/> goes at the foot of the dialog, and
+    /// with <paramref name="Until"/> the group and its note come down by themselves then.
+    /// </summary>
     public sealed record Group(string Title, IReadOnlyList<Item> Items, string? Note = null, DateTimeOffset? Until = null);
 
     public static readonly IReadOnlyList<Group> All =
     [
         new("For January 30",
             [
-                new("Rally day guide", "rally-day-guide.pdf"),
-                new("Flyer: Out of control", "regulate-ai-now-out-of-control.pdf"),
+                new("Rally Day Guide", "rally-day-guide.pdf", "Must read!"),
+                new("PA Politician Briefing", "pa-politician-briefing.pdf"),
+                new("Flyer: Out of Control", "regulate-ai-now-out-of-control.pdf"),
                 new("Flyer: Hardworking Philadelphians", "regulate-ai-now-jobs.pdf"),
-                new("Flyer: Protect our kids", "regulate-ai-now-kids.pdf"),
-                new("Flyer: Make data centers pay their share", "regulate-ai-now-data-centers.pdf")
+                new("Flyer: Protect Our Kids", "regulate-ai-now-kids.pdf"),
+                new("Flyer: Make Data Centers Pay Their Share", "regulate-ai-now-data-centers.pdf")
             ],
             "Post flyers where you have permission, never on poles, mailboxes or cars.",
             Rally.Ends),
         new("For any day",
             [
                 new("Sign Ideas", "sign-ideas.pdf"),
-                new("Incidents card: six months of AI gone wrong", "incidents-card.pdf"),
-                new("Incidents card, with quotes on the back", "incidents-card-quotes.pdf"),
-                new("What to say about AI", "what-to-say.pdf"),
-                new("Position paper: Pause the race to superintelligence", "position-pause.pdf"),
-                new("One-page brief for your elected officials", "one-page-brief.pdf")
+                new("Incidents Card: Six Months of AI Gone Wrong", "incidents-card.pdf"),
+                new("Incidents Card, With Quotes on the Back", "incidents-card-quotes.pdf"),
+                new("What to Say About AI", "what-to-say.pdf"),
+                new("Position Paper: Pause the Race to Superintelligence", "position-pause.pdf"),
+                new("One-Page Ask for Your Elected Officials", "one-page-brief.pdf")
             ])
     ];
 
