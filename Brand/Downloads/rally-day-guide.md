@@ -45,7 +45,7 @@ We are peaceful, lawful and polite, because we want everybody watching to join u
 - Argue with ideas and companies, never with a person's looks, faith or background. Never threaten anyone, on a sign or out loud.
 - If somebody wants a fight, don't give them one. Step away and tell an organizer.
 - In an emergency, call 911 first, then find an organizer.
-- Know your rights: the [ACLU of Pennsylvania's guide](https://www.aclupa.org/know-your-rights/know-your-rights-protest/) is a five-minute read.
+- Know your rights: the [ACLU of Pennsylvania's guide](https://www.aclupa.org/know-your-rights/know-your-rights-protest/) is worth reading before you come.
 
 PauseAI Global's [code of conduct for protesters](https://pauseai.info/protesters-code-of-conduct) says it well, and we ask everyone to follow it.
 

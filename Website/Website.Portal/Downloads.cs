@@ -38,7 +38,7 @@ public static class Downloads
             Rally.Ends),
         new("For any day",
             [
-                new("Sign ideas", "sign-ideas.pdf"),
+                new("Sign Ideas", "sign-ideas.pdf"),
                 new("What to say about AI", "what-to-say.pdf"),
                 new("Position paper: Pause the race to superintelligence", "position-pause.pdf"),
                 new("One-page brief for your elected officials", "one-page-brief.pdf")
