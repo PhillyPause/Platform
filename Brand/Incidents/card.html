@@ -2,30 +2,36 @@
 <html lang="en-US">
 <!-- The Incidents card, 5.5 by 8.5 inches, for card stock. DRAFT: not on the site.
      The front is the same for both; ?back=list or ?back=quotes picks the back,
-     from incidents.js or quotes.js beside this file. -->
+     from incidents.js or quotes.js beside this file. Add &bleed=1 for the print
+     shop: 5.75 by 8.75 inches, trimmed to size. -->
 <head>
 <meta charset="utf-8">
 <title>Incidents | PhillyPause</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,700;1,9..40,400&family=Oswald:wght@500;700&family=Permanent+Marker&display=block">
 <style>
-@page { size: 5.5in 8.5in; margin: 0; }
-:root { --navy: #062F55; --amber: #FFA72D; --cream: #FFF8E9; --red: #C4261D; --ink: #14202B; }
+/* Fixed-weight fonts, not the variable ones: print shops want real embedded fonts */
+@font-face { font-family: 'DM Sans'; font-style: italic; font-weight: 400; font-display: block; src: url(https://fonts.gstatic.com/s/dmsans/v17/rP2rp2ywxg089UriCZaSExd86J3t9jz86Mvy4qCRAL19DksVat-JDV30TGI.ttf) format('truetype'); }
+@font-face { font-family: 'DM Sans'; font-style: normal; font-weight: 400; font-display: block; src: url(https://fonts.gstatic.com/s/dmsans/v17/rP2tp2ywxg089UriI5-g4vlH9VoD8CmcqZG40F9JadbnoEwAopxRSW3z.ttf) format('truetype'); }
+@font-face { font-family: 'DM Sans'; font-style: normal; font-weight: 700; font-display: block; src: url(https://fonts.gstatic.com/s/dmsans/v17/rP2tp2ywxg089UriI5-g4vlH9VoD8CmcqZG40F9JadbnoEwARZtRSW3z.ttf) format('truetype'); }
+@font-face { font-family: 'Oswald'; font-style: normal; font-weight: 500; font-display: block; src: url(https://fonts.gstatic.com/s/oswald/v57/TK3_WkUHHAIjg75cFRf3bXL8LICs18NvsUZiYA.ttf) format('truetype'); }
+@font-face { font-family: 'Oswald'; font-style: normal; font-weight: 700; font-display: block; src: url(https://fonts.gstatic.com/s/oswald/v57/TK3_WkUHHAIjg75cFRf3bXL8LICs1xZosUZiYA.ttf) format('truetype'); }
+@font-face { font-family: 'Permanent Marker'; font-style: normal; font-weight: 400; font-display: block; src: url(https://fonts.gstatic.com/s/permanentmarker/v16/Fh4uPib9Iyv2ucM6pGQMWimMp004La2Ceg.ttf) format('truetype'); }
+:root { --b: 0in; --navy: #062F55; --amber: #FFA72D; --cream: #FFF8E9; --red: #C4261D; --ink: #14202B; }
 * { box-sizing: border-box; }
 html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 body { margin: 0; color: var(--ink); font-family: 'DM Sans', sans-serif; }
 p, h1, h2, ul { margin: 0; padding: 0; }
 svg { display: block; }
-.side { position: relative; display: flex; flex-direction: column; width: 5.5in; height: 8.49in; overflow: hidden; background: var(--cream); break-after: page; }
+.side { position: relative; display: flex; flex-direction: column; width: calc(5.5in + 2 * var(--b)); height: calc(8.5in + 2 * var(--b)); overflow: hidden; background: var(--cream); break-after: page; }
 .side:last-of-type { break-after: auto; }
 .marker { font-family: 'Permanent Marker', cursive; font-weight: 400; }
 
 /* Front */
-.top { position: relative; height: 1.6in; padding: 0.15in 0.26in 0; background: var(--navy); color: var(--cream); }
+.top { position: relative; height: calc(1.6in + var(--b)); padding: calc(0.15in + var(--b)) calc(0.26in + var(--b)) 0; background: var(--navy); color: var(--cream); }
 .top h1 { color: var(--amber); font: 700 82pt/0.98 Oswald, sans-serif; letter-spacing: 0.017em; text-transform: uppercase; }
-.top .marker { position: absolute; right: 0.24in; bottom: -0.13in; padding: 0.02in 0.12in 0.03in; background: var(--red); color: #FFF; font-size: 19.5pt; line-height: 1.15; transform: rotate(-3deg); }
-.top .when { position: absolute; left: 0.28in; bottom: 0.1in; font: 500 8.6pt/1 Oswald, sans-serif; letter-spacing: 0.07em; text-transform: uppercase; }
+.top .marker { position: absolute; right: calc(0.24in + var(--b)); bottom: -0.13in; padding: 0.02in 0.12in 0.03in; background: var(--red); color: #FFF; font-size: 19.5pt; line-height: 1.15; transform: rotate(-3deg); }
+.top .when { position: absolute; left: calc(0.28in + var(--b)); bottom: 0.1in; font: 500 8.6pt/1 Oswald, sans-serif; letter-spacing: 0.07em; text-transform: uppercase; }
 
-.hero { display: grid; grid-template-columns: 2.36in 1fr; gap: 0.14in; align-items: center; padding: 0.2in 0.28in 0.1in; }
+.hero { display: grid; grid-template-columns: 2.36in 1fr; gap: 0.14in; align-items: center; padding: 0.2in calc(0.28in + var(--b)) 0.1in; }
 .date { color: var(--red); font: 700 7.6pt/1.2 Oswald, sans-serif; letter-spacing: 0.07em; text-transform: uppercase; }
 .hero .n { margin: 0.01in 0 0.03in; color: var(--navy); font: 700 62pt/0.95 Oswald, sans-serif; }
 .hero .n span { margin-right: 0.07in; font: 500 13pt/1 Oswald, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; writing-mode: vertical-rl; transform: rotate(180deg); vertical-align: 0.06in; }
@@ -35,7 +41,9 @@ svg { display: block; }
 .hero figure { margin: 0; }
 
 .tiles { display: grid; flex: 1; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; min-height: 0; }
-.tile { position: relative; display: grid; grid-template-columns: 0.94in 1fr; gap: 0.1in; align-items: center; padding: 0.07in 0.14in 0.07in 0.14in; }
+.tile { position: relative; display: grid; grid-template-columns: 0.94in 1fr; gap: 0.1in; align-items: center; padding: 0.07in 0.14in; }
+.tile:nth-child(odd) { padding-left: calc(0.2in + var(--b)); }
+.tile:nth-child(even) { padding-right: calc(0.18in + var(--b)); }
 .tile p.say { margin-top: 0.02in; font-size: 9pt; font-weight: 700; line-height: 1.22; }
 .tile small { display: block; margin-top: 0.02in; font-size: 6.3pt; font-weight: 400; line-height: 1.2; }
 .tile .marker { margin-top: 0.03in; color: var(--red); font-size: 11.5pt; line-height: 1.05; transform: rotate(-2.5deg); transform-origin: left; }
@@ -46,27 +54,31 @@ svg { display: block; }
 .zero { color: var(--amber); font: 700 74pt/0.9 Oswald, sans-serif; text-align: center; }
 .zero span { display: block; margin-top: 0.05in; color: var(--cream); font: 500 9pt/1 Oswald, sans-serif; letter-spacing: 0.04em; }
 
-.foot { display: grid; grid-template-columns: 1fr auto; gap: 0.16in; align-items: center; padding: 0.1in 0.28in 0.11in; background: var(--red); color: #FFF; }
+.foot .logo { width: 0.44in; }
+.foot { display: grid; grid-template-columns: auto 1fr auto; gap: 0.14in; align-items: center; padding: 0.09in calc(0.28in + var(--b)) calc(0.13in + var(--b)); background: var(--red); color: #FFF; }
 .foot p { font-size: 9.4pt; font-weight: 700; line-height: 1.26; }
-.foot .flip { font-size: 14pt; line-height: 1.05; text-align: right; }
+.foot .flip { width: min-content; font-size: 14pt; font-weight: 400; line-height: 1.05; text-align: right; white-space: pre; }
 
 /* Backs */
-.bar { display: flex; align-items: center; justify-content: space-between; gap: 0.15in; padding: 0.11in 0.24in 0.1in; background: var(--navy); color: var(--cream); }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 0.15in; padding: calc(0.13in + var(--b)) calc(0.24in + var(--b)) 0.1in; background: var(--navy); color: var(--cream); }
 .bar h2 { color: var(--amber); font: 700 21pt/1 Oswald, sans-serif; text-transform: uppercase; white-space: nowrap; }
 .key { display: grid; gap: 0.018in; font-size: 6.6pt; line-height: 1.15; }
 .key i, .list i { display: inline-block; flex: none; width: 0.068in; height: 0.068in; border-radius: 0.012in; }
 .key span { display: flex; gap: 0.05in; align-items: center; }
 .k-ai { background: var(--red); } .k-people { background: var(--amber); } .k-power { background: #2F7FC4; }
-.list { flex: 1; min-height: 0; padding: 0.09in 0.2in 0.04in; column-count: 2; column-gap: 0.14in; column-fill: auto; list-style: none; }
+.list { flex: 1; min-height: 0; padding: 0.08in calc(0.2in + var(--b)) 0.02in; column-count: 2; column-gap: 0.14in; column-fill: auto; list-style: none; }
 .list li { display: grid; grid-template-columns: 0.068in 0.335in 1fr; gap: 0 0.04in; padding: 0.0135in 0; break-inside: avoid; font-size: 6.15pt; line-height: 1.19; }
 .list i { margin-top: 0.013in; }
 .list b { font-size: 6pt; white-space: nowrap; }
 .list em { color: #5A6875; font-size: 5.3pt; font-style: normal; white-space: nowrap; }
-.end { display: grid; grid-template-columns: 1fr auto; gap: 0.12in; align-items: center; padding: 0.08in 0.24in; background: var(--navy); color: var(--cream); font-size: 7pt; line-height: 1.32; }
+.end { display: grid; grid-template-columns: auto 1fr auto; gap: 0.15in; align-items: center; padding: 0.09in calc(0.24in + var(--b)) calc(0.14in + var(--b)); background: var(--navy); color: var(--cream); font-size: 7pt; line-height: 1.32; }
 .end strong { color: var(--amber); font: 700 11pt/1.15 Oswald, sans-serif; letter-spacing: 0.01em; }
-.end .qr { width: 0.56in; padding: 0.035in; background: #FFF; }
+.end .logo { width: 0.56in; }
+.logo svg, .end .qr svg { width: 100%; height: auto; }
+.logo svg g { fill: #FFF; }
+.end .qr { width: 0.62in; }
 
-.quotes { display: flex; flex: 1; flex-direction: column; gap: 0.12in; min-height: 0; padding: 0.13in 0.24in 0.12in; }
+.quotes { display: flex; flex: 1; flex-direction: column; gap: 0.12in; min-height: 0; padding: 0.12in calc(0.24in + var(--b)) 0.11in; }
 .quotes blockquote { margin: 0; }
 .quotes .cols { display: grid; flex: 1; grid-template-columns: 1fr 1fr; gap: 0.2in; min-height: 0; }
 .quotes .cols div { display: flex; flex-direction: column; justify-content: space-between; }
@@ -101,6 +113,7 @@ svg { display: block; }
   <div class="tiles" id="tiles"></div>
 
   <div class="foot">
+    <div class="logo" id="logo"></div>
     <p>OpenAI’s chief says “we could lose control of the future to AI.” He’s building it anyway.</p>
     <p class="flip marker" id="flip"></p>
   </div>
@@ -111,6 +124,7 @@ svg { display: block; }
 <script src="incidents.js"></script>
 <script src="quotes.js"></script>
 <script src="qr.js"></script>
+<script src="logo.js"></script>
 <script>
 const NAVY = '#062F55', AMBER = '#FFA72D', RED = '#C4261D', CREAM = '#FFF8E9', STEEL = '#D5DBE0';
 const ink = `stroke="${NAVY}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"`;
@@ -144,12 +158,18 @@ const TILES = [
 document.getElementById('tiles').innerHTML = TILES.map(t =>
   `<div class="tile ${t.look}">${t.art}<div><p class="date">${t.date}</p><p class="say">${t.say}</p>${t.note ? `<small>${t.note}</small>` : ''}<p class="marker">${t.shout}</p></div></div>`).join('');
 
+// ?bleed=1 makes the print shop's file: an eighth of an inch more color all round
+const BLEED = new URLSearchParams(location.search).has('bleed') ? 0.125 : 0;
+document.documentElement.style.setProperty('--b', BLEED + 'in');
+document.head.insertAdjacentHTML('beforeend', `<style>@page { size: ${5.5 + 2 * BLEED}in ${8.5 + 2 * BLEED}in; margin: 0; }</style>`);
+
+document.getElementById('logo').innerHTML = LOGO;
 const LIST = INCIDENTS.filter(i => !i.spare);
 const back = new URLSearchParams(location.search).get('back') || 'list';
-const end = `<div class="end"><p><strong>We’re asking for a pause, and for real rules.</strong><br>PhillyPause is an independent, volunteer-run Philadelphia group. Join us: <b>phillypause.org</b></p><div class="qr">${QR}</div></div>`;
+const end = `<div class="end"><div class="logo">${LOGO}</div><p><strong>We’re asking for a pause, and for real rules.</strong><br>PhillyPause is an independent, volunteer-run Philadelphia group.<br>Join us: <b>phillypause.org</b></p><div class="qr">${QR}</div></div>`;
 
 if (back === 'list') {
-  document.getElementById('flip').textContent = `${LIST.length} more on the back`;
+  document.getElementById('flip').textContent = `${LIST.length} more\non the back`;
   document.getElementById('back').innerHTML = `
     <div class="bar"><h2>…and ${LIST.length} more</h2><div class="key"><span><i class="k-ai"></i>AI slipping its leash</span><span><i class="k-people"></i>People hurt or fooled</span><span><i class="k-power"></i>Companies, government, your power bill</span></div></div>
     <ul class="list">${LIST.map(i => `<li><i class="k-${i.kind}"></i><b>${i.date}</b><span>${i.line} <em>${i.by}</em></span></li>`).join('')}</ul>${end}`;
@@ -159,7 +179,7 @@ if (back === 'list') {
   // Two columns of about the same length, dealt in order to whichever is shorter
   const left = [], right = [], size = c => c.reduce((n, q) => n + q.quote.length + 75, 0);
   for (const q of rest) (size(left) <= size(right) ? left : right).push(q);
-  document.getElementById('flip').innerHTML = 'Hear it from them';
+  document.getElementById('flip').innerHTML = 'Hear it\nfrom them';
   document.getElementById('back').innerHTML = `
     <div class="bar"><h2>Don’t take our word for it</h2></div>
     <div class="quotes">${quote(top)}<div class="cols"><div>${left.map(quote).join('')}</div><div>${right.map(quote).join('')}</div></div>${quote(bottom)}</div>${end}`;
