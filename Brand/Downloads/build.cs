@@ -5,7 +5,9 @@
 #:property PublishAot=false
 
 // Prints the Markdown and HTML files beside this one to PDF, into the site's
-// downloads folder. Docs/Outreach/BRAND.md, "Downloads", explains it.
+// downloads folder, and the Incidents cards from Brand/Incidents: into the same
+// folder at their finished size, and beside their source with bleed for a print
+// shop. Docs/Outreach/BRAND.md, "Downloads", explains it.
 //
 //   dotnet run Brand/Downloads/build.cs             everything
 //   dotnet run Brand/Downloads/build.cs sign brief  only names containing these
@@ -48,18 +50,32 @@ foreach (var path in Directory.EnumerateFiles(source, "*.md").Order())
 foreach (var path in Directory.EnumerateFiles(source, "*.html").Order())
     pages.Add((Path.GetFileNameWithoutExtension(path), (await File.ReadAllTextAsync(path)).Replace("{{logo}}", logo)));
 
-if (args.Length > 0)
-    pages = [.. pages.Where(page => args.Any(arg => page.Name.Contains(arg, StringComparison.OrdinalIgnoreCase)))];
+var incidents = Path.Combine(root.FullName, "Brand", "Incidents");
+var card = new Uri(Path.Combine(incidents, "card.html")).AbsoluteUri;
+var cards = new (string Name, string Query, string Folder)[]
+{
+    ("incidents-card", "?back=list", target),
+    ("incidents-card-quotes", "?back=quotes", target),
+    ("incidents-list-fedex", "?back=list&bleed=1", incidents),
+    ("incidents-quotes-fedex", "?back=quotes&bleed=1", incidents)
+};
 
 var work = Directory.CreateTempSubdirectory("phillypause-print-");
 try
 {
+    var jobs = new List<(string Name, string Url, string Folder)>();
     foreach (var (name, html) in pages)
     {
         var input = Path.Combine(work.FullName, name + ".html");
-        var output = Path.Combine(target, name + ".pdf");
         await File.WriteAllTextAsync(input, html);
-        if (!await PrintAsync(input, output))
+        jobs.Add((name, new Uri(input).AbsoluteUri, target));
+    }
+    jobs.AddRange(cards.Select(c => (c.Name, card + c.Query, c.Folder)));
+
+    foreach (var (name, url, folder) in jobs.Where(job => args.Length == 0 || args.Any(arg => job.Name.Contains(arg, StringComparison.OrdinalIgnoreCase))))
+    {
+        var output = Path.Combine(folder, name + ".pdf");
+        if (!await PrintAsync(url, output))
         {
             await Console.Error.WriteLineAsync($"Chrome could not print {name}.");
             return 1;
@@ -109,13 +125,13 @@ string Page(string title, string kind, string body) => $$"""
     </html>
     """;
 
-async Task<bool> PrintAsync(string input, string output)
+async Task<bool> PrintAsync(string url, string output)
 {
     var start = new ProcessStartInfo(Chrome()) { RedirectStandardError = true, RedirectStandardOutput = true };
     foreach (var argument in new[]
     {
         "--headless=new", "--disable-gpu", "--no-first-run", "--no-pdf-header-footer", "--virtual-time-budget=15000",
-        $"--user-data-dir={Path.Combine(work.FullName, "profile")}", $"--print-to-pdf={output}", new Uri(input).AbsoluteUri
+        $"--user-data-dir={Path.Combine(work.FullName, "profile")}", $"--print-to-pdf={output}", url
     })
         start.ArgumentList.Add(argument);
 

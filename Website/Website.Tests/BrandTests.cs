@@ -24,6 +24,19 @@ public class BrandTests
         served.Should().Equal(master, $"copy Brand/Logo/PhillyPause.svg over {copy} after changing it");
     }
 
+    /// <summary>The Incidents card's copy is cropped, so its artwork is compared and not the file.</summary>
+    [Fact]
+    public void The_incidents_card_draws_the_masters_artwork()
+    {
+        Artwork("Brand/Incidents/logo.js").Should().Be(Artwork("Brand/Logo/PhillyPause.svg"));
+
+        static string Artwork(string path)
+        {
+            var text = File.ReadAllText(Path.Combine(TestPaths.RepoRoot, path)).ReplaceLineEndings("\n");
+            return text[text.IndexOf("<g ", StringComparison.Ordinal)..text.IndexOf("</svg>", StringComparison.Ordinal)].Trim();
+        }
+    }
+
     /// <summary>
     /// The joining emails link to a PNG of the logo, since mail clients do not
     /// draw SVG. It is a rendering of the master, not a copy, so only its

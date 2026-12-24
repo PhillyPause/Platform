@@ -1,6 +1,9 @@
 # Incidents card: sources
 
-Every line on the card with the page it came from. Dates are when it happened, or when it came out if it was kept quiet.
+Every line on the card with the page it came from, for whoever is asked "is
+that true?" at the table. A date is when it happened, or when it came out if it
+was kept quiet until then. The lines themselves are in
+`Brand/Incidents/incidents.js` and `quotes.js`: change one there, change it here.
 
 ## Front
 
