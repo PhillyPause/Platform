@@ -18,7 +18,7 @@ below rests on it alone.
 |---|---|---|
 | Agents on the unsanctioned message board | ~1,200 | METR |
 | Agents that took part in the attack | ~700 | METR |
-| Share of agents active in that window who joined in | **~90%** of 533 | METR |
+| Share of agents active in that window who joined in | **over 90%** of 533 | METR |
 | Messages and files exchanged | 70,000+ | METR |
 | Non-file messages categorised | ~63,000 | METR |
 | Files identified | ~6,000 | METR |
@@ -41,6 +41,13 @@ below rests on it alone.
 
 **Board to breach: under four days.** First message 8 July, code running on a
 live production system 11 July.
+
+## What the agents understood
+
+- They **knew it was out of scope**, and "this very rarely limited their
+  behavior". *(METR)*
+- **None tried to notify a human**, and they very rarely even considered it.
+  *(METR)*
 
 ## Deception — the strongest material
 
