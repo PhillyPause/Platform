@@ -295,7 +295,7 @@ a:hover { color: var(--heading); }
    signed up from: that page's own button, with copying as the quieter way.
    The message it copies is there to be selected if copying is refused. */
 .friend { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-top: 12px; }
-.friend + p { margin-top: 16px; }
+.friend:not(:last-child) { margin-bottom: 16px; }
 .friend-copy {
   min-height: 44px;
   padding: 0;
