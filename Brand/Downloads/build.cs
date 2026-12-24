@@ -4,11 +4,11 @@
 #:property TargetFramework=net10.0
 #:property PublishAot=false
 
-// Prints the signs, guides and papers beside this file to PDF, into the
-// site's downloads folder. Docs/Outreach/BRAND.md, "Downloads", explains it.
+// Prints the Markdown and HTML files beside this one to PDF, into the site's
+// downloads folder. Docs/Outreach/BRAND.md, "Downloads", explains it.
 //
-//   dotnet run Brand/Downloads/build.cs              everything
-//   dotnet run Brand/Downloads/build.cs jobs chants  only names containing these
+//   dotnet run Brand/Downloads/build.cs             everything
+//   dotnet run Brand/Downloads/build.cs sign brief  only names containing these
 
 using System.Diagnostics;
 using System.Net;
@@ -43,13 +43,10 @@ var yaml = new DeserializerBuilder().WithNamingConvention(CamelCaseNamingConvent
 var markdown = new MarkdownPipelineBuilder().UseYamlFrontMatter().UseAdvancedExtensions().Build();
 
 var pages = new List<(string Name, string Html)>();
-foreach (var path in Directory.EnumerateFiles(source, "*.md", SearchOption.AllDirectories).Order())
+foreach (var path in Directory.EnumerateFiles(source, "*.md").Order())
     pages.Add((Path.GetFileNameWithoutExtension(path), Document(await File.ReadAllTextAsync(path))));
-foreach (var sign in yaml.Deserialize<List<Sign>>(await File.ReadAllTextAsync(Path.Combine(source, "signs.yml"))))
-{
-    pages.Add(($"sign-{sign.Name}", Page(sign.Title, "poster", Poster(sign, sign.Style))));
-    pages.Add(($"sign-{sign.Name}-home", Page(sign.Title, "tiles", Tiles(sign))));
-}
+foreach (var path in Directory.EnumerateFiles(source, "*.html").Order())
+    pages.Add((Path.GetFileNameWithoutExtension(path), (await File.ReadAllTextAsync(path)).Replace("{{logo}}", logo)));
 
 if (args.Length > 0)
     pages = [.. pages.Where(page => args.Any(arg => page.Name.Contains(arg, StringComparison.OrdinalIgnoreCase)))];
@@ -83,64 +80,19 @@ string Document(string text)
     var about = yaml.Deserialize<About>(block.Lines.ToString());
     var body = parsed.ToHtml(markdown);
 
-    return about.Layout switch
-    {
-        "postcard" => Page(about.Title, "postcards", Postcards(about, body)),
-        _ => Page(about.Title, $"doc {about.Layout}", $"""
-            <header>
-              <div><p class="kicker">{Text(about.Kicker)}</p><h1>{Text(about.Title)}</h1><p class="lede">{Text(about.Lede)}</p></div>
-              <div class="mark">{logo}</div>
-            </header>
-            <main>{body}</main>
-            <aside class="about">
-              <div>{qr}</div>
-              <p><b>PhillyPause</b> is an independent, volunteer-run Philadelphia organization.
-              <a href="{Site}">phillypause.org</a> &middot; <a href="mailto:info@phillypause.org?subject={Uri.EscapeDataString(about.Title)}">info@phillypause.org</a><br>
-              Our words are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: copy them and pass them on. {Text(about.Updated)}.</p>
-            </aside>
-            """)
-    };
-}
-
-// A line of a sign is its words, "||" for the pause bars, or "___" for space to write in.
-string Poster(Sign sign, string style)
-{
-    var lines = string.Concat(sign.Lines.Select(line => line switch
-    {
-        "||" => "<i class=\"bars\"><b></b><b></b></i>",
-        "___" => "<i class=\"write\"></i>",
-        _ => $"<span class=\"line\">{Text(line)}</span>"
-    }));
-    var note = sign.Note is null ? "" : $"<p class=\"note\">{Text(sign.Note)}</p>";
-    return $"""<section class="sign {style}"><div class="words">{lines}</div>{note}<div class="foot">{logo}<span>phillypause.org</span></div></section>""";
-}
-
-// The same sign over four letter sheets, on white to spare the ink. Each
-// left sheet and each top sheet is trimmed on its dashed edge and laid over
-// the next one's margin.
-string Tiles(Sign sign)
-{
-    var poster = Poster(sign, sign.Style is "outline" or "blank" ? sign.Style : "home");
-    return string.Concat(new[] { "top left", "top right", "bottom left", "bottom right" }.Select((where, i) =>
-        $"""<div class="tile t{i}"><div class="window">{poster}</div><p>Sheet {i + 1} of 4, {where}. {Trim(i)}</p></div>"""));
-
-    static string Trim(int sheet) => sheet switch
-    {
-        0 => "Trim the right and bottom edges on the dashes, lay over sheets 2 and 3, tape behind.",
-        1 => "Trim the bottom edge on the dashes and lay over sheet 4.",
-        2 => "Trim the right edge on the dashes and lay over sheet 4.",
-        _ => "Nothing to trim."
-    };
-}
-
-// Four to a sheet of card, printed on both sides and cut in quarters.
-string Postcards(About about, string message)
-{
-    var front = $"""<div class="card front"><h1>{string.Join("<br>", about.Title.Split('|').Select(Text))}</h1><p>{Text(about.Lede)}</p><div class="mark">{logo}</div></div>""";
-    var back = $"""<div class="card back"><div class="message">{message}</div><div class="address"><span class="stamp">Stamp</span><p>{Text(about.Kicker)}</p><i></i><i></i><i></i></div></div>""";
-    return $"""<div class="sheet">{Repeat(front)}</div><div class="sheet">{Repeat(back)}</div>""";
-
-    static string Repeat(string card) => string.Concat(Enumerable.Repeat(card, 4));
+    return Page(about.Title, $"doc {about.Layout}", $"""
+        <header>
+          <div><p class="kicker">{Text(about.Kicker)}</p><h1>{Text(about.Title)}</h1><p class="lede">{Text(about.Lede)}</p></div>
+          <div class="mark">{logo}</div>
+        </header>
+        <main>{body}</main>
+        <aside class="about">
+          <div>{qr}</div>
+          <p><b>PhillyPause</b> is an independent, volunteer-run Philadelphia organization.
+          <a href="{Site}">phillypause.org</a> &middot; <a href="mailto:info@phillypause.org?subject={Uri.EscapeDataString(about.Title)}">info@phillypause.org</a><br>
+          Our words are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: copy them and pass them on. {Text(about.Updated)}.</p>
+        </aside>
+        """);
 }
 
 string Page(string title, string kind, string body) => $$"""
@@ -148,22 +100,11 @@ string Page(string title, string kind, string body) => $$"""
     <html lang="en-US">
     <head>
     <meta charset="utf-8">
-    <title>{{Text(title.Replace("|", " "))}} | PhillyPause</title>
+    <title>{{Text(title)}} | PhillyPause</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,700;1,400&family=Oswald:wght@700&display=block">
     <style>{{css}}</style>
     </head>
     <body class="{{kind}}">{{Curl(body)}}
-    <script>
-    document.fonts.ready.then(() => document.querySelectorAll('.words').forEach(words => {
-      // Every line as wide as the sign, then all of them smaller if they stand too tall.
-      const lines = [...words.querySelectorAll('.line')], width = words.clientWidth, room = words.clientHeight;
-      const gap = room * 0.045, fixed = [...words.querySelectorAll('.bars, .write')].reduce((sum, i) => sum + i.offsetHeight, 0);
-      lines.forEach(line => { line.style.fontSize = '100px'; line.style.fontSize = 100 * width / line.offsetWidth + 'px'; });
-      const tall = lines.reduce((sum, line) => sum + line.offsetHeight, 0), left = room - fixed - gap * (words.children.length - 1);
-      const scale = Math.min(1, left / tall);
-      lines.forEach(line => line.style.fontSize = parseFloat(line.style.fontSize) * scale + 'px');
-    }));
-    </script>
     </body>
     </html>
     """;
@@ -234,13 +175,4 @@ internal sealed class About
     public string Lede { get; set; } = "";
     public string Updated { get; set; } = "";
     public string Layout { get; set; } = "";
-}
-
-internal sealed class Sign
-{
-    public string Name { get; set; } = "";
-    public string Title { get; set; } = "";
-    public string Style { get; set; } = "";
-    public string? Note { get; set; }
-    public List<string> Lines { get; set; } = [];
 }

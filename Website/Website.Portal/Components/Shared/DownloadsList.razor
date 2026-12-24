@@ -1,39 +1,24 @@
-@using System.Globalization
 @inject TimeProvider Clock
-@inject IWebHostEnvironment Environment
 
-@* What the Downloads dialog holds: Downloads.cs, a group at a time. The
+@* What the Downloads dialog holds: Downloads.cs, a group to a column. The
    addresses are the plain ones rather than fingerprinted, so a link somebody
    passes on keeps working when a file is replaced. *@
 
-@foreach (var group in Downloads.Available(Clock.GetUtcNow()))
-{
-    <section class="dlgroup">
-        <h2>@group.Title</h2>
-        <p class="joinlede">@group.Note</p>
-        <ul class="dlitems">
-            @foreach (var item in group.Items)
-            {
-                <li class="dlitem">
-                    <h3>@item.Title</h3>
-                    <div class="dlfiles">
-                        @foreach (var file in item.Files)
-                        {
-                            <a class="dlfile" href="@file.Href" download="@file.Name" aria-label="@($"Download {item.Title}, {file.Label}, {file.Kind}")">@file.Label <span class="dlsize">@file.Kind, @Size(file)</span></a>
-                        }
-                    </div>
-                </li>
-            }
-        </ul>
-    </section>
-}
-
-@code {
-    private string Size(Downloads.File file)
+<div class="dlgroups">
+    @foreach (var group in Downloads.Available(Clock.GetUtcNow()))
     {
-        var bytes = Environment.WebRootFileProvider.GetFileInfo(file.Href).Length;
-        return bytes < 1_000_000
-            ? (bytes / 1000).ToString(CultureInfo.InvariantCulture) + " KB"
-            : (bytes / 1_000_000d).ToString("0.0", CultureInfo.InvariantCulture) + " MB";
+        <section>
+            <h2>@group.Title</h2>
+            <ul class="dlitems">
+                @foreach (var item in group.Items)
+                {
+                    <li><a class="dlitem" href="@item.Href" download="@item.Name">@item.Title</a></li>
+                }
+            </ul>
+            @if (group.Note is not null)
+            {
+                <p class="dlnote">@group.Note</p>
+            }
+        </section>
     }
-}
+</div>

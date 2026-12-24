@@ -29,7 +29,7 @@ h1, h2, h3, .kicker { font-family: Oswald, Impact, sans-serif; font-weight: 700;
 .doc h1 { margin: 0.03in 0 0.07in; font-size: 27pt; line-height: 1.1; }
 .doc .lede { font-size: 11.3pt; line-height: 1.4; }
 .mark svg { display: block; width: 100%; height: auto; }
-.doc .mark svg g, .front .mark svg g { fill: var(--cream); }
+.doc .mark svg g { fill: var(--cream); }
 .doc main { padding-top: 0.13in; }
 .doc h2 { margin: 0.17in 0 0.05in; color: var(--navy); font-size: 14.5pt; line-height: 1.2; break-after: avoid; }
 .doc h3 { margin: 0.1in 0 0.02in; color: var(--navy); font: 700 10.6pt/1.35 'DM Sans', sans-serif; break-after: avoid; }
@@ -80,69 +80,6 @@ h1, h2, h3, .kicker { font-family: Oswald, Impact, sans-serif; font-weight: 700;
 .tight .about { margin-top: 0.12in; padding-top: 0.09in; }
 .tight .fill p { padding-top: 0.24in; }
 
-/* One page to hold up and shout from */
-.chants main { font-size: 13pt; }
-.chants td { padding: 0.075in 0.1in; font-size: 14pt; line-height: 1.25; }
-.chants td:last-child { color: #A34700; font-weight: 700; }
-
 /* Space to write */
 .fill { display: grid; grid-template-columns: 1fr 1fr; gap: 0.04in 0.3in; margin-top: 0.1in; }
 .fill p { margin: 0 !important; padding-top: 0.32in; border-bottom: 1px solid var(--navy); font-size: 8.8pt; }
-
-/* Signs, sized off their own width, so one drawing does for every size */
-.poster, .tiles, .postcards { font-size: 0; }
-@page poster { size: 18in 24in; margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
-.poster { page: poster; }
-.poster .sign { width: 18in; height: 23.99in; }
-.sign { container-type: size; display: flex; flex-direction: column; overflow: hidden; background: #FFF; color: var(--navy); }
-.words { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: space-evenly; min-height: 0; margin: 5cqw 6.5cqw 3cqw; font-family: Oswald, Impact, sans-serif; font-weight: 700; }
-.line { display: block; width: max-content; line-height: 1; text-box: trim-both cap alphabetic; text-transform: uppercase; white-space: nowrap; }
-.bars { display: flex; justify-content: center; gap: 9cqw; height: 48cqw; }
-.bars b { width: 15cqw; height: 100%; background: currentColor; }
-.write { align-self: stretch; height: 62cqw; border: 0.7cqw solid var(--navy); background: #FFF; }
-.sign .note { margin: 0 6.5cqw 3cqw; font: 700 2.4cqw/1.3 'DM Sans', sans-serif; text-align: center; }
-.foot { display: flex; align-items: center; justify-content: center; gap: 2.2cqw; height: 12cqw; background: var(--navy); color: var(--cream); font: 700 5.6cqw/1 Oswald, sans-serif; letter-spacing: 0.02em; }
-.foot svg { width: 9.6cqw; height: 9.6cqw; }
-.foot svg g { fill: var(--cream); }
-.amber { background: var(--amber); }
-.cream { background: var(--cream); }
-.navy { background: var(--navy); color: var(--amber); }
-.navy .foot { background: var(--amber); color: var(--navy); }
-.navy .foot svg g, .home .foot svg g, .outline .foot svg g, .blank .foot svg g { fill: var(--navy); }
-.home, .outline, .blank { border: 0.9cqw solid var(--navy); }
-.home .foot, .outline .foot, .blank .foot { height: 10cqw; background: none; border-top: 0.9cqw solid var(--navy); color: var(--navy); }
-.outline .line { color: #FFF; -webkit-text-stroke: 1.5cqw var(--navy); paint-order: stroke fill; }
-.outline .bars b { border: 0.75cqw solid var(--navy); background: #FFF; }
-
-@page tile { size: letter; margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
-.tiles { page: tile; }
-.tile { position: relative; width: 8.5in; height: 10.99in; overflow: hidden; break-after: page; }
-.tile:last-of-type { break-after: auto; }
-.window { position: absolute; top: 0.5in; left: 0.5in; width: 7.5in; height: 10in; overflow: hidden; }
-.window .sign { position: absolute; width: 15in; height: 20in; }
-.t1 .sign, .t3 .sign { left: -7.5in; }
-.t2 .sign, .t3 .sign { top: -10in; }
-.t0 .window, .t2 .window { border-right: 1px dashed #7A8894; }
-.t0 .window, .t1 .window { border-bottom: 1px dashed #7A8894; }
-.tile > p { position: absolute; top: 0.28in; left: 0.5in; color: #51606E; font-size: 7.5pt; }
-
-/* Postcards: 4.25 by 5.5 inches, inside what the Post Office mails at the card rate */
-@page card { size: letter landscape; margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
-.postcards { page: card; }
-.sheet { display: grid; grid-template: repeat(2, 4.247in) / repeat(2, 5.5in); break-after: page; }
-.sheet:last-of-type { break-after: auto; }
-.card { position: relative; overflow: hidden; outline: 1px dashed #C9D0D6; outline-offset: -0.5px; }
-.front { display: flex; flex-direction: column; justify-content: center; padding: 0.4in; background: var(--amber); color: var(--navy); }
-.front h1 { font-size: 58pt; line-height: 1.05; text-transform: uppercase; }
-.front p { max-width: 3.1in; margin-top: 0.14in; font-size: 12.5pt; font-weight: 700; line-height: 1.35; }
-.front .mark { position: absolute; right: 0.35in; bottom: 0.3in; width: 0.95in; }
-.front .mark svg g { fill: var(--navy); }
-.back { display: grid; grid-template-columns: 1fr 2.15in; }
-.message { padding: 0.3in 0.2in 0.25in 0.3in; border-right: 1px solid #7A8894; font-size: 9.3pt; line-height: 1.42; }
-.message p + p { margin-top: 0.07in; }
-.message hr { height: 0.235in; margin: 0; border: 0; border-bottom: 1px solid #7A8894; }
-.address { display: flex; flex-direction: column; padding: 0.3in 0.25in; }
-.address p { margin: auto 0 0.02in; font-size: 8.5pt; }
-.address i { height: 0.32in; border-bottom: 1px solid #7A8894; }
-.address i:last-child { margin-bottom: 0.55in; }
-.stamp { align-self: flex-end; width: 0.75in; height: 0.9in; border: 1px solid #7A8894; color: #7A8894; font-size: 8pt; line-height: 0.88in; text-align: center; }

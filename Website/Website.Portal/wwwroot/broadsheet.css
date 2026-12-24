@@ -567,31 +567,26 @@ html:has(.dlgtoggle:checked:not(#dlg-none)) { overflow: hidden; }
 /* Events (EventsList.razor): the kinds as small pills, then one event per
    row on the same hairlines as the four ways in Join. */
 .d-events .paneldlg-box { width: min(760px, 100%); }
-/* Downloads (DownloadsList.razor): titles, two to a row where there is room,
-   with a link to each file at the end of the line. */
-.d-downloads .paneldlg-box { width: min(840px, 100%); }
-.dlgroup + .dlgroup { margin-top: 24px; padding-top: 18px; border-top: 1px solid #15110C; }
-.dlitems {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
-  gap: 0 30px;
-  margin: 12px 0 0;
-  padding: 0;
-  list-style: none;
-}
+/* Downloads (DownloadsList.razor): a column to a group where there is room,
+   and each title the link that downloads it. */
+.d-downloads .paneldlg-box { width: min(760px, 100%); }
+.dlgroups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 26px 36px; }
+.dlitems { margin: 10px 0 0; padding: 0; border-bottom: 1px solid #CFC7B6; list-style: none; }
 .dlitem {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  padding: 7px 0;
+  min-height: 46px;
+  padding: 8px 0;
   border-top: 1px solid #CFC7B6;
+  color: #15110C;
+  font: 600 15.5px/1.3 Archivo, sans-serif;
+  text-decoration: none;
 }
-.dlitem h3 { margin: 0; font: 600 14.5px/1.35 Archivo, sans-serif; text-wrap: wrap; }
-.dlfiles { display: flex; flex: none; gap: 6px; }
-.dlfile { padding: 5px 9px; border: 1px solid #15110C; color: #15110C; font-size: 12.5px; font-weight: 600; line-height: 1.3; text-align: center; text-decoration: none; }
-.dlfile:hover, .dlfile:focus-visible { background: #AE2012; border-color: #AE2012; color: #FBF8F1; }
-.dlsize { display: block; font-size: 11px; font-weight: 400; white-space: nowrap; }
+.dlitem::after { content: "\2193" / ""; color: #AE2012; font-size: 18px; line-height: 1; }
+.dlitem:hover, .dlitem:focus-visible { color: #AE2012; text-decoration: underline; text-underline-offset: 3px; }
+.dlnote { margin: 10px 0 0; color: #4E463A; font: 400 13px/1.45 Archivo, sans-serif; }
 /* Joining's dialogs (CheckEmailDialog, ConfirmJoinDialog, WelcomeDialog,
    RemoveDialog) and Not found: the short ones are narrower than Join. */
 .d-confirm .paneldlg-box,
