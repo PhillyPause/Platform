@@ -1,4 +1,5 @@
 using ManyHands.Data;
+using ManyHands.Data.Email;
 
 namespace Website.Portal;
 
@@ -17,6 +18,20 @@ public static class Rally
     /// first published, so it keeps the rally's earlier name.
     /// </summary>
     public const string Slug = "philly-says-pause";
+
+    /// <summary>The page that leads with it: where a friend signs up, and what its emails' picture opens.</summary>
+    public const string Path = "/";
+
+    /// <summary>
+    /// What its emails carry (<see cref="EmailOptions.Features"/>): the banner,
+    /// drawn for an email from <c>Brand/Email/rally.html</c>, and the guide.
+    /// </summary>
+    public static readonly ActivityFeature Email = new(
+        BannerPath: "/img/email-rally.jpg",
+        BannerAlt: "Regulate AI Now!! January 30, noon, City Hall",
+        Path,
+        GuideTitle: "Rally Day Guide",
+        GuidePath: "/downloads/rally-day-guide.pdf");
 
     /// <summary>The element registering scrolls to.</summary>
     public const string Anchor = "rally-form";

@@ -23,6 +23,12 @@ public sealed class EmailDispatcher(
 
     public string PublicBaseUrl => _options.PublicBaseUrl.TrimEnd('/');
 
+    /// <summary>What the templates build their links and logo on.</summary>
+    public EmailSite Site => new(PublicBaseUrl);
+
+    /// <summary>The picture and reading an activity's emails carry, if it has any.</summary>
+    public ActivityFeature? FeatureOf(string slug) => _options.Features.GetValueOrDefault(slug);
+
     /// <summary>An absolute link to one of <see cref="ManyHandsPaths"/>.</summary>
     public string Link(string path) => $"{PublicBaseUrl}{path}";
 
@@ -30,11 +36,9 @@ public sealed class EmailDispatcher(
 
     public async Task<EmailStatus> SendAsync(
         Volunteer volunteer,
-        string subject,
-        string body,
+        EmailContent content,
         string kind,
         bool bypassOptIn = false,
-        string? html = null,
         CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(volunteer.Email) || volunteer.IsDeleted)
@@ -50,23 +54,17 @@ public sealed class EmailDispatcher(
         }
 
         return await SendRawAsync(
-            volunteer.Id, volunteer.Email, subject, body, kind,
-            unsubscribeUrl: bypassOptIn ? null : Link(ManyHandsPaths.OneClickUnsubscribe(volunteer.CommsKey)),
-            html, ct);
+            volunteer.Id, volunteer.Email, content, kind,
+            unsubscribeUrl: bypassOptIn ? null : Link(ManyHandsPaths.OneClickUnsubscribe(volunteer.CommsKey)), ct);
     }
 
-    /// <param name="html">
-    /// An HTML version to send alongside <paramref name="body"/>. Only the text
-    /// is recorded: it says the same thing.
-    /// </param>
+    /// <param name="content">Sent as text and HTML both. Only the text is recorded: it says the same thing.</param>
     public async Task<EmailStatus> SendRawAsync(
         Guid? volunteerId,
         string toAddress,
-        string subject,
-        string body,
+        EmailContent content,
         string kind,
         string? unsubscribeUrl = null,
-        string? html = null,
         CancellationToken ct = default)
     {
         // Defence in depth behind the per-IP rate limits: no address receives
@@ -76,7 +74,7 @@ public sealed class EmailDispatcher(
         // the window.
         if (await messages.CountRecentAsync(toAddress, FloodWindow, ct) >= FloodCap)
         {
-            var suppressedId = await messages.QueueAsync(volunteerId, toAddress, subject, body, kind, ct);
+            var suppressedId = await messages.QueueAsync(volunteerId, toAddress, content.Subject, content.Body, kind, ct);
             await messages.MarkSentAsync(
                 suppressedId, EmailStatus.Suppressed, null,
                 $"flood cap: more than {FloodCap} messages in {FloodWindow.TotalMinutes:0} minutes", ct);
@@ -84,13 +82,13 @@ public sealed class EmailDispatcher(
             return EmailStatus.Suppressed;
         }
 
-        var messageId = await messages.QueueAsync(volunteerId, toAddress, subject, body, kind, ct);
+        var messageId = await messages.QueueAsync(volunteerId, toAddress, content.Subject, content.Body, kind, ct);
 
         var result = await sender.SendAsync(
-            new OutgoingEmail(toAddress, subject, body,
+            new OutgoingEmail(toAddress, content.Subject, content.Body,
                 ReplyTo: _options.ReplyToAddress,
                 ListUnsubscribeUrl: unsubscribeUrl,
-                BodyHtml: html),
+                BodyHtml: content.Html),
             ct);
 
         var status = result.Delivered

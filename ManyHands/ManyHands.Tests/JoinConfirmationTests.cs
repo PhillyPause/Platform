@@ -182,6 +182,6 @@ public sealed class JoinConfirmationTests(DatabaseFixture db)
             .Single(l => l.Contains("/volunteer/confirm/", StringComparison.Ordinal));
         Assert.NotNull(sent.BodyHtml);
         Assert.Contains($"href=\"{confirmLink}\"", sent.BodyHtml);
-        Assert.Contains($"src=\"{options.PublicBaseUrl}{EmailTemplates.LogoPath}\"", sent.BodyHtml);
+        Assert.Contains($"src=\"{options.PublicBaseUrl}{EmailSite.LogoPath}\"", sent.BodyHtml);
     }
 }

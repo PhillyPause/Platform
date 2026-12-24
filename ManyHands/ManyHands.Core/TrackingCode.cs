@@ -12,6 +12,9 @@ public static class TrackingCode
     public const string QueryName = "src";
     public const int MaxLength = 40;
 
+    /// <summary>On the links people send their friends (<see cref="FriendInvite"/>).</summary>
+    public const string Friend = "friend";
+
     /// <summary>The code, lower-cased, or null when there is none or it is not one.</summary>
     public static string? Normalize(string? value)
     {

@@ -28,9 +28,11 @@ public static class VolunteerSession
             ? id
             : null;
 
-    /// <summary>Who to say is signed in. Display only; never a basis for access.</summary>
+    /// <summary>Who to say is signed in, in its proper case. Display only; never a basis for access.</summary>
     public static string? DisplayName(this ClaimsPrincipal user) =>
-        user.VolunteerId() is null ? null : user.FindFirstValue(ClaimTypes.Name);
+        user.VolunteerId() is not null && user.FindFirstValue(ClaimTypes.Name) is { } name
+            ? PersonName.Proper(name)
+            : null;
 
     /// <summary>Whether to show the way into the team pages. Display only; the pages check the database.</summary>
     public static bool ShowsTeam(this ClaimsPrincipal user) =>

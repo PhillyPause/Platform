@@ -71,6 +71,15 @@ public static class VolunteerEndpoints
             return Feed(http, ics, "phillypause-activities.ics");
         });
 
+        app.MapGet(ManyHandsPaths.ActivityCalendar("{slug}"), async (
+            HttpContext http, string slug, CalendarRepository calendar, CancellationToken ct) =>
+        {
+            if (await calendar.GetActivityAsync(slug, ct) is not { } entry) return Results.NotFound();
+
+            http.Response.Headers.CacheControl = "public, max-age=900";
+            return Feed(http, IcsWriter.Write(calendarName: null, [entry]), $"{slug}.ics");
+        });
+
         app.MapGet("/volunteer/calendar/{calendarKey:guid}.ics", async (
             HttpContext http, Guid calendarKey, CalendarRepository calendar, CancellationToken ct) =>
         {

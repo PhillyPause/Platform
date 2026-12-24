@@ -38,7 +38,7 @@ public class BrandTests
     }
 
     /// <summary>
-    /// The joining emails link to a PNG of the logo, since mail clients do not
+    /// The emails link to a PNG of the logo, since mail clients do not
     /// draw SVG. It is a rendering of the master, not a copy, so only its
     /// presence can be checked; BRAND.md says how to make it again.
     /// </summary>
@@ -46,8 +46,8 @@ public class BrandTests
     public void The_email_logo_is_served_where_the_emails_point()
     {
         var path = Path.Combine(TestPaths.RepoRoot, "Website", "Website.Portal", "wwwroot",
-            ManyHands.Data.Email.EmailTemplates.LogoPath.TrimStart('/'));
+            ManyHands.Data.Email.EmailSite.LogoPath.TrimStart('/'));
 
-        File.Exists(path).Should().BeTrue($"the joining emails show {ManyHands.Data.Email.EmailTemplates.LogoPath}");
+        File.Exists(path).Should().BeTrue($"the emails show {ManyHands.Data.Email.EmailSite.LogoPath}");
     }
 }

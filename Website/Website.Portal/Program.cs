@@ -48,6 +48,7 @@ var manyHandsEnabled = builder.Configuration.IsManyHandsEnabled();
 if (manyHandsEnabled)
 {
     builder.Services.AddManyHands(builder.Configuration);
+    builder.Services.Configure<ManyHands.Data.Email.EmailOptions>(email => email.Features[Rally.Slug] = Rally.Email);
     builder.Services.AddSingleton<FormThrottle>();
     builder.Services.AddSingleton<SignInCodeAttempts>();
     builder.Services.AddSingleton<CheckInLinks>();

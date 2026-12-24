@@ -12,7 +12,8 @@ tell you what is on and know who is coming. It holds:
 - **Which of our links brought you**, if it carried a code such as
   `?src=newsguild`, so we know which partners and posters work. It is a
   word on the link we handed out, not a cookie, and says nothing else about
-  you.
+  you. A link sent by a friend carries `?src=friend`: we learn that a friend
+  sent you, never which one, and we never see whom you send one to.
 - **The emails we sent you**: the subject, when, and whether it was
   delivered. Not whether you opened them; we cannot tell, and do not try.
 - **Your Discord account**, only if you link it, so we can message you there

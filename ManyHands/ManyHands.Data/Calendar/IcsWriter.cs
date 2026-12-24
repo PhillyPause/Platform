@@ -47,8 +47,13 @@ public static class IcsWriter
 
     private const string Crlf = "\r\n";
 
+    /// <param name="calendarName">
+    /// What a subscriber's list of calendars calls a feed. Null for a file of
+    /// one event: Outlook opens anything named as a calendar of its own
+    /// instead of adding the event to the reader's.
+    /// </param>
     public static string Write(
-        string calendarName,
+        string? calendarName,
         IEnumerable<CalendarEntry> entries,
         DateTimeOffset? stamp = null)
     {
@@ -65,7 +70,7 @@ public static class IcsWriter
         AppendLine(ics, $"PRODID:{ProductId}");
         AppendLine(ics, "CALSCALE:GREGORIAN");
         AppendLine(ics, "METHOD:PUBLISH");
-        AppendText(ics, "X-WR-CALNAME", calendarName);
+        if (calendarName is not null) AppendText(ics, "X-WR-CALNAME", calendarName);
 
         foreach (var entry in entries)
         {

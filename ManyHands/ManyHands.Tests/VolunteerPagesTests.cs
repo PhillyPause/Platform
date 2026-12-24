@@ -60,7 +60,10 @@ public sealed class VolunteerPagesTests(DatabaseFixture db) : IAsyncLifetime
             ("Input.DisplayName", "Form Filler"), ("Input.Email", email),
             ("interest", TestData.Tabling.ToString()));
 
-        Assert.Contains("You are signed up", await response.Content.ReadAsStringAsync());
+        var page = await response.Content.ReadAsStringAsync();
+        Assert.Contains("You are signed up", page);
+        Assert.Contains("href=\"mailto:?subject=Come%20with%20me", page);
+        Assert.Contains("?src=friend</textarea>", page);
 
         var volunteers = new VolunteerRepository(db.DataSource);
         var volunteer = await volunteers.GetByEmailAsync(email);
@@ -178,7 +181,7 @@ public sealed class VolunteerPagesTests(DatabaseFixture db) : IAsyncLifetime
     public async Task Opening_a_confirmation_link_does_nothing_and_the_button_confirms_and_signs_in()
     {
         var volunteers = new VolunteerRepository(db.DataSource);
-        var joined = Assert.IsType<JoinResult.Ok>(await volunteers.JoinAsync("Confirmer", TestData.NewEmail(), []));
+        var joined = Assert.IsType<JoinResult.Ok>(await volunteers.JoinAsync("confirmer", TestData.NewEmail(), []));
         var link = ManyHandsPaths.ConfirmJoin(await new AuthTokenRepository(db.DataSource).IssueConfirmationAsync(joined.VolunteerId));
 
         var opened = await _portal.Browser().GetStringAsync(link);
@@ -201,6 +204,7 @@ public sealed class VolunteerPagesTests(DatabaseFixture db) : IAsyncLifetime
         var welcome = await person.GetStringAsync(ManyHandsPaths.Welcome);
         Assert.Contains("id=\"welcome-open\" class=\"dlgtoggle\" checked", welcome);
         Assert.Contains("You are in, Confirmer", welcome);
+        Assert.Contains("href=\"mailto:?subject=Join%20PhillyPause%20with%20me", welcome);
         Assert.Contains("Signed in as <strong>Confirmer</strong>", welcome);
         Assert.Contains("<label class=\"signupbtn\" for=\"dlg-none\">Back to the front page</label>", welcome);
 
@@ -255,6 +259,24 @@ public sealed class VolunteerPagesTests(DatabaseFixture db) : IAsyncLifetime
         var missing = await browser.GetAsync(ManyHandsPaths.PersonalCalendar(Guid.NewGuid()));
 
         Assert.Contains($"SUMMARY:{title}", feed);
+        Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
+    }
+
+    [Fact]
+    public async Task One_activity_can_be_added_to_a_calendar_and_an_unknown_one_is_a_404()
+    {
+        var title = $"Calendar {Guid.NewGuid():N}";
+        var path = await TestData.PathAsync(db.DataSource, await TestData.ActivityAsync(db.DataSource, title));
+        var browser = _portal.Browser();
+
+        var file = await browser.GetAsync($"{path}/calendar.ics");
+        var missing = await browser.GetAsync(ManyHandsPaths.ActivityCalendar("no-such-activity"));
+
+        Assert.Equal("text/calendar", file.Content.Headers.ContentType?.MediaType);
+        var ics = await file.Content.ReadAsStringAsync();
+        Assert.Contains($"SUMMARY:{title}", ics);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(ics, "BEGIN:VEVENT"));
+        Assert.DoesNotContain("X-WR-CALNAME", ics);
         Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
     }
 

@@ -110,14 +110,15 @@ their own pages. Helpers that are not components live in
 | `/volunteer/me` | A summary at the top (coming up, done, what they like, how news reaches them), then a section each, listed at the side: My signups (coming up, with cancelling, and done), What I like doing, Email and notifications (one form with the interests, so either Save saves both), Discord unlink, Calendar feed, My data (export, delete). Sign out and Events head the page |
 | `/volunteer/check-email` | The front page with the Check your email dialog, where joining redirects someone not yet confirmed: what the email looks like, and what to do if it does not come. `?again=true` when it was sent again |
 | `/volunteer/confirm/{token}` | Not a page here: the front page with the Finish joining dialog, where the link in a joining email lands. It greets them by name; **pressing** "Yes, that's me" confirms the address and signs them in, and "That's not me" is a link to removal |
-| `/volunteer/welcome` | The front page with the Welcome dialog, where confirming redirects: what happens now, ACT, the primer, back to the front page. It does not link to their page yet |
+| `/volunteer/welcome` | The front page with the Welcome dialog, where confirming redirects: what happens now, ACT, a friend to bring, the primer, back to the front page. It does not link to their page yet |
 | `/volunteer/remove/{key}` | The front page with the Leave the list dialog: "Not you, or changed your mind?" Asks, then deletes them, as the button on their page does, and signs this device out if it was them. Never an organizer |
 | `/volunteer/unsubscribe/{key}` | Asks, then unsubscribes |
 | `/volunteer/link-discord/{token}` | Where `/link` in Discord sends someone: signed in, one press links the account |
 | `/volunteer/outreach` | The officials they have called and written to from `/act`, how it went, and who is worth a follow-up call |
 
 Endpoints that are not pages: `/volunteer/calendar.ics`,
-`/volunteer/calendar/{key}.ics`, `/volunteer/me/export.json`, and
+`/events/{slug}/calendar.ics` (one activity, for "Add it to your calendar" in
+its emails), `/volunteer/calendar/{key}.ics`, `/volunteer/me/export.json`, and
 `/volunteer/unsubscribe/{key}/one-click`, which a mail client's own
 unsubscribe button posts to with no token (RFC 8058). The site's own
 `/rss.xml` and `/sitemap.xml` (`Website.Portal/Feeds`) carry the published
@@ -155,12 +156,8 @@ and doing nothing is a fine answer.
   sends nothing to anyone who has confirmed, removed themselves or
   unsubscribed by then. Joining again before confirming sends the email
   again, never a second reminder.
-- **The joining emails are the only HTML mail**, because the click they ask
-  for is the whole point of them. Each sends the logo, a "Confirm my email"
-  button and the link written out, alongside the same words as plain text.
-  `email_messages` records the text. Everything else ManyHands sends is text
-  only. The logo is `wwwroot/img/email-logo.png`, since mail clients do not
-  draw SVG (BRAND.md).
+- **The click is the point of a joining email**, so it is one big "Confirm my
+  email" button, with the link written out below it.
 - **Every joining email carries a removal link** as plainly as the confirm
   link: `/volunteer/remove/{key}` deletes the person outright, with no
   sign-in, because someone else may have typed the address.
@@ -178,6 +175,38 @@ and doing nothing is a fine answer.
   they remove themselves.
 
 `volunteers.email_verified_at` is the state: set, the address is confirmed.
+
+### The emails
+
+Every email to a volunteer goes out two ways at once, as HTML and as plain
+text, and the reader's mail client shows whichever it can. Only outreach mail
+(The team pages, below) is text alone: one person is writing to another.
+
+- **Both are made from the same parts.** `EmailTemplates` says what each email
+  says, `EmailParts` turns each piece into both forms, and a test holds that
+  everything the HTML links, the text links too. `email_messages` records the
+  text.
+- **One look:** the logo, a greeting, the activity with its day on a calendar
+  leaf and a link that adds it to the reader's own, one thing to press, and
+  the way out in small print. Tables and inline styles only, and PNG or JPEG
+  pictures, because mail clients draw little else (BRAND.md).
+- **Names are greeted in their proper case.** `PersonName.Proper` turns "maya
+  okafor" and "MAYA OKAFOR" into "Maya Okafor", and leaves alone a word its
+  owner put in mixed case. It changes only what is shown: the database keeps
+  what they typed.
+- **An activity can bring a picture and something to read first**, by slug, in
+  `EmailOptions.Features`. The rally's are set in `Rally.cs`.
+
+### Send to a friend
+
+Someone who has just signed up or joined gets a "Send to a friend" button, on
+the page and again in the confirmation, the reminder and the welcome. It opens
+an email in their own mail app, already written (`FriendInvite`), with the
+address left for them; "Copy the message" is for whoever would rather text it.
+**Nothing is sent from here**: a friend hears from someone they know, nobody
+can use our address to write to a stranger, and we hold no address its owner
+did not give us. Its link carries `?src=friend`, so "Came via" shows who came
+that way. Someone on a waitlist is not asked.
 
 ### Tracking codes
 
