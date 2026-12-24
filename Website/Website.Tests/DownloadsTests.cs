@@ -49,12 +49,19 @@ public partial class DownloadsTests(WebApplicationFactory<Program> factory) : IC
     }
 
     [Fact]
-    public async Task Every_title_is_a_link_that_downloads_it()
+    public async Task Every_file_has_a_row_that_downloads_it_and_an_eye_that_opens_it_in_a_new_tab()
     {
         var page = await PageAsync("/", Before);
 
-        foreach (var item in Items.Where(item => item.Flag is null))
-            page.Should().Contain($"href=\"{item.Href}\" download=\"{item.Name}\">{item.Title}</a>");
+        var links = Link().Matches(page).Select(link => link.Value).ToList();
+        foreach (var item in Items)
+        {
+            var toFile = links.Where(link => link.Contains($"href=\"{item.Href}\"") && link.Contains("class=\"dl")).ToList();
+            toFile.Should().HaveCount(2);
+            toFile[0].Should().Contain($"download=\"{item.Name}\"").And.Contain(item.Title).And.NotContain("target=");
+            toFile[1].Should().ContainAll("target=\"_blank\"", "rel=\"noopener\"", $"aria-label=\"Open {item.Title}\"")
+                .And.NotContain("download=");
+        }
         page.Should().Contain(Opener);
     }
 
@@ -70,7 +77,8 @@ public partial class DownloadsTests(WebApplicationFactory<Program> factory) : IC
         var page = await PageAsync("/", Before);
 
         Items.First().Should().Be(flagged);
-        page.Should().Contain($"href=\"{flagged.Href}\" download=\"{flagged.Name}\"><span>{flagged.Title} <span class=\"dlflag\">({flagged.Flag})</span></span></a>");
+        Link().Matches(page).Select(link => link.Value).First(link => link.Contains(flagged.Href) && link.Contains("dlmust"))
+            .Should().MatchRegex(Regex.Escape(flagged.Title) + @"\s+<span class=""dlflag"">" + Regex.Escape($"({flagged.Flag})</span>"));
     }
 
     [Fact]
@@ -116,4 +124,7 @@ public partial class DownloadsTests(WebApplicationFactory<Program> factory) : IC
 
     [GeneratedRegex("<input type=\"radio\" name=\"dlg\" id=\"([a-z-]+)\"[^>]*>")]
     private static partial Regex Radio();
+
+    [GeneratedRegex("<a [^>]*>.*?</a>", RegexOptions.Singleline)]
+    private static partial Regex Link();
 }
