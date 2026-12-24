@@ -66,11 +66,15 @@ svg { display: block; }
 .end strong { color: var(--amber); font: 700 11pt/1.15 Oswald, sans-serif; letter-spacing: 0.01em; }
 .end .qr { width: 0.56in; padding: 0.035in; background: #FFF; }
 
-.quotes { display: grid; flex: 1; grid-template-columns: 1fr 1fr; gap: 0.085in 0.2in; align-content: space-between; min-height: 0; padding: 0.13in 0.24in 0.1in; }
+.quotes { display: flex; flex: 1; flex-direction: column; gap: 0.12in; min-height: 0; padding: 0.13in 0.24in 0.12in; }
 .quotes blockquote { margin: 0; }
-.quotes .wide { grid-column: 1 / -1; padding: 0.09in 0.14in 0.1in; background: var(--amber); }
-.quotes q { display: block; color: var(--navy); font: 700 10.4pt/1.2 'DM Sans', sans-serif; quotes: '“' '”'; }
-.quotes .wide q { font: 700 17pt/1.14 Oswald, sans-serif; }
+.quotes .cols { display: grid; flex: 1; grid-template-columns: 1fr 1fr; gap: 0.2in; min-height: 0; }
+.quotes .cols div { display: flex; flex-direction: column; justify-content: space-between; }
+.quotes .wide { padding: 0.08in 0.14in 0.09in; background: var(--amber); }
+.quotes .wide:last-child { background: #FFE2B0; }
+.quotes q { display: block; color: var(--navy); font: 700 10pt/1.2 'DM Sans', sans-serif; quotes: '“' '”'; }
+.quotes .wide q { font: 700 15.8pt/1.2 Oswald, sans-serif; }
+.quotes .wide:last-child q { font-size: 11.5pt; line-height: 1.22; }
 .quotes cite { display: block; margin-top: 0.025in; font-size: 6.6pt; font-style: normal; line-height: 1.25; }
 .quotes cite b { color: var(--red); font-size: 7.4pt; }
 .quotes .wide cite b { color: #8E1410; }
@@ -150,10 +154,15 @@ if (back === 'list') {
     <div class="bar"><h2>…and ${LIST.length} more</h2><div class="key"><span><i class="k-ai"></i>AI slipping its leash</span><span><i class="k-people"></i>People hurt or fooled</span><span><i class="k-power"></i>Companies, government, your power bill</span></div></div>
     <ul class="list">${LIST.map(i => `<li><i class="k-${i.kind}"></i><b>${i.date}</b><span>${i.line} <em>${i.by}</em></span></li>`).join('')}</ul>${end}`;
 } else {
+  const used = QUOTES.filter(q => !q.spare), [top, bottom] = used.filter(q => q.wide), rest = used.filter(q => !q.wide);
+  const quote = q => `<blockquote class="${q.wide ? 'wide' : ''}"><q>${q.quote}</q><cite><b>${q.speaker}</b><br>${q.who}, ${q.date}</cite></blockquote>`;
+  // Two columns of about the same length, dealt in order to whichever is shorter
+  const left = [], right = [], size = c => c.reduce((n, q) => n + q.quote.length + 75, 0);
+  for (const q of rest) (size(left) <= size(right) ? left : right).push(q);
   document.getElementById('flip').innerHTML = 'Hear it from them';
   document.getElementById('back').innerHTML = `
     <div class="bar"><h2>Don’t take our word for it</h2></div>
-    <div class="quotes">${QUOTES.map(q => `<blockquote class="${q.wide ? 'wide' : ''}"><q>${q.quote}</q><cite><b>${q.speaker}</b><br>${q.who}, ${q.date}</cite></blockquote>`).join('')}</div>${end}`;
+    <div class="quotes">${quote(top)}<div class="cols"><div>${left.map(quote).join('')}</div><div>${right.map(quote).join('')}</div></div>${quote(bottom)}</div>${end}`;
 }
 </script>
 </body>
