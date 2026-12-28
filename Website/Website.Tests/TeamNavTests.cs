@@ -36,7 +36,6 @@ public class TeamNavTests
     [InlineData(ManyHandsPaths.CrmOfficials, "Officials")]
     [InlineData(ManyHandsPaths.TeamPartners, "Partners")]
     [InlineData(ManyHandsPaths.TeamPartnersBoard + "?whose=mine", "Board")]
-    [InlineData(ManyHandsPaths.TeamPartnersImport, "Import")]
     [InlineData(ManyHandsPaths.Inbox, "Inbox")]
     [InlineData(ManyHandsPaths.InboxCompose, "Write")]
     [InlineData(ManyHandsPaths.InboxTemplates, "Templates")]

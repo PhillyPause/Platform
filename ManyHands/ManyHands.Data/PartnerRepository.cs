@@ -489,8 +489,10 @@ public sealed class PartnerRepository(NpgsqlDataSource db)
     // --- import ------------------------------------------------------------
 
     /// <summary>
-    /// The Partner Tracker sheet, pasted or saved as CSV: its Partners tab and
-    /// its Org links tab, each with its header row. Safe to run again: an
+    /// A list of partners and how they know each other, as tab-separated or CSV
+    /// text, each with its header row. No page calls this: a list comes in
+    /// rarely, on request, and is loaded by hand (MANYHANDS.md, "Partner
+    /// outreach"). Safe to run again: an
     /// organization is found by name, and what an organizer has already set on
     /// it is kept. Email addresses in the Contact channel become people to
     /// write to. Organisations on <see cref="NeverContact"/> are refused.
