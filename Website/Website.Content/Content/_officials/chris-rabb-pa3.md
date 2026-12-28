@@ -10,18 +10,26 @@ term_starts: 2027-01-03
 counties: [Philadelphia]
 map: "https://www.govtrack.us/congress/members/PA/3"
 ai_record:
-  - summary: "As a congressional candidate, backed a federal moratorium on new AI data centres at an event with Rep. Ro Khanna, arguing the build-out is designed to displace workers."
-    date: 2026-08-01
-    source: "https://www.lewistownsentinel.com/news/pa-news-apwire/2026/08/khanna-proposes-data-center-bill/"
-    verified: false
-  - summary: "As a state representative, voted Yea on HB 2006 (safety rules for AI companion apps), which passed the PA House 133-70."
-    date: 2026-09-28
-    source: "https://www.palegis.us/house/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=1365"
-    verified: false
-  - summary: "As a state representative, voted Yea on HR 425 urging Congress to drop any moratorium on state AI laws (adopted 131-72) and on HB 1925 (AI in health care and insurance, passed 144-59)."
+  - summary: "As a state representative, voted for SB 806, now Act 99, which makes advertisers say so when AI-made content could mislead buyers."
+    date: 2026-10-07
+    source: "https://www.palegis.us/house/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=1510"
+    verified: true
+  - summary: "As a state representative, voted for HR 425, urging Congress not to stop states from regulating AI. The state House adopted it 131-72."
     date: 2026-09-30
     source: "https://www.palegis.us/house/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=1407"
-    verified: false
+    verified: true
+  - summary: "As a state representative, voted for HB 1925, rules for how insurers and health-care providers use AI. It passed the state House 144-59; the state Senate never voted on it."
+    date: 2026-09-30
+    source: "https://www.palegis.us/house/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=1415"
+    verified: true
+  - summary: "As a state representative, voted for HB 2006, safety rules for AI companion apps. It passed the state House 133-70; the state Senate never voted on it."
+    date: 2026-09-28
+    source: "https://www.palegis.us/house/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=1365"
+    verified: true
+  - summary: "As a candidate, backed a federal moratorium on data centers at an event with Rep. Khanna, and said the build-out is 'meant to displace American workers forever.'"
+    date: 2026-07-28
+    source: "https://www.thecentersquare.com/pennsylvania/article_b7b97ae0-b339-4764-ba68-fa115821c41f.html"
+    verified: true
 sources:
   - "https://ballotpedia.org/Pennsylvania%27s_3rd_Congressional_District_election,_2026"
   - "https://news.ballotpedia.org/2026/05/20/democratic-socialist-chris-rabb-won-the-democratic-primary-for-pennsylvanias-3rd-congressional-district-on-may-19/"

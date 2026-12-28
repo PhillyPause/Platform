@@ -18,6 +18,19 @@ committees:
   - "Technology and Information Services"
   - "Licenses and Inspections"
   - "Environment"
+ai_record:
+  - summary: "Co-sponsors Bill 260927-A, a city tax on deliveries made by robots in place of people. It was still waiting for Council's final vote in mid-December."
+    date: 2026-12-10
+    source: "https://phila.legistar.com/LegislationDetail.aspx?ID=8303627&GUID=B0FEBA85-6985-4707-B3E8-6A75A0490F75"
+    verified: true
+  - summary: "Said at Council's first AI hearing that cities cannot rely on the state or federal government: 'We got to protect us.'"
+    date: 2025-10-15
+    source: "https://billypenn.com/2025/10/17/philadelphia-council-ai-discrimination-privacy-protection/"
+    verified: true
+  - summary: "Led the passage of Bill 240823, which bans software that sets rents using data landlords would not normally share. Council passed it unanimously."
+    date: 2024-10-24
+    source: "https://technical.ly/civics/philly-ai-rent-fixing-ban-faces-first-legal-test/"
+    verified: true
 sources:
   - "https://phlcouncil.com/nicolasorourke/"
   - "https://phlcouncil.com/council-members/"

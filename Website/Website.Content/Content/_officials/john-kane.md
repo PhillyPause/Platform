@@ -28,33 +28,34 @@ committees:
   - "Environmental Resources & Energy"
   - "Veterans Affairs & Emergency Preparedness"
 ai_record:
-  - summary: "Co-sponsor of SB 649 (deepfakes as digital forgery), enacted as Act 35 of 2025; voted yes in 50-0 final passage."
-    date: 2025-02-24
-    source: "https://www.palegis.us/legislation/bills/2025/sb649"
-    verified: false
-  - summary: "Co-sponsor of SB 806 (disclosure of AI-generated content), enacted as Act 99 of 2026."
-    date: 2025-03-03
-    source: "https://www.palegis.us/legislation/bills/2025/sb806"
-    verified: false
-  - summary: "Co-sponsor of SB 1090 (AI chatbot safeguards for children), passed Senate 49-1 on Mar 17, 2026."
-    date: 2025-11-01
-    source: "https://www.palegis.us/legislation/bills/2025/sb1090"
-    verified: false
-  - summary: "Co-sponsor of SB 293 (report on AI in the workforce)."
-    source: "https://www.palegis.us/legislation/bills/2025/sb293"
-    verified: false
-  - summary: "Co-sponsor of SB 1349, Digital Provenance Act."
-    date: 2026-06-01
-    source: "https://www.palegis.us/legislation/bills/2025/sb1349"
-    verified: false
-  - summary: "Prime sponsor (with Sen. Santarsiero) of SB 1384, 'strict, enforceable controls' on data-centre development by tightening the data-centre equipment tax incentive and creating a Governor's Responsible Infrastructure Development certification; in Finance Committee."
+  - summary: "Co-sponsored SB 1507, a ban on companies using algorithms to fix prices. It never got a vote in the full Senate."
+    date: 2026-10-27
+    source: "https://www.palegis.us/legislation/bills/2025/sb1507"
+    verified: true
+  - summary: "Sponsored SB 1384, making data centers meet the Governor's standards to get state tax breaks. It never got a vote in the full Senate."
     date: 2026-07-10
     source: "https://www.palegis.us/legislation/bills/2025/sb1384"
-    verified: false
-  - summary: "Voted yes on SB 1090, the SAFECHAT Act (AI chatbot safeguards for minors: disclose the bot is not human, break reminders, crisis-resource referrals); passed Senate 49-1 with Sen. Doug Mastriano the only no vote."
+    verified: true
+  - summary: "Co-sponsored and voted for SB 806, now Act 99 of 2026, which makes advertisers say so when AI-made content could mislead buyers. It passed the Senate 48-2."
+    date: 2026-06-10
+    source: "https://www.palegis.us/senate/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=421"
+    verified: true
+  - summary: "Co-sponsored SB 1349, the Digital Provenance Act, which would make AI companies offer a free tool that shows whether content was made by AI. It never got a vote in the full Senate."
+    date: 2026-06-04
+    source: "https://www.palegis.us/legislation/bills/2025/sb1349"
+    verified: true
+  - summary: "Co-sponsored and voted for SB 1090, the SAFECHAT Act, safeguards for children who use AI chatbots. It passed the Senate 49-1; the House never voted on it."
     date: 2026-03-17
-    source: "https://www.altoonamirror.com/news/local-news/2026/03/pa-senate-ai-chatbot-safety-bill-passes/"
-    verified: false
+    source: "https://www.palegis.us/senate/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=332"
+    verified: true
+  - summary: "Co-sponsored and voted for SB 649, now Act 35 of 2025, which makes it a crime to pass off a deepfake as real in order to defraud or injure someone. It passed the Senate 50-0."
+    date: 2025-06-10
+    source: "https://www.palegis.us/senate/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=103"
+    verified: true
+  - summary: "Co-sponsored SB 293, a state report on AI and Pennsylvania's workforce. It never got a vote in the full Senate."
+    date: 2025-05-12
+    source: "https://www.palegis.us/legislation/bills/2025/sb293"
+    verified: true
 sources:
   - "https://www.palegis.us/senate/members/bio/1925/sen-kane"
   - "https://www.palegis.us/senate/co-sponsorship/search-results?keywords=data+center&dateStart=2025-01-01"

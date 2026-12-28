@@ -17,10 +17,10 @@ phones:
 email: "jamila@montgomerycountypa.gov"
 website: "https://www.montgomerycountypa.gov/person/jamila-h-winder"
 ai_record:
-  - summary: "Said she wants AI to help county employees work more efficiently as the county considers integrating AI into services in 2026."
-    date: 2026-01-01
+  - summary: "Wants AI to help county employees work more efficiently."
+    date: 2026-01-13
     source: "https://www.inquirer.com/politics/pennsylvania/montgomery-county-doge-government-efficiency-savings-20260113.html"
-    verified: false
+    verified: true
 sources:
   - "https://www.montgomerycountypa.gov/person/jamila-h-winder"
   - "https://www.montgomerycountypa.gov/commissioners"

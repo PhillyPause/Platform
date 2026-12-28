@@ -29,25 +29,18 @@ committees:
   - "Law & Justice"
   - "Urban Affairs & Housing"
 ai_record:
-  - summary: "Voted yes on SB 649 (deepfakes as digital forgery), final passage 50-0."
-    date: 2025-06-10
-    source: "https://www.palegis.us/legislation/bills/2025/sb649"
-    verified: false
-  - summary: "Co-sponsor of SB 1090, AI chatbot safeguards for children (passed Senate 49-1, Mar 17, 2026)."
-    date: 2025-11-01
-    source: "https://www.palegis.us/legislation/bills/2025/sb1090"
-    verified: false
-  - summary: "Co-sponsor of SB 806 (AI-generated content disclosure), enacted as Act 99 of 2026."
-    source: "https://www.palegis.us/legislation/bills/2025/sb806"
-    verified: false
-  - summary: "As chair of Institutional Sustainability & Innovation, his committee holds SB 1113 (referred Jan 9, 2026) and the House-passed AI-in-health-care bill HB 1925 (passed House 144-59 Sep 30, 2026; referred Oct 14, 2026); neither reported out as of Nov 2026."
-    date: 2026-10-14
-    source: "https://www.palegis.us/legislation/bills/2025/hb1925"
-    verified: false
-  - summary: "Voted yes on SB 1090, the SAFECHAT Act (AI chatbot safeguards for minors: disclose the bot is not human, break reminders, crisis-resource referrals); passed Senate 49-1 with Sen. Doug Mastriano the only no vote."
+  - summary: "Co-sponsored and voted for SB 806, now Act 99 of 2026, which makes advertisers say so when AI-made content could mislead buyers. It passed the Senate 48-2."
+    date: 2026-06-10
+    source: "https://www.palegis.us/senate/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=421"
+    verified: true
+  - summary: "Co-sponsored and voted for SB 1090, the SAFECHAT Act, safeguards for children who use AI chatbots. It passed the Senate 49-1; the House never voted on it."
     date: 2026-03-17
-    source: "https://www.altoonamirror.com/news/local-news/2026/03/pa-senate-ai-chatbot-safety-bill-passes/"
-    verified: false
+    source: "https://www.palegis.us/senate/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=332"
+    verified: true
+  - summary: "Voted for SB 649, now Act 35 of 2025, which makes it a crime to pass off a deepfake as real in order to defraud or injure someone. It passed the Senate 50-0."
+    date: 2025-06-10
+    source: "https://www.palegis.us/senate/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=103"
+    verified: true
 sources:
   - "https://www.palegis.us/senate/members/bio/1169/sen-farry"
   - "https://whyy.org/articles/pennsylvania-democrats-trifecta/"

@@ -27,6 +27,11 @@ committees:
   - "Licenses and Inspections"
   - "Public Safety"
   - "Public Property and Public Works"
+ai_record:
+  - summary: "Co-sponsors Bill 260927-A, a city tax on deliveries made by robots in place of people. It was still waiting for Council's final vote in mid-December."
+    date: 2026-12-10
+    source: "https://phila.legistar.com/LegislationDetail.aspx?ID=8303627&GUID=B0FEBA85-6985-4707-B3E8-6A75A0490F75"
+    verified: true
 sources:
   - "https://phlcouncil.com/jamiegauthier/"
   - "https://phlcouncil.com/council-members/"
@@ -35,4 +40,4 @@ verified: false
 updated: 2026-11-21
 ---
 
-Represents the 3rd District (West and Southwest Philadelphia) since 2020; a city planner who previously led the Fairmount Park Conservancy. She focuses on housing, neighbourhood development and environmental issues.
+Represents the 3rd District (West and Southwest Philadelphia) since 2020; a city planner who previously led the Fairmount Park Conservancy. She focuses on housing, neighborhood development and environmental issues.

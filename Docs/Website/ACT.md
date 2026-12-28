@@ -123,7 +123,7 @@ ai_record:
   - date: 2025-07-01
     summary: Voted to strip the ten-year moratorium on state AI laws from the budget bill.
     source: https://...
-    verified: false       # true once a person has checked it against the source
+    verified: true        # its source has been opened and says this
 photo: john-fetterman.jpg # under wwwroot/img/officials; omit for the initials disc
 photo_credit: ...
 sources: [https://...]
@@ -147,13 +147,18 @@ also free). City Council publishes none either: each member's page on
 phlcouncil.com carries their form. A member-elect has no official contact
 until they take office.
 
+**The AI record.** An item is `verified: true` once somebody has opened its
+source and found that it says what the item says; Claude's check counts, and
+the pull request is where a person approves it. `Act:ShowUnverified` is true
+in `appsettings.Development.json` and false everywhere else, so production
+leaves out an item nobody has checked, and an official with none reads
+"Nothing on the record that we have found yet." A vote cites its roll call, a
+sponsorship the bill's own page. Summaries are plain and neutral, in American
+spelling, and say what became of the bill.
+
 **No caveats.** Nothing a reader sees says whether an entry or an item has
-been checked: the two `verified:` flags are the editors' checklist, and the
-directory is checked before it goes live. `Act:ShowUnverified` is true in
-`appsettings.Development.json` and false everywhere else, so locally every AI
-record item is shown and in production an unchecked one is left out,
-unmarked either way. Contact details are shown regardless, so check them
-first.
+been checked: the two `verified:` flags are the editors' checklist. Contact
+details are shown regardless, so check them first.
 
 **Matching.** `OfficialsStore.For` is everyone who represents an address;
 `YourSix` is the reader's own among them, without the statewide and citywide

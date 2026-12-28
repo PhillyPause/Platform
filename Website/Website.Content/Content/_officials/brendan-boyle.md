@@ -32,14 +32,26 @@ committees:
   - "Budget (Ranking Member)"
   - "Ways and Means (Health; Trade)"
 ai_record:
-  - summary: "Voted Yea on the TAKE IT DOWN Act (S. 146; criminalises publishing non-consensual intimate images, including AI deepfakes, and requires platforms to remove them), House roll call 104, passed 409-2; signed into law May 19, 2025."
+  - summary: "Voted for the Export Controls Modernization Act (S. 6088), which would limit exports of advanced AI chips to China. The House passed it 331-0."
+    date: 2026-12-21
+    source: "https://clerk.house.gov/evs/2026/roll382.xml"
+    verified: true
+  - summary: "When the heads of the leading AI companies called for a slowdown, shared a link on X, calling it 'one of the most important things you can read today.'"
+    date: 2026-09-12
+    source: "https://www.cityandstatepa.com/politics/2026/09/pennsylvania-politicians-react-calls-ai-development-slowdown/415969/"
+    verified: true
+  - summary: "Co-sponsored the GUARD Act (H.R. 8623), which would make AI chatbots check the age of their users."
+    date: 2026-07-20
+    source: "https://www.congress.gov/bill/119th-congress/house-bill/8623/cosponsors"
+    verified: true
+  - summary: "Voted against H.R. 1, the budget bill, which then included a 10-year ban on state AI laws. The House passed it 215-214. This was a vote on the whole bill, not on AI alone."
+    date: 2025-05-22
+    source: "https://clerk.house.gov/evs/2025/roll145.xml"
+    verified: true
+  - summary: "Voted for the TAKE IT DOWN Act, now law, which makes platforms remove intimate images posted without consent, including AI deepfakes. The House passed it 409-2."
     date: 2025-04-28
     source: "https://clerk.house.gov/evs/2025/roll104.xml"
-    verified: false
-  - summary: "Voted Nay on House passage of H.R. 1 (roll call 145, 215-214), the reconciliation bill that at that stage contained a 10-year moratorium on state AI laws. This was a vote on the whole bill, not on the AI provision alone."
-    date: 2025-05-22
-    source: "https://clerk.house.gov/Votes/2025145"
-    verified: false
+    verified: true
 sources:
   - "https://boyle.house.gov/"
   - "https://clerk.house.gov/xml/lists/MemberData.xml"
@@ -48,4 +60,4 @@ verified: false
 updated: 2026-11-20
 ---
 
-A former state representative from Northeast Philadelphia who has served in Congress since 2015 and is the top Democrat on the House Budget Committee. He was re-elected on November 3, 2026.
+A former state representative from Northeast Philadelphia who has served in Congress since 2015 and is the top Democrat on the House Budget Committee, which Democrats have chosen him to chair in the Congress that starts on January 3, 2027. He was re-elected on November 3, 2026.

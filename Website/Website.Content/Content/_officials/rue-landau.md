@@ -21,20 +21,26 @@ committees:
   - "Law and Government"
   - "Labor and Civil Service"
 ai_record:
-  - summary: "Introduced a Council resolution calling for hearings on the impacts of artificial intelligence in Philadelphia."
-    source: "https://technical.ly/civics/philadelphia-ai-regulation-hearing-policy/"
-    verified: false
-  - summary: "Chaired Council's first hearing on how the city government uses AI, pressing the Parker administration for an inventory of AI tools; said the testimony raised more questions than it answered."
-    date: 2025-10-15
-    source: "https://www.route-fifty.com/artificial-intelligence/2025/10/heated-city-council-hearing-philly-tech-officials-failed-their-first-ai-test/408907/"
-    verified: false
-  - summary: "Responding to the city's new AI-use policy, said residents need clear information on when and how the city uses AI and called for regular reports and public engagement."
+  - summary: "Co-sponsors Bill 260927-A, a city tax on deliveries made by robots in place of people. It was still waiting for Council's final vote in mid-December."
+    date: 2026-12-10
+    source: "https://phila.legistar.com/LegislationDetail.aspx?ID=8303627&GUID=B0FEBA85-6985-4707-B3E8-6A75A0490F75"
+    verified: true
+  - summary: "Wrote the resolution asking Harrisburg to ban automated license-plate cameras or set strong limits on them. Council passed it unanimously."
+    date: 2026-09-24
+    source: "https://www.cityandstatepa.com/policy/2026/09/philadelphia-city-council-calls-state-lawmakers-address-automated-license-plate-readers/416218/"
+    verified: true
+  - summary: "Asked for regular public reports on the city's AI: 'Residents need clear information on when and how AI is being used.'"
     date: 2026-07-08
     source: "https://technical.ly/civics/philadelphia-municipal-ai-rules-missing-committee/"
-    verified: false
-  - summary: "Authored a non-binding Council resolution, passed in 2026, authorising hearings on data centres; as of late October 2026 no hearing had been scheduled."
-    source: "https://www.inquirer.com/politics/philadelphia/data-center-moratorium-philadelphia-ai-20260914.html"
-    verified: false
+    verified: true
+  - summary: "Wrote the resolution that lets Council hold hearings on data centers."
+    date: 2025-10-16
+    source: "https://phlcouncil.com/weekly-report-over-40-bills-and-resolutions-approved-by-councilmembers-this-week/"
+    verified: true
+  - summary: "Wrote the resolution behind Council's first hearing on how the city uses AI, and chaired it. On the answers from city officials: 'This was an open-book test, and they failed.'"
+    date: 2025-10-15
+    source: "https://www.route-fifty.com/artificial-intelligence/2025/10/heated-city-council-hearing-philly-tech-officials-failed-their-first-ai-test/408907/"
+    verified: true
 sources:
   - "https://phlcouncil.com/ruelandau/"
   - "https://phlcouncil.com/council-members/"

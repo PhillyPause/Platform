@@ -27,30 +27,38 @@ committees:
   - "Finance"
   - "State Government"
 ai_record:
-  - summary: "Prime sponsor of SB 1359, a statewide moratorium on hyperscale data-centre development and permitting (co-sponsors Comitta, Saval, Cappelletti, Brown); referred to Local Government June 4, 2026."
-    date: 2026-02-12
-    source: "https://www.palegis.us/legislation/bills/2025/sb1359"
-    verified: false
-  - summary: "Sponsor of SB 1385 barring data centres from obtaining public-utility status (in Consumer Protection & Professional Licensure)."
-    date: 2026-05-28
-    source: "https://www.palegis.us/senate/committees/7/consumer-protection-and-professional-licensure"
-    verified: false
-  - summary: "Sponsor of SB 1114, the Pennsylvania Ratepayer Protection Act, shielding residents and small businesses from data-centre-driven energy costs."
-    date: 2025-07-25
-    source: "https://www.palegis.us/senate/co-sponsorship/memo?memoID=47154"
-    verified: false
-  - summary: "Memo for a statewide minimum setback for hyperscale data centres to protect public health."
+  - summary: "Announced a bill for 2027 to bring back a statewide moratorium on hyperscale data centers, this time for three years."
+    date: 2026-12-01
+    source: "https://www.palegis.us/senate/co-sponsorship/memo?memoID=49786"
+    verified: true
+  - summary: "Proposed a statewide minimum setback for hyperscale AI data centers, to protect public health."
     date: 2026-07-02
     source: "https://www.palegis.us/senate/co-sponsorship/memo?memoID=48991"
-    verified: false
-  - summary: "Voted yes on SB 649 (deepfakes as digital forgery), final passage 50-0."
-    date: 2025-06-10
-    source: "https://www.palegis.us/legislation/bills/2025/sb649"
-    verified: false
-  - summary: "Voted yes on SB 1090, the SAFECHAT Act (AI chatbot safeguards for minors: disclose the bot is not human, break reminders, crisis-resource referrals); passed Senate 49-1 with Sen. Doug Mastriano the only no vote."
+    verified: true
+  - summary: "Sponsored SB 1385, to stop data centers from becoming public utilities. It never got a vote in the full Senate."
+    date: 2026-06-26
+    source: "https://www.palegis.us/legislation/bills/2025/sb1385"
+    verified: true
+  - summary: "Voted for SB 806, now Act 99 of 2026, which makes advertisers say so when AI-made content could mislead buyers. It passed the Senate 48-2."
+    date: 2026-06-10
+    source: "https://www.palegis.us/senate/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=421"
+    verified: true
+  - summary: "Sponsored SB 1359, a statewide moratorium on hyperscale data centers. It never got a vote in the full Senate."
+    date: 2026-06-04
+    source: "https://www.palegis.us/legislation/bills/2025/sb1359"
+    verified: true
+  - summary: "Voted for SB 1090, the SAFECHAT Act, safeguards for children who use AI chatbots. It passed the Senate 49-1; the House never voted on it."
     date: 2026-03-17
-    source: "https://www.altoonamirror.com/news/local-news/2026/03/pa-senate-ai-chatbot-safety-bill-passes/"
-    verified: false
+    source: "https://www.palegis.us/senate/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=332"
+    verified: true
+  - summary: "Sponsored SB 1114, to keep the cost of powering data centers off residents' and small businesses' bills. It never got a vote in the full Senate."
+    date: 2025-12-15
+    source: "https://www.palegis.us/legislation/bills/2025/sb1114"
+    verified: true
+  - summary: "Voted for SB 649, now Act 35 of 2025, which makes it a crime to pass off a deepfake as real in order to defraud or injure someone. It passed the Senate 50-0."
+    date: 2025-06-10
+    source: "https://www.palegis.us/senate/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=103"
+    verified: true
 sources:
   - "https://www.palegis.us/senate/members/bio/1802/sen-muth"
   - "https://en.wikipedia.org/wiki/2026_Pennsylvania_Senate_election"
@@ -60,4 +68,4 @@ verified: false
 updated: 2026-11-21
 ---
 
-Senator since 2019 representing parts of Montgomery, Chester and Berks counties, and the Democratic chair of Veterans Affairs & Emergency Preparedness. She is the Senate's leading sponsor of data-centre restrictions, including a proposed statewide moratorium, and was re-elected in November 2026.
+Senator since 2019 representing parts of Montgomery, Chester and Berks counties, and the Democratic chair of Veterans Affairs & Emergency Preparedness. She is the Senate's leading sponsor of data-center restrictions, including a proposed statewide moratorium, and was re-elected in November 2026.

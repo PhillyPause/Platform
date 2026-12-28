@@ -22,6 +22,15 @@ committees:
   - "Environment"
   - "Public Safety"
   - "Public Property and Public Works"
+ai_record:
+  - summary: "Introduced Bill 260927, a city tax on driverless vehicles and delivery robots, to replace the wage taxes lost when machines take jobs. A version covering delivery robots was still waiting for Council's final vote in mid-December."
+    date: 2026-10-29
+    source: "https://whyy.org/articles/philadelphia-robot-tax-lost-revenue-worker-displacement/"
+    verified: true
+  - summary: "Chaired Council's hearing on driverless cars: 'We're worried about safety. We're worried about jobs.'"
+    date: 2026-05-12
+    source: "https://whyy.org/articles/philadelphia-driverless-cars-waymo-city-council/"
+    verified: true
 sources:
   - "https://phlcouncil.com/jimharrity/"
   - "https://phlcouncil.com/council-members/"

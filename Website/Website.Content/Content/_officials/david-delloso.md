@@ -23,46 +23,50 @@ website: "https://www.pahouse.com/delloso"
 committees:
   - "Intergovernmental Affairs & Operations (Chair)"
 ai_record:
-  - summary: "HB 811 (civil liability for AI deepfakes that misrepresent candidates in campaign material): voted Yea on final passage (passed 203-0)."
-    date: 2025-06-23
-    source: "https://www.palegis.us/house/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=432"
-    verified: false
-  - summary: "HB 1834 (Data Center Act: PUC duties, clean firm energy, disclosure, backup generation and curtailment rules for data centres): voted Yea on final passage (passed 104-95)."
-    date: 2026-03-24
-    source: "https://www.palegis.us/house/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=878"
-    verified: false
-  - summary: "HB 2314 (AI public education campaign run by the Office of Attorney General): voted Yea on final passage (passed 198-3)."
-    date: 2026-06-03
-    source: "https://www.palegis.us/house/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=1107"
-    verified: false
-  - summary: "HB 95 (requires disclosure when advertising content is generated or substantially modified by AI): voted Yea on final passage (passed 124-78)."
-    date: 2026-06-17
-    source: "https://www.palegis.us/house/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=1200"
-    verified: false
-  - summary: "HB 2496 (zoning consideration period (\"pause\") for data-centre proposals): voted Yea on final passage (passed 201-1)."
-    date: 2026-06-24
-    source: "https://www.palegis.us/house/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=1266"
-    verified: false
-  - summary: "HB 2650 (writes Gov. Shapiro's GRID standards for data centres seeking state tax breaks into law): voted Yea on final passage (passed 134-68)."
-    date: 2026-06-24
-    source: "https://www.palegis.us/house/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=1269"
-    verified: false
-  - summary: "HB 2198 (repeals the sales-tax exemption for data-centre equipment): voted Yea on final passage (passed 197-5)."
-    date: 2026-06-25
-    source: "https://www.palegis.us/house/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=1271"
-    verified: false
-  - summary: "HB 2006 (safety rules for AI companion apps: self-harm protocols, age assurance/parental consent for minors, \"not a human\" reminders): voted Yea on final passage (passed 133-70)."
-    date: 2026-09-28
-    source: "https://www.palegis.us/house/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=1365"
-    verified: false
-  - summary: "HB 1925 (AI in health care: disclosure plus individualized human review by insurers, providers and Medicaid/CHIP plans): voted Yea on final passage (passed 144-59)."
-    date: 2026-09-30
-    source: "https://www.palegis.us/house/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=1415"
-    verified: false
-  - summary: "HR 425 (resolution urging Congress to drop a moratorium on state AI laws and affirming Pennsylvania's authority to regulate AI): voted Yea on final passage (adopted 131-72)."
+  - summary: "Voted for SB 806, now Act 99, which makes advertisers say so when AI-made content could mislead buyers. It passed the House 163-40."
+    date: 2026-10-07
+    source: "https://www.palegis.us/house/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=1510"
+    verified: true
+  - summary: "Voted for HR 425, urging Congress not to stop states from regulating AI. The House adopted it 131-72."
     date: 2026-09-30
     source: "https://www.palegis.us/house/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=1407"
-    verified: false
+    verified: true
+  - summary: "Voted for HB 1925, rules for how insurers and health-care providers use AI, including telling patients and keeping a person in the decision. It passed the House 144-59; the Senate never voted on it."
+    date: 2026-09-30
+    source: "https://www.palegis.us/house/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=1415"
+    verified: true
+  - summary: "Voted for HB 2006, safety rules for AI companion apps: suicide and self-harm safeguards, parental consent for minors, and reminders that the app is not human. It passed the House 133-70; the Senate never voted on it."
+    date: 2026-09-28
+    source: "https://www.palegis.us/house/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=1365"
+    verified: true
+  - summary: "Voted for HB 2198, ending the sales-tax break on data-center equipment. It passed the House 197-5; the Senate never voted on it."
+    date: 2026-06-25
+    source: "https://www.palegis.us/house/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=1271"
+    verified: true
+  - summary: "Voted for HB 2496, letting towns pause data-center applications while they write zoning rules. It passed the House 201-1; the Senate never voted on it."
+    date: 2026-06-24
+    source: "https://www.palegis.us/house/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=1266"
+    verified: true
+  - summary: "Voted for HB 2650, making data centers meet the Governor's standards to get state tax breaks. It passed the House 134-68; the Senate never voted on it."
+    date: 2026-06-24
+    source: "https://www.palegis.us/house/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=1269"
+    verified: true
+  - summary: "Voted for HB 95, which would require ads to say when their content was made or changed by AI. It passed the House 124-78; a similar Senate bill, SB 806, became law instead."
+    date: 2026-06-17
+    source: "https://www.palegis.us/house/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=1200"
+    verified: true
+  - summary: "Voted for HB 2314, a state campaign to teach the public about AI. It passed the House 198-3; the Senate never voted on it."
+    date: 2026-06-03
+    source: "https://www.palegis.us/house/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=1107"
+    verified: true
+  - summary: "Voted for HB 1834, the Data Center Act: state rules on data centers' power supply, disclosure and backup generation. It passed the House 104-95; the Senate never voted on it."
+    date: 2026-03-24
+    source: "https://www.palegis.us/house/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=878"
+    verified: true
+  - summary: "Voted for HB 811, which would let candidates sue over AI deepfakes that misrepresent them. It passed the House 203-0; the Senate never voted on it."
+    date: 2025-06-23
+    source: "https://www.palegis.us/house/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=432"
+    verified: true
 sources:
   - "https://www.palegis.us/house/members/house-member-bio?memberId=1853"
   - "https://www.palegis.us/house/rss/session/members"
