@@ -79,13 +79,57 @@ public sealed class PartnerAsksTests
     }
 
     [Fact]
-    public void A_week_after_the_follow_up_it_is_time_to_stop()
+    public void A_week_after_the_follow_up_it_closes_and_never_waits_on_us()
     {
-        var waiting = PartnerRules.Next(Ask(EngagementStatus.Outreach, asked: Today.AddDays(-13), followedUp: Today.AddDays(-6)), true, Today);
-        var due = PartnerRules.Next(Ask(EngagementStatus.Outreach, asked: Today.AddDays(-14), followedUp: Today.AddDays(-7)), true, Today);
+        var followedUp = Ask(EngagementStatus.Outreach, asked: Today.AddDays(-14), followedUp: Today.AddDays(-7));
 
-        Assert.Equal((NextKind.Close, false), (waiting.Kind, waiting.IsDue));
-        Assert.Equal((NextKind.Close, true), (due.Kind, due.IsDue));
+        Assert.Equal(Today, PartnerRules.ClosesOn(followedUp));
+        Assert.Equal(new NextStep(NextKind.Close, Today, IsDue: false), PartnerRules.Next(followedUp, true, Today));
+    }
+
+    [Fact]
+    public void An_unanswered_ask_closes_the_day_after_its_event_if_that_comes_first()
+    {
+        var rally = new DateOnly(2027, 1, 30);
+
+        Assert.Equal(rally.AddDays(1), PartnerRules.ClosesOn(
+            Ask(EngagementStatus.Outreach, eventOn: rally, asked: rally.AddDays(-12), followedUp: rally.AddDays(-5))));
+        Assert.Equal(rally.AddDays(-1), PartnerRules.ClosesOn(
+            Ask(EngagementStatus.Outreach, eventOn: rally, asked: rally.AddDays(-15), followedUp: rally.AddDays(-8))));
+        Assert.Equal(rally.AddDays(1), PartnerRules.ClosesOn(Ask(EngagementStatus.Outreach, eventOn: rally, asked: rally.AddDays(-3))));
+    }
+
+    [Theory]
+    [InlineData(EngagementStatus.Draft)]
+    [InlineData(EngagementStatus.Scheduling)]
+    [InlineData(EngagementStatus.Confirmed)]
+    [InlineData(EngagementStatus.Declined)]
+    public void Only_an_ask_waiting_for_an_answer_closes_by_itself(EngagementStatus status) =>
+        Assert.Null(PartnerRules.ClosesOn(Ask(status, eventOn: Today.AddDays(-9), asked: Today.AddDays(-30), followedUp: Today.AddDays(-20))));
+
+    [Fact]
+    public void Without_an_event_or_a_follow_up_nothing_closes() =>
+        Assert.Null(PartnerRules.ClosesOn(Ask(EngagementStatus.Outreach, asked: Today.AddDays(-90))));
+
+    [Fact]
+    public void Nobody_is_chased_about_an_event_that_is_over_or_will_be()
+    {
+        var tooLate = Ask(EngagementStatus.Outreach, eventOn: Today.AddDays(5), asked: Today.AddDays(-1));
+        var over = Ask(EngagementStatus.Outreach, eventOn: Today.AddDays(-1), asked: Today.AddDays(-20));
+        var inTime = Ask(EngagementStatus.Outreach, eventOn: Today.AddDays(7), asked: Today.AddDays(-1));
+
+        Assert.Equal(NextKind.Close, PartnerRules.Next(tooLate, true, Today).Kind);
+        Assert.Equal(NextKind.Close, PartnerRules.Next(over, true, Today).Kind);
+        Assert.Equal(NextKind.FollowUp, PartnerRules.Next(inTime, true, Today).Kind);
+    }
+
+    /// <summary>For the rally: ask by the 15th, follow up on the 22nd, and it closes on the 29th, the day before.</summary>
+    [Fact]
+    public void The_last_day_to_ask_leaves_two_weeks_before_the_event()
+    {
+        var rally = new DateOnly(2027, 1, 30);
+
+        Assert.Equal(new DateOnly(2027, 1, 15), PartnerRules.LastDayToAsk(rally));
     }
 
     [Fact]
@@ -151,7 +195,7 @@ public sealed class PartnerAsksTests
     [Theory]
     [InlineData(NextKind.FollowUp, true, "Follow up now")]
     [InlineData(NextKind.FollowUp, false, "Follow up 1/8")]
-    [InlineData(NextKind.Close, false, "Wait until 1/8, then stop")]
+    [InlineData(NextKind.Close, false, "Closes 1/8 unless they answer")]
     [InlineData(NextKind.Nothing, false, "")]
     public void The_next_step_reads_in_a_few_words(NextKind kind, bool due, string words) =>
         Assert.Equal(words, PartnerText.Next(new NextStep(kind, Today, due), d => $"{d.Month}/{d.Day}"));

@@ -41,6 +41,18 @@ public sealed partial class EmailTextTests
         Feature = new("/img/banner.jpg", "Come on Saturday", "/", "The Guide", "/downloads/guide.pdf")
     };
 
+    private static readonly DateOnly Monday = new(2027, 1, 4);
+
+    private static readonly PartnerWeek Week = new(
+        Yours:
+        [
+            new(Guid.NewGuid(), "Pen & Pencil Club", new NextStep(NextKind.Answer, Monday.AddDays(-2), IsDue: true)),
+            new(Guid.NewGuid(), "EA Philadelphia", new NextStep(NextKind.FollowUp, Monday.AddDays(2)))
+        ],
+        Nobodys: [new(Guid.NewGuid(), "Code for Philly", new NextStep(NextKind.FollowUp, Monday, IsDue: true))],
+        Closed: [new(Guid.NewGuid(), Guid.NewGuid(), "IGDA Philly", null, AskRung.Share, "City Hall rally")],
+        Event: new("City Hall rally", "city-hall-rally", new DateOnly(2027, 1, 30), new PartnerTotals(64, 12, 3, 1), YoursToAsk: 4, Nobodys: 48));
+
     /// <summary>Every email there is, by name.</summary>
     private static Dictionary<string, EmailContent> All(string name = "Maya", EmailActivity? activity = null)
     {
@@ -57,6 +69,7 @@ public sealed partial class EmailTextTests
             ["invite"] = EmailTemplates.Invite(Site, name, "Come along.\nIt is fun.", JoinUrl, TimeSpan.FromDays(14)),
             ["join"] = EmailTemplates.ConfirmJoin(Site, name, ConfirmUrl, RemoveUrl, Month),
             ["nudge"] = EmailTemplates.ConfirmNudge(Site, name, ConfirmUrl, RemoveUrl),
+            ["partners"] = EmailTemplates.PartnersMonday(Site, name, Week, Monday, UnsubscribeUrl),
             ["welcome"] = EmailTemplates.Welcome(Site, name, UnsubscribeUrl)
         };
     }

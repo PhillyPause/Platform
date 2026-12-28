@@ -67,8 +67,6 @@
 
     private IEnumerable<(PartnerStep Step, string Label)> Steps(PartnerAsk ask) => ask.Status switch
     {
-        EngagementStatus.Outreach when _next is { Kind: NextKind.Close, IsDue: true } =>
-            [(PartnerStep.Replied, "They replied"), (PartnerStep.NoReply, "No reply: close")],
         EngagementStatus.Outreach => [(PartnerStep.Replied, "They replied")],
         EngagementStatus.Scheduling or EngagementStatus.FollowUp => [(PartnerStep.SaidYes, "Said yes"), (PartnerStep.SaidNo, "Said no")],
         EngagementStatus.Confirmed => [(PartnerStep.Happened, "Done")],

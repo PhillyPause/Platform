@@ -15,7 +15,7 @@
         <p class="mh-summary">
             @if (_event is not null)
             {
-                <text>@_asked of @_partners partners asked &middot; @_yes said yes &middot; @_signedUp signed up through them</text>
+                <text>@_totals.Asked of @_totals.Partners partners asked &middot; @_totals.SaidYes said yes &middot; @_totals.SignedUp signed up through them</text>
                 @if (_event.StartsAt is { } starts) { <text> &middot; @DaysTo(starts)</text> }
             }
             else
@@ -53,7 +53,7 @@
     @if (_due > 0) { <span class="mh-badge mh-badge-danger">@_due waiting on us</span> }
 </nav>
 
-@if (_partners == 0 && _event is not null)
+@if (_totals.Partners == 0 && _event is not null)
 {
     <div class="mh-empty">
         <p class="mh-empty-title">No partners yet</p>
@@ -103,7 +103,7 @@ else
     private const string ToAsk = "ask";
     private const string NoEvent = "none";
     private const string Mine = "mine";
-    private const string Nobodys = "nobody";
+    private const string Nobodys = ManyHandsPaths.BoardNobodys;
 
     private sealed record Column(string Key, string Heading, EngagementStatus[] Holds);
 
@@ -130,7 +130,8 @@ else
     private PartnerEvent? _event;
     private IReadOnlyList<PartnerCard> _cards = [];
     private DateOnly _today;
-    private int _partners, _asked, _yes, _signedUp, _due;
+    private PartnerTotals _totals = PartnerTotals.Of([]);
+    private int _due;
     private string? _notice;
 
     protected override async Task OnInitializedAsync()
@@ -150,11 +151,7 @@ else
     private async Task LoadAsync()
     {
         var all = await Partners.GetBoardAsync(_event?.Id);
-        var byPartner = all.GroupBy(c => c.OrganizationId).ToList();
-        _partners = byPartner.Count;
-        _asked = byPartner.Count(p => p.Any(c => c.Status != EngagementStatus.Draft));
-        _yes = byPartner.Count(p => p.Any(c => c.Status is EngagementStatus.Confirmed or EngagementStatus.Completed));
-        _signedUp = byPartner.Sum(p => p.First().SignedUp);
+        _totals = PartnerTotals.Of(all);
 
         var me = HttpContext.User.VolunteerId();
         _cards =
@@ -205,13 +202,7 @@ else
     }
 
     private string DaysTo(DateTimeOffset starts) =>
-        (DateOnly.FromDateTime(LocalTime.ToLocal(starts)).DayNumber - _today.DayNumber) switch
-        {
-            < 0 => "over",
-            0 => "today",
-            1 => "tomorrow",
-            var days => $"{days} days to go"
-        };
+        PartnerText.DaysTo(LocalTime.Day(starts), _today);
 
     private sealed class MoveInput
     {

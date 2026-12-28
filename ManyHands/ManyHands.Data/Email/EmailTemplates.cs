@@ -224,6 +224,71 @@ public static class EmailTemplates
             ],
             WayOut(unsubscribeUrl));
 
+    /// <summary>
+    /// To an organizer, Monday morning: what their partners need this week,
+    /// what nobody is looking after, how the event is going, and what the site
+    /// closed. Only what there is; with none of it, nothing is sent.
+    /// </summary>
+    public static EmailContent PartnersMonday(
+        EmailSite site, string displayName, PartnerWeek week, DateOnly today, string unsubscribeUrl)
+    {
+        var board = site.Link(week.Event is { } e ? ManyHandsPaths.TeamPartnersBoardFor(e.Slug) : ManyHandsPaths.TeamPartnersBoard);
+
+        return Compose(site, week.Yours.Count == 0 ? "Partners this week" : $"Partners this week: {week.Yours.Count} to do",
+            preheader: week.Event is { } about
+                ? $"{about.Totals.Asked} of {about.Totals.Partners} asked for {about.Title}, {PartnerText.DaysTo(about.On, today)}."
+                : "What your partners need this week.",
+            [
+                Greeting(displayName),
+                ToDo("Yours this week", week.Yours),
+                ToDo("With nobody looking after them", week.Nobodys),
+                week.Event is { } going ? Paragraph(HowItIsGoing(going, today)) : null,
+                week.Event is { } ahead && StillToAsk(ahead, today) is { Length: > 0 } words ? Paragraph(words) : null,
+                Button("Open the board", board, "The board:"),
+                week.Closed.Count == 0 ? null : Listed("Closed, with no reply", week.Closed,
+                    // The ask itself: from the partner's page a reply would start a new one.
+                    c => (c.Name, site.Link(ManyHandsPaths.TeamPartnerAsk(c.PartnerId, c.AskId)), PartnerText.AskTitle(c.AskRung, c.ActivityTitle))),
+                week.Closed.Count == 0 ? null : Quiet("If one of these did answer, open it and record the reply. That opens it again.")
+            ],
+            WayOut(unsubscribeUrl, "You get this on Mondays because you are an organizer."));
+
+        EmailPart? ToDo(string heading, IReadOnlyList<WeekItem> items) => items.Count == 0 ? null : Listed(heading, items,
+            i => (i.Name, site.Link(ManyHandsPaths.TeamPartner(i.PartnerId)), PartnerText.Next(i.Next, LocalTime.Format)));
+
+        EmailPart Listed<T>(string heading, IReadOnlyList<T> items, Func<T, (string, string, string)> line) =>
+            List(heading,
+            [
+                .. items.Take(LongestList).Select(line),
+                .. items.Count > LongestList ? [($"And {items.Count - LongestList} more", board, "They are all on the board")] : Array.Empty<(string, string, string)>()
+            ]);
+    }
+
+    private static string HowItIsGoing(WeekEvent e, DateOnly today)
+    {
+        var (partners, asked, yes, signedUp) = e.Totals;
+        var when = $"For {e.Title} ({PartnerText.DaysTo(e.On, today)}),";
+        if (asked == 0) return $"{when} none of the {partners} partners has been asked yet.";
+
+        var said = $"{when} {asked} of {partners} partners {(asked == 1 ? "has" : "have")} been asked.";
+        if (yes > 0) said += $" {yes} said yes.";
+        if (signedUp > 0) said += $" {signedUp} {(signedUp == 1 ? "person" : "people")} signed up through them.";
+        return said;
+    }
+
+    private static string StillToAsk(WeekEvent e, DateOnly today)
+    {
+        var words = new List<string>();
+        if (e.YoursToAsk > 0) words.Add($"{e.YoursToAsk} of yours {(e.YoursToAsk == 1 ? "is" : "are")} still to ask.");
+        if (e.Nobodys == e.Totals.Partners) words.Add("Nobody is looking after any of them yet.");
+        else if (e.Nobodys > 0) words.Add($"{e.Nobodys} {(e.Nobodys == 1 ? "has" : "have")} nobody looking after them.");
+        if (e.Totals.Asked < e.Totals.Partners && PartnerRules.LastDayToAsk(e.On) is var last && today <= last)
+            words.Add($"Send first messages by {LocalTime.Format(last)}, to leave a week to follow up and a week for them to answer.");
+        return string.Join(' ', words);
+    }
+
+    /// <summary>As many lines as one list in an email carries; the board has them all.</summary>
+    private const int LongestList = 12;
+
     /// <summary>As much of an answer as the email about it carries; the thread has it all.</summary>
     private const int LongestAnswer = 1500;
 

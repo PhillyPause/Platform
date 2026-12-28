@@ -51,6 +51,7 @@ public sealed record PartnerSummary(
     string Name,
     string? Priority,
     PartnerStage Stage,
+    Guid? OwnerId,
     string? OwnerName,
     Audience? Audience,
     string? Category,
@@ -219,7 +220,7 @@ public static class PartnerText
         PartnerStep.SaidYes => "They said yes",
         PartnerStep.Happened => "It is done",
         PartnerStep.SaidNo => "They said no",
-        PartnerStep.NoReply => "No reply: close it",
+        PartnerStep.NoReply => "No reply, so this is closed",
         _ => "Something else"
     };
 
@@ -232,6 +233,15 @@ public static class PartnerText
         InteractionKind.Message => "Meetup, Discord or Slack",
         InteractionKind.WebForm => "Their web form",
         _ => kind.ToString()
+    };
+
+    /// <summary>How long until an event: "33 days to go".</summary>
+    public static string DaysTo(DateOnly on, DateOnly today) => (on.DayNumber - today.DayNumber) switch
+    {
+        < 0 => "over",
+        0 => "today",
+        1 => "tomorrow",
+        var days => $"{days} days to go"
     };
 
     /// <summary>The next step in a few words. <paramref name="day"/> writes a date the page's way.</summary>
@@ -249,8 +259,7 @@ public static class PartnerText
         NextKind.FollowUp when next.IsDue => "Follow up now",
         NextKind.FollowUp when next.On is { } on => $"Follow up {day(on)}",
         NextKind.FollowUp => "Follow up in a week",
-        NextKind.Close when next.IsDue => "No answer: close it",
-        NextKind.Close when next.On is { } on => $"Wait until {day(on)}, then stop",
+        NextKind.Close when next.On is { } on => $"Closes {day(on)} unless they answer",
         NextKind.Close => "Wait for an answer",
         NextKind.Answer => "Answer them",
         NextKind.MakeItHappen when next.On is { } on => $"Make it happen by {day(on)}",

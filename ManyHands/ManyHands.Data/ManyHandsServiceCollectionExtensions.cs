@@ -76,6 +76,7 @@ public static class ManyHandsServiceCollectionExtensions
         services.AddSingleton<OutboxDispatcher>();
         services.AddHostedService<OutboxWorker>();
         services.AddHostedService<ReminderWorker>();
+        services.AddHostedService<PartnerWorker>();
 
         services.AddFederalOfficials(configuration);
         services.AddDiscord(configuration);

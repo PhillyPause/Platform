@@ -29,6 +29,9 @@ public sealed class EmailDispatcher(
     /// <summary>The picture and reading an activity's emails carry, if it has any.</summary>
     public ActivityFeature? FeatureOf(string slug) => _options.Features.GetValueOrDefault(slug);
 
+    /// <summary>The slugs of the activities the site leads with: the ones with a picture of their own.</summary>
+    public IReadOnlyCollection<string> LedWith => _options.Features.Keys;
+
     /// <summary>
     /// The link a letter or a post carries: an event's own page, or the site's
     /// front page when it is about none, with the code that says who brought
