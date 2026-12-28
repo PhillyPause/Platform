@@ -6,7 +6,7 @@ namespace ManyHands.Data;
 
 /// <summary>What an organizer sets on a partner.</summary>
 public sealed record PartnerFields(
-    string? Priority, OutreachStatus Status, Audience? Audience, AskRung? AskRung, string? Category,
+    string? Priority, PartnerStage Stage, Guid? OwnerId, Audience? Audience, string? Category,
     string? TrackingCode, string? ContactChannel, string? FoundVia, string? WhyTheyFit);
 
 public enum PartnerSaveResult
@@ -19,17 +19,43 @@ public enum PartnerSaveResult
     NeverContact
 }
 
+/// <summary>An ask that may not exist yet: what, and for which event, if any.</summary>
+public sealed record NewAsk(AskRung Rung, Guid? ActivityId);
+
+/// <summary>
+/// Something that happened with a partner. It is about <paramref name="AskId"/>,
+/// or about <paramref name="NewAsk"/>, made as it is recorded; a plain note
+/// may be about neither.
+/// </summary>
+public sealed record PartnerEntry(
+    PartnerStep Step, Guid? AskId, NewAsk? NewAsk, InteractionKind How, string? Note, DateTimeOffset At);
+
+public abstract record RecordResult
+{
+    private RecordResult() { }
+
+    /// <summary><paramref name="BecameOwner"/>: nobody had them, so whoever recorded it now does.</summary>
+    public sealed record Recorded(Guid? AskId, bool BecameOwner) : RecordResult;
+
+    /// <summary><paramref name="Why"/> is for the organizer to read.</summary>
+    public sealed record Refused(string Why) : RecordResult;
+
+    public sealed record NotFound : RecordResult;
+}
+
 /// <summary>What an import did: what went in, what was refused, and why.</summary>
 public sealed record PartnerImportReport(
     int Added,
     int Updated,
     int LinksAdded,
+    int PeopleAdded,
     IReadOnlyList<string> Refused,
     IReadOnlyList<string> Problems);
 
 /// <summary>
-/// Partner outreach on top of the CRM: an organization becomes a partner once
-/// it has an outreach status. Signups are counted by tracking code, from
+/// Partner outreach on top of the CRM: an organization is a partner once it
+/// has a stage, and an engagement is an ask once it has a rung
+/// (<see cref="PartnerAsk"/>). Signups are counted by tracking code, from
 /// <c>volunteers.source</c>, including people who have since deleted
 /// themselves: a partner who brought twelve still brought twelve.
 /// </summary>
@@ -37,31 +63,55 @@ public sealed class PartnerRepository(NpgsqlDataSource db)
 {
     // Dapper maps onto constructor parameters by name, never onto value tuples.
     private sealed record IdRow(Guid Id);
-    private sealed record NameRow(string Name, string? Website);
+    private sealed record PartnerRow(string Name, string? Website, PartnerStage? Stage, Guid? OwnerId);
+    private sealed record AskRow(EngagementStatus Status, bool FollowedUp);
+    private sealed record CardRow(
+        Guid OrganizationId, string Name, string? Priority, PartnerStage Stage, Guid? OwnerId, string? OwnerName,
+        string? ContactChannel, int People, int SignedUp);
+
+    private const string AskSelect =
+        """
+        SELECT e.id, e.organization_id, e.ask_rung, e.status, e.activity_id, a.title AS activity_title,
+               (a.starts_at AT TIME ZONE @zone)::date      AS activity_on,
+               (e.asked_at AT TIME ZONE @zone)::date       AS asked_on,
+               (e.followed_up_at AT TIME ZONE @zone)::date AS followed_up_on,
+               (e.replied_at AT TIME ZONE @zone)::date     AS replied_on,
+               COALESCE(e.followed_up_at > e.replied_at, false) AS their_turn
+        FROM crm_engagements e
+        LEFT JOIN activities a ON a.id = e.activity_id
+        WHERE e.ask_rung IS NOT NULL AND NOT e.is_deleted
+        """;
 
     public async Task<IReadOnlyList<PartnerSummary>> GetPartnersAsync(CancellationToken ct = default)
     {
         await using var conn = await db.OpenConnectionAsync(ct);
         var rows = await conn.QueryAsync<PartnerSummary>(new CommandDefinition(
             """
-            SELECT o.id, o.name, o.priority, o.outreach_status, o.audience, o.category, o.tracking_code,
+            SELECT o.id, o.name, o.priority, o.stage, v.display_name AS owner_name,
+                   o.audience, o.category, o.tracking_code, o.contact_channel,
+                   (SELECT count(*)::int FROM crm_contacts c
+                     WHERE c.organization_id = o.id AND NOT c.is_deleted)      AS people,
                    COALESCE(m.members, 0)   AS members,
                    COALESCE(m.confirmed, 0) AS confirmed_members,
-                   o.first_contacted_at,
                    (SELECT max(i.occurred_at) FROM crm_interactions i
                      WHERE i.organization_id = o.id)                           AS last_touch_at
             FROM crm_organizations o
+            LEFT JOIN volunteers v ON v.id = o.owner_id
             LEFT JOIN LATERAL (
                 SELECT count(*)::int AS members,
                        (count(*) FILTER (WHERE v.email_verified_at IS NOT NULL))::int AS confirmed
                 FROM volunteers v
                 WHERE v.source = o.tracking_code
             ) m ON o.tracking_code IS NOT NULL
-            WHERE NOT o.is_deleted AND o.outreach_status IS NOT NULL
+            WHERE NOT o.is_deleted AND o.stage IS NOT NULL
             ORDER BY o.priority NULLS LAST, lower(o.name)
             """,
             cancellationToken: ct));
-        return rows.AsList();
+
+        var asks = (await conn.QueryAsync<PartnerAsk>(new CommandDefinition(
+            AskSelect, new { zone = Organisation.TimeZone }, cancellationToken: ct))).ToLookup(a => a.OrganizationId);
+
+        return [.. rows.Select(p => p with { Asks = [.. asks[p.Id]] })];
     }
 
     public async Task<PartnerDetails?> GetPartnerAsync(Guid organizationId, CancellationToken ct = default)
@@ -69,32 +119,31 @@ public sealed class PartnerRepository(NpgsqlDataSource db)
         await using var conn = await db.OpenConnectionAsync(ct);
         return await conn.QuerySingleOrDefaultAsync<PartnerDetails>(new CommandDefinition(
             """
-            SELECT id, priority, outreach_status, audience, ask_rung, category, tracking_code,
-                   contact_channel, found_via, why_they_fit, first_contacted_at, followed_up_at, replied_at
-            FROM crm_organizations WHERE id = @organizationId AND NOT is_deleted
+            SELECT o.id, o.priority, o.stage, o.owner_id, v.display_name AS owner_name, o.audience, o.category,
+                   o.tracking_code, o.contact_channel, o.found_via, o.why_they_fit
+            FROM crm_organizations o
+            LEFT JOIN volunteers v ON v.id = o.owner_id
+            WHERE o.id = @organizationId AND NOT o.is_deleted
             """,
             new { organizationId }, cancellationToken: ct));
     }
 
-    /// <summary>Makes an organization a partner, or changes one. A status set by hand stays as set.</summary>
+    /// <summary>Makes an organization a partner, or changes one.</summary>
     public async Task<PartnerSaveResult> SavePartnerAsync(
         Guid organizationId, PartnerFields fields, CancellationToken ct = default)
     {
         await using var conn = await db.OpenConnectionAsync(ct);
 
-        var org = await conn.QuerySingleOrDefaultAsync<NameRow>(new CommandDefinition(
-            "SELECT name, website FROM crm_organizations WHERE id = @organizationId AND NOT is_deleted",
-            new { organizationId }, cancellationToken: ct));
+        var org = await GetRowAsync(conn, null, organizationId, ct);
         if (org is null) return PartnerSaveResult.NotFound;
         if (NeverContact.Matches(org.Name, org.Website)) return PartnerSaveResult.NeverContact;
 
-        var code = TrackingCode.Normalize(fields.TrackingCode);
         try
         {
             await conn.ExecuteAsync(new CommandDefinition(
                 """
                 UPDATE crm_organizations
-                SET priority = @priority, outreach_status = @status, audience = @audience, ask_rung = @rung,
+                SET priority = @priority, stage = @stage, owner_id = @ownerId, audience = @audience,
                     category = @category, tracking_code = @code, contact_channel = @channel,
                     found_via = @foundVia, why_they_fit = @why
                 WHERE id = @organizationId AND NOT is_deleted
@@ -103,11 +152,11 @@ public sealed class PartnerRepository(NpgsqlDataSource db)
                 {
                     organizationId,
                     priority = PartnerSheet.Priority(fields.Priority),
-                    status = (int)fields.Status,
+                    stage = (int)fields.Stage,
+                    ownerId = fields.OwnerId,
                     audience = (int?)fields.Audience,
-                    rung = (int?)fields.AskRung,
                     category = Blank(fields.Category),
-                    code,
+                    code = TrackingCode.Normalize(fields.TrackingCode),
                     channel = Blank(fields.ContactChannel),
                     foundVia = Blank(fields.FoundVia),
                     why = Blank(fields.WhyTheyFit)
@@ -121,19 +170,276 @@ public sealed class PartnerRepository(NpgsqlDataSource db)
         return PartnerSaveResult.Saved;
     }
 
+    /// <summary>"I'll take it": gives a partner nobody has to whoever asked. Never takes one from someone else.</summary>
+    public async Task<bool> TakeAsync(Guid organizationId, Guid volunteerId, CancellationToken ct = default)
+    {
+        await using var conn = await db.OpenConnectionAsync(ct);
+        return await conn.ExecuteAsync(new CommandDefinition(
+            """
+            UPDATE crm_organizations SET owner_id = @volunteerId
+            WHERE id = @organizationId AND owner_id IS NULL AND stage IS NOT NULL AND NOT is_deleted
+            """,
+            new { organizationId, volunteerId }, cancellationToken: ct)) > 0;
+    }
+
+    // --- asks and the board --------------------------------------------------
+
+    /// <summary>What partners can be asked to help with: published events still ahead, and any already asked about.</summary>
+    public async Task<IReadOnlyList<PartnerEvent>> GetEventsAsync(CancellationToken ct = default)
+    {
+        await using var conn = await db.OpenConnectionAsync(ct);
+        var rows = await conn.QueryAsync<PartnerEvent>(new CommandDefinition(
+            """
+            SELECT a.id, a.title, a.slug, a.starts_at
+            FROM activities a
+            WHERE (a.is_published AND a.starts_at > now() - interval '1 day')
+               OR EXISTS (SELECT 1 FROM crm_engagements e
+                           WHERE e.activity_id = a.id AND e.ask_rung IS NOT NULL AND NOT e.is_deleted)
+            ORDER BY a.starts_at NULLS LAST, a.title
+            """,
+            cancellationToken: ct));
+        return rows.AsList();
+    }
+
+    /// <summary>
+    /// The board for one event: every ask made for it, and every partner not
+    /// asked yet unless they are being left be. With no event, only the asks
+    /// that hang on none.
+    /// </summary>
+    public async Task<IReadOnlyList<PartnerCard>> GetBoardAsync(Guid? activityId, CancellationToken ct = default)
+    {
+        await using var conn = await db.OpenConnectionAsync(ct);
+        var cards = (await conn.QueryAsync<CardRow>(new CommandDefinition(
+            """
+            SELECT o.id AS organization_id, o.name, o.priority, o.stage, o.owner_id, v.display_name AS owner_name,
+                   o.contact_channel,
+                   (SELECT count(*)::int FROM crm_contacts c
+                     WHERE c.organization_id = o.id AND NOT c.is_deleted)              AS people,
+                   (SELECT count(*)::int FROM signups g
+                     WHERE g.activity_id = @activityId AND g.referral = o.tracking_code
+                       AND g.status <> @cancelled)                                     AS signed_up
+            FROM crm_organizations o
+            LEFT JOIN volunteers v ON v.id = o.owner_id
+            WHERE NOT o.is_deleted AND o.stage IS NOT NULL
+            ORDER BY o.priority NULLS LAST, lower(o.name)
+            """,
+            new { activityId, cancelled = (int)SignupStatus.Cancelled }, cancellationToken: ct))).AsList();
+
+        var asks = (await conn.QueryAsync<PartnerAsk>(new CommandDefinition(
+            AskSelect + " ORDER BY e.created_at",
+            new { zone = Organisation.TimeZone }, cancellationToken: ct))).ToLookup(a => a.OrganizationId);
+
+        return
+        [
+            .. cards.SelectMany(c =>
+            {
+                var card = new PartnerCard(c.OrganizationId, c.Name, c.Priority, c.Stage, c.OwnerId, c.OwnerName,
+                    c.ContactChannel, c.People, c.SignedUp);
+                var forThis = asks[c.OrganizationId].Where(a => a.ActivityId == activityId).ToList();
+                if (forThis.Count > 0) return forThis.Select(a => card with { Ask = a });
+                if (activityId is null || c.Stage == PartnerStage.NotNow) return [];
+                return Enumerable.Repeat(card with { Elsewhere = asks[c.OrganizationId].FirstOrDefault(a => a.IsOpen) }, 1);
+            })
+        ];
+    }
+
+    /// <summary>Everything asked of one partner: open asks first, then the latest.</summary>
+    public async Task<IReadOnlyList<PartnerAsk>> GetAsksAsync(Guid organizationId, CancellationToken ct = default)
+    {
+        await using var conn = await db.OpenConnectionAsync(ct);
+        var rows = await conn.QueryAsync<PartnerAsk>(new CommandDefinition(
+            AskSelect + " AND e.organization_id = @organizationId ORDER BY e.created_at DESC",
+            new { zone = Organisation.TimeZone, organizationId }, cancellationToken: ct));
+        return [.. rows.OrderByDescending(a => a.IsOpen)];
+    }
+
+    /// <summary>The partner an ask belongs to; null for a lobbying engagement or nothing at all.</summary>
+    public async Task<Guid?> GetPartnerOfAskAsync(Guid engagementId, CancellationToken ct = default)
+    {
+        await using var conn = await db.OpenConnectionAsync(ct);
+        return (await conn.QuerySingleOrDefaultAsync<IdRow>(new CommandDefinition(
+            """
+            SELECT organization_id AS id FROM crm_engagements
+            WHERE id = @engagementId AND ask_rung IS NOT NULL AND organization_id IS NOT NULL
+            """,
+            new { engagementId }, cancellationToken: ct)))?.Id;
+    }
+
+    /// <summary>Plans an ask, not yet made. The same open ask twice is one ask. Null when they are not a partner.</summary>
+    public async Task<Guid?> AddAskAsync(Guid organizationId, NewAsk ask, CancellationToken ct = default)
+    {
+        await using var conn = await db.OpenConnectionAsync(ct);
+        await using var tx = await conn.BeginTransactionAsync(ct);
+
+        var org = await GetRowAsync(conn, tx, organizationId, ct, forUpdate: true);
+        if (org?.Stage is null || NeverContact.Matches(org.Name, org.Website)) return null;
+
+        var id = await FindOrAddAskAsync(conn, tx, organizationId, ask, ct);
+        await tx.CommitAsync(ct);
+        return id;
+    }
+
+    /// <summary>
+    /// Records what happened: onto the timeline, and the ask, the stage and
+    /// the owner move to match (<see cref="PartnerRules"/>). All of it or none.
+    /// </summary>
+    public async Task<RecordResult> RecordAsync(
+        Guid organizationId, PartnerEntry entry, Guid? by, CancellationToken ct = default)
+    {
+        await using var conn = await db.OpenConnectionAsync(ct);
+        await using var tx = await conn.BeginTransactionAsync(ct);
+
+        // Locked, so the same form sent twice is answered one after the other.
+        var org = await GetRowAsync(conn, tx, organizationId, ct, forUpdate: true);
+        if (org?.Stage is not { } stage) return new RecordResult.NotFound();
+        if (NeverContact.Matches(org.Name, org.Website))
+            return new RecordResult.Refused("PhillyPause does not contact this organisation.");
+
+        var note = Blank(entry.Note);
+        if (entry.Step == PartnerStep.Note && note is null)
+            return new RecordResult.Refused("Say what happened.");
+
+        var askId = entry.AskId;
+        if (askId is null && entry.NewAsk is { } wanted)
+            askId = await FindOrAddAskAsync(conn, tx, organizationId, wanted, ct);
+        if (askId is null && entry.Step != PartnerStep.Note)
+            return new RecordResult.Refused("Say which ask this is about.");
+
+        if (askId is not null)
+        {
+            var ask = await conn.QuerySingleOrDefaultAsync<AskRow>(new CommandDefinition(
+                """
+                SELECT status, followed_up_at IS NOT NULL AS followed_up FROM crm_engagements
+                WHERE id = @askId AND organization_id = @organizationId AND ask_rung IS NOT NULL AND NOT is_deleted
+                """,
+                new { askId, organizationId }, tx, cancellationToken: ct));
+            if (ask is null) return new RecordResult.NotFound();
+
+            switch (PartnerRules.Apply(ask.Status, ask.FollowedUp, entry.Step))
+            {
+                case AskMove.Refused no:
+                    return new RecordResult.Refused(no.Why);
+
+                case AskMove.To to:
+                    await conn.ExecuteAsync(new CommandDefinition(
+                        """
+                        UPDATE crm_engagements
+                        SET status         = @status,
+                            asked_at       = CASE WHEN @asked    THEN @at ELSE asked_at END,
+                            followed_up_at = CASE WHEN @followed THEN @at ELSE followed_up_at END,
+                            replied_at     = CASE WHEN @replied  THEN @at ELSE replied_at END
+                        WHERE id = @askId
+                        """,
+                        new
+                        {
+                            askId, status = (int)to.Status, asked = to.SetsAsked, followed = to.SetsFollowedUp,
+                            replied = to.SetsReplied, at = entry.At.ToUniversalTime()
+                        }, tx, cancellationToken: ct));
+                    break;
+            }
+        }
+
+        // A stopped ask is a decision, not a call or a message.
+        var how = entry.Step == PartnerStep.NoReply ? InteractionKind.Note : entry.How;
+        await conn.ExecuteAsync(new CommandDefinition(
+            """
+            INSERT INTO crm_interactions (organization_id, engagement_id, kind, occurred_at, body, logged_by)
+            VALUES (@organizationId, @askId, @kind, @at, @body, @by)
+            """,
+            new
+            {
+                organizationId, askId, kind = (int)how, at = entry.At.ToUniversalTime(), by,
+                body = entry.Step == PartnerStep.Note ? note : $"{PartnerText.Step(entry.Step)}.{(note is null ? "" : $"\n\n{note}")}"
+            }, tx, cancellationToken: ct));
+
+        // Whoever is first to write to a partner nobody has takes them on.
+        var takes = org.OwnerId is null && by is not null && entry.Step is PartnerStep.Wrote or PartnerStep.FollowedUp;
+        await conn.ExecuteAsync(new CommandDefinition(
+            """
+            UPDATE crm_organizations
+            SET stage = @stage, owner_id = CASE WHEN @takes THEN @by ELSE owner_id END
+            WHERE id = @organizationId
+            """,
+            new { organizationId, stage = (int)PartnerRules.StageAfter(stage, entry.Step), takes, by },
+            tx, cancellationToken: ct));
+
+        await tx.CommitAsync(ct);
+        return new RecordResult.Recorded(askId, takes);
+    }
+
+    /// <summary>
+    /// Puts right an ask recorded wrongly, dates included: back to To ask, it
+    /// has not been asked; back to Asked, it has not been answered.
+    /// </summary>
+    public async Task<bool> CorrectAskAsync(
+        Guid organizationId, Guid askId, EngagementStatus status, CancellationToken ct = default)
+    {
+        await using var conn = await db.OpenConnectionAsync(ct);
+        return await conn.ExecuteAsync(new CommandDefinition(
+            """
+            UPDATE crm_engagements
+            SET status         = @status,
+                asked_at       = CASE WHEN @status = 0 THEN NULL WHEN @status = 1 THEN COALESCE(asked_at, now()) ELSE asked_at END,
+                followed_up_at = CASE WHEN @status = 0 THEN NULL ELSE followed_up_at END,
+                replied_at     = CASE WHEN @status IN (0, 1) THEN NULL ELSE replied_at END
+            WHERE id = @askId AND organization_id = @organizationId AND ask_rung IS NOT NULL AND NOT is_deleted
+            """,
+            new { askId, organizationId, status = (int)status }, cancellationToken: ct)) > 0;
+    }
+
+    private static async Task<PartnerRow?> GetRowAsync(
+        NpgsqlConnection conn, NpgsqlTransaction? tx, Guid organizationId, CancellationToken ct, bool forUpdate = false) =>
+        await conn.QuerySingleOrDefaultAsync<PartnerRow>(new CommandDefinition(
+            "SELECT name, website, stage, owner_id FROM crm_organizations WHERE id = @organizationId AND NOT is_deleted"
+            + (forUpdate ? " FOR UPDATE" : string.Empty),
+            new { organizationId }, tx, cancellationToken: ct));
+
+    private static async Task<Guid> FindOrAddAskAsync(
+        NpgsqlConnection conn, NpgsqlTransaction tx, Guid organizationId, NewAsk ask, CancellationToken ct)
+    {
+        var open = await conn.QueryFirstOrDefaultAsync<IdRow>(new CommandDefinition(
+            """
+            SELECT id FROM crm_engagements
+            WHERE organization_id = @organizationId AND ask_rung = @rung AND NOT is_deleted
+              AND activity_id IS NOT DISTINCT FROM @ActivityId AND status NOT IN (4, 6, 7)
+            ORDER BY created_at LIMIT 1
+            """,
+            new { organizationId, rung = (int)ask.Rung, ask.ActivityId }, tx, cancellationToken: ct));
+        if (open is not null) return open.Id;
+
+        var activity = ask.ActivityId is null
+            ? null
+            : await conn.ExecuteScalarAsync<string?>(new CommandDefinition(
+                "SELECT title FROM activities WHERE id = @ActivityId", new { ask.ActivityId }, tx, cancellationToken: ct));
+
+        return await conn.ExecuteScalarAsync<Guid>(new CommandDefinition(
+            """
+            INSERT INTO crm_engagements (organization_id, title, status, ask_rung, activity_id)
+            VALUES (@organizationId, @title, @status, @rung, @ActivityId)
+            RETURNING id
+            """,
+            new
+            {
+                organizationId, title = PartnerText.AskTitle(ask.Rung, activity),
+                status = (int)EngagementStatus.Draft, rung = (int)ask.Rung, ask.ActivityId
+            }, tx, cancellationToken: ct));
+    }
+
     public async Task<IReadOnlyList<OrganizationLink>> GetLinksAsync(Guid organizationId, CancellationToken ct = default)
     {
         await using var conn = await db.OpenConnectionAsync(ct);
         var rows = await conn.QueryAsync<OrganizationLink>(new CommandDefinition(
             """
             SELECT l.id, true AS outgoing, l.connection,
-                   l.to_organization_id AS other_id, COALESCE(t.name, l.to_name) AS other_name, l.source_url
+                   l.to_organization_id AS other_id, COALESCE(t.name, l.to_name) AS other_name,
+                   t.stage AS other_stage, l.source_url
             FROM crm_organization_links l
             LEFT JOIN crm_organizations t ON t.id = l.to_organization_id
             WHERE l.from_organization_id = @organizationId AND NOT l.is_deleted
             UNION ALL
             SELECT l.id, false, l.connection,
-                   l.from_organization_id, COALESCE(f.name, l.from_name), l.source_url
+                   l.from_organization_id, COALESCE(f.name, l.from_name),
+                   f.stage, l.source_url
             FROM crm_organization_links l
             LEFT JOIN crm_organizations f ON f.id = l.from_organization_id
             WHERE l.to_organization_id = @organizationId AND NOT l.is_deleted
@@ -186,14 +492,15 @@ public sealed class PartnerRepository(NpgsqlDataSource db)
     /// The Partner Tracker sheet, pasted or saved as CSV: its Partners tab and
     /// its Org links tab, each with its header row. Safe to run again: an
     /// organization is found by name, and what an organizer has already set on
-    /// it is kept. Organisations on <see cref="NeverContact"/> are refused.
+    /// it is kept. Email addresses in the Contact channel become people to
+    /// write to. Organisations on <see cref="NeverContact"/> are refused.
     /// </summary>
     public async Task<PartnerImportReport> ImportAsync(
         string? partnersText, string? linksText, Guid? importedBy, CancellationToken ct = default)
     {
         var refused = new List<string>();
         var problems = new List<string>();
-        int added = 0, updated = 0, linksAdded = 0;
+        int added = 0, updated = 0, linksAdded = 0, peopleAdded = 0;
 
         await using var conn = await db.OpenConnectionAsync(ct);
         await using var tx = await conn.BeginTransactionAsync(ct);
@@ -232,6 +539,8 @@ public sealed class PartnerRepository(NpgsqlDataSource db)
                         code = null;
                     }
 
+                    var status = PartnerSheet.Status(Cell("status")) ?? OutreachStatus.NotContacted;
+                    var channel = Cell("contact channel");
                     var values = new
                     {
                         id = existing,
@@ -241,30 +550,36 @@ public sealed class PartnerRepository(NpgsqlDataSource db)
                         link,
                         importedBy,
                         priority = PartnerSheet.Priority(Cell("priority")),
-                        status = (int)(PartnerSheet.Status(Cell("status")) ?? OutreachStatus.NotContacted),
+                        stage = (int)PartnerSheet.StageFor(status),
                         audience = (int)PartnerSheet.AudienceFor(category),
                         category,
                         code,
-                        channel = Cell("contact channel"),
+                        channel,
                         foundVia = Cell("found via"),
                         why = Cell("why they fit")
                     };
 
+                    Guid id;
+                    var newlyPartner = true;
                     if (existing is null)
                     {
-                        await conn.ExecuteAsync(new CommandDefinition(
+                        id = await conn.ExecuteScalarAsync<Guid>(new CommandDefinition(
                             """
                             INSERT INTO crm_organizations
-                                (kind, name, description, website, created_by, priority, outreach_status, audience,
+                                (kind, name, description, website, created_by, priority, stage, audience,
                                  category, tracking_code, contact_channel, found_via, why_they_fit)
-                            VALUES (@kind, @name, @notes, @link, @importedBy, @priority, @status, @audience,
+                            VALUES (@kind, @name, @notes, @link, @importedBy, @priority, @stage, @audience,
                                     @category, @code, @channel, @foundVia, @why)
+                            RETURNING id
                             """,
                             values, tx, cancellationToken: ct));
                         added++;
                     }
                     else
                     {
+                        id = existing.Value;
+                        newlyPartner = (await GetRowAsync(conn, tx, id, ct))?.Stage is null;
+
                         // What an organizer has set wins over the sheet: only blanks are filled.
                         await conn.ExecuteAsync(new CommandDefinition(
                             """
@@ -272,7 +587,7 @@ public sealed class PartnerRepository(NpgsqlDataSource db)
                             SET description     = COALESCE(description, @notes),
                                 website         = COALESCE(website, @link),
                                 priority        = COALESCE(priority, @priority),
-                                outreach_status = COALESCE(outreach_status, @status),
+                                stage           = COALESCE(stage, @stage),
                                 audience        = COALESCE(audience, @audience),
                                 category        = COALESCE(category, @category),
                                 tracking_code   = COALESCE(tracking_code, @code),
@@ -284,6 +599,13 @@ public sealed class PartnerRepository(NpgsqlDataSource db)
                             values, tx, cancellationToken: ct));
                         updated++;
                     }
+
+                    // The sheet says they were contacted before they were here.
+                    if (newlyPartner && PartnerSheet.AskStatusFor(status) is { } standing)
+                        await AddAskFromSheetAsync(conn, tx, id, status, standing, ct);
+
+                    foreach (var email in PartnerSheet.EmailsIn(channel))
+                        peopleAdded += await AddGeneralAddressAsync(conn, tx, id, email, ct);
                 }
             }
         }
@@ -309,43 +631,47 @@ public sealed class PartnerRepository(NpgsqlDataSource db)
                     if (from is null || to is null || connection is null) continue;
                     if (NeverContact.Matches(from) || NeverContact.Matches(to)) continue;
 
-                    var fromId = await FindOrganizationAsync(conn, tx, from, ct);
-                    var toId = await FindOrganizationAsync(conn, tx, to, ct);
+                    var fromId = await FindLinkEndAsync(conn, tx, from, ct);
+                    var toId = await FindLinkEndAsync(conn, tx, to, ct);
                     if (fromId is null && toId is null)
                     {
                         problems.Add($"Link left out, neither end is an organization here: {from} {connection} {to}.");
                         continue;
                     }
 
+                    var link = new { fromId, from, connection, toId, to, source = Cell("source") };
+
+                    // Already here, perhaps from before one of its ends was:
+                    // an end kept by name becomes the organization it names.
+                    var known = await conn.ExecuteAsync(new CommandDefinition(
+                        """
+                        UPDATE crm_organization_links
+                        SET from_organization_id = COALESCE(from_organization_id, @fromId),
+                            from_name            = CASE WHEN COALESCE(from_organization_id, @fromId) IS NULL THEN from_name END,
+                            to_organization_id   = COALESCE(to_organization_id, @toId),
+                            to_name              = CASE WHEN COALESCE(to_organization_id, @toId) IS NULL THEN to_name END
+                        WHERE NOT is_deleted
+                          AND lower(connection) = lower(@connection)
+                          AND (from_organization_id = @fromId OR lower(from_name) = lower(@from))
+                          AND (to_organization_id = @toId OR lower(to_name) = lower(@to))
+                        """,
+                        link, tx, cancellationToken: ct));
+                    if (known > 0) continue;
+
                     linksAdded += await conn.ExecuteAsync(new CommandDefinition(
                         """
                         INSERT INTO crm_organization_links
                             (from_organization_id, from_name, connection, to_organization_id, to_name, source_url)
-                        SELECT @fromId, @fromName, @connection, @toId, @toName, @source
-                        WHERE NOT EXISTS (
-                            SELECT 1 FROM crm_organization_links l
-                            WHERE NOT l.is_deleted
-                              AND l.from_organization_id IS NOT DISTINCT FROM @fromId
-                              AND l.from_name IS NOT DISTINCT FROM @fromName
-                              AND lower(l.connection) = lower(@connection)
-                              AND l.to_organization_id IS NOT DISTINCT FROM @toId
-                              AND l.to_name IS NOT DISTINCT FROM @toName)
+                        VALUES (@fromId, CASE WHEN @fromId::uuid IS NULL THEN @from END, @connection,
+                                @toId, CASE WHEN @toId::uuid IS NULL THEN @to END, @source)
                         """,
-                        new
-                        {
-                            fromId,
-                            fromName = fromId is null ? from : null,
-                            connection,
-                            toId,
-                            toName = toId is null ? to : null,
-                            source = Cell("source")
-                        }, tx, cancellationToken: ct));
+                        link, tx, cancellationToken: ct));
                 }
             }
         }
 
         await tx.CommitAsync(ct);
-        return new PartnerImportReport(added, updated, linksAdded, refused, problems);
+        return new PartnerImportReport(added, updated, linksAdded, peopleAdded, refused, problems);
     }
 
     private static Dictionary<string, int> Columns(string[] header)
@@ -371,6 +697,62 @@ public sealed class PartnerRepository(NpgsqlDataSource db)
             ORDER BY created_at LIMIT 1
             """,
             new { name }, tx, cancellationToken: ct)))?.Id;
+
+    /// <summary>
+    /// One end of a link. The sheet writes these names without what is in
+    /// brackets on its Partners tab, so failing an exact match the bare name
+    /// will do, as long as it can only mean one organization.
+    /// </summary>
+    private static async Task<Guid?> FindLinkEndAsync(
+        NpgsqlConnection conn, NpgsqlTransaction tx, string name, CancellationToken ct)
+    {
+        if (await FindOrganizationAsync(conn, tx, name, ct) is Guid exact) return exact;
+
+        var matches = (await conn.QueryAsync<IdRow>(new CommandDefinition(
+            """
+            SELECT id FROM crm_organizations
+            WHERE lower(trim(split_part(name, '(', 1))) = lower(@bare) AND NOT is_deleted
+            LIMIT 2
+            """,
+            new { bare = PartnerSheet.BareName(name) }, tx, cancellationToken: ct))).AsList();
+        return matches.Count == 1 ? matches[0].Id : null;
+    }
+
+    /// <summary>
+    /// A general address as someone to write to. Once only, whatever became
+    /// of it: an address an organizer removed stays removed.
+    /// </summary>
+    private static async Task<int> AddGeneralAddressAsync(
+        NpgsqlConnection conn, NpgsqlTransaction tx, Guid organizationId, string email, CancellationToken ct) =>
+        await conn.ExecuteAsync(new CommandDefinition(
+            """
+            INSERT INTO crm_contacts (organization_id, full_name, email)
+            SELECT @organizationId, @name, @email
+            WHERE NOT EXISTS (
+                SELECT 1 FROM crm_contacts c
+                WHERE c.organization_id = @organizationId AND lower(c.email) = @email)
+            """,
+            new { organizationId, name = PartnerText.GeneralAddress, email }, tx, cancellationToken: ct));
+
+    /// <summary>The ask behind a sheet that says someone was already contacted, dated today for want of better.</summary>
+    private static async Task AddAskFromSheetAsync(
+        NpgsqlConnection conn, NpgsqlTransaction tx, Guid organizationId, OutreachStatus sheet, EngagementStatus status,
+        CancellationToken ct)
+    {
+        var rung = sheet == OutreachStatus.CoHosting ? AskRung.CoHost : AskRung.Share;
+        await conn.ExecuteAsync(new CommandDefinition(
+            """
+            INSERT INTO crm_engagements (organization_id, title, status, ask_rung, asked_at, followed_up_at, replied_at)
+            VALUES (@organizationId, @title, @status, @rung, now(),
+                    CASE WHEN @followedUp THEN now() END, CASE WHEN @replied THEN now() END)
+            """,
+            new
+            {
+                organizationId, title = PartnerText.AskTitle(rung, null), status = (int)status, rung = (int)rung,
+                followedUp = sheet is OutreachStatus.FollowedUp or OutreachStatus.NoReply,
+                replied = sheet is OutreachStatus.Replied or OutreachStatus.Sharing or OutreachStatus.CoHosting or OutreachStatus.Declined
+            }, tx, cancellationToken: ct));
+    }
 
     private static async Task<Guid?> CodeHolderAsync(
         NpgsqlConnection conn, NpgsqlTransaction tx, string code, CancellationToken ct) =>

@@ -1,6 +1,7 @@
 @page "/team/crm/engagement/{Id:guid}"
 @inject CrmRepository Crm
 @inject VolunteerRepository Volunteers
+@inject PartnerRepository Partners
 @inject NavigationManager Navigation
 
 <PageMeta Title="@(_engagement?.Title ?? "Engagement")" Description="An engagement in the CRM." NoIndex="true" />
@@ -74,7 +75,7 @@
                     <label class="mh-field">
                         <span class="mh-label">Where it stands</span>
                         <InputSelect @bind-Value="Details!.Status">
-                            @foreach (var status in Enum.GetValues<EngagementStatus>()) { <option value="@status">@Show.Words(status)</option> }
+                            @foreach (var status in Enum.GetValues<EngagementStatus>().Where(s => s != EngagementStatus.NoReply)) { <option value="@status">@Show.Words(status)</option> }
                         </InputSelect>
                     </label>
                     <label class="mh-field">
@@ -152,6 +153,10 @@
             HttpContext.Response.StatusCode = StatusCodes.Status404NotFound;
             return;
         }
+
+        // Something asked of a partner is worked on from that partner's page.
+        if (await Partners.GetPartnerOfAskAsync(Id) is Guid partner)
+            Navigation.NavigateTo(ManyHandsPaths.TeamPartnerAsk(partner, Id));
 
         Details ??= DetailsInput.From(_engagement);
         _organizations = await Crm.GetOrganizationsAsync();

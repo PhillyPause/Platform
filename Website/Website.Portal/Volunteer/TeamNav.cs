@@ -52,7 +52,8 @@ public static class TeamNav
         ]),
         new("Partners",
         [
-            new("Partners", ManyHandsPaths.TeamPartners, Symbols.Handshake),
+            new("Board", ManyHandsPaths.TeamPartnersBoard, Symbols.ViewKanban),
+            new("Partners", ManyHandsPaths.TeamPartners, Symbols.Handshake) { Owns = [$"{ManyHandsPaths.TeamPartners}/"] },
             new("Import", ManyHandsPaths.TeamPartnersImport, Symbols.UploadFile)
         ]),
         new("Mail",

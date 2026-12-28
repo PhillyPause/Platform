@@ -135,6 +135,15 @@ public static class ManyHandsPaths
     /// <summary>Partner outreach: every partner, where it stands, and what each has brought.</summary>
     public const string TeamPartners = "/team/partners";
 
+    /// <summary>One event's asks, by where each stands. <c>?event=</c> takes the event's slug.</summary>
+    public const string TeamPartnersBoard = "/team/partners/board";
+
+    /// <summary>One partner: whose they are, what is being asked of them, and what comes next.</summary>
+    public static string TeamPartner(Guid organizationId) => $"{TeamPartners}/{organizationId}";
+
+    /// <summary>The same page with one ask in hand.</summary>
+    public static string TeamPartnerAsk(Guid organizationId, Guid askId) => $"{TeamPartner(organizationId)}?ask={askId}";
+
     /// <summary>The Partner Tracker sheet, pasted in.</summary>
     public const string TeamPartnersImport = "/team/partners/import";
 

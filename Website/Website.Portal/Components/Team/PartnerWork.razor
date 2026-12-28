@@ -1,0 +1,363 @@
+@inject PartnerRepository Partners
+
+@* The working part of a partner's page: the one thing to do next, the form
+   that records having done it, and everything asked of them. Which buttons
+   the form offers comes from PartnerRules, so it never offers a second
+   follow-up. ?ask= picks the ask in hand ("new" for another one), ?event=
+   the event a new one is for; the board links with one or the other. *@
+
+<section class="mh-panel mh-next@(_next.IsDue ? " mh-next-due" : "")" aria-labelledby="next-head">
+    <h2 id="next-head" class="mh-card-label">Next</h2>
+    <p class="mh-next-step">@NextWords</p>
+    @if (_notice is not null)
+    {
+        <p class="mh-notice" role="status">@_notice</p>
+    }
+
+    @if (Asks.Count > 0)
+    {
+        <nav class="mh-filter" aria-label="Which ask">
+            <span class="mh-filter-label">About</span>
+            @foreach (var ask in Asks.Where(a => a.IsOpen || a.Id == _current?.Id))
+            {
+                <a href="@ManyHandsPaths.TeamPartnerAsk(Partner.Id, ask.Id)" aria-current="@(ask.Id == _current?.Id ? "page" : null)">@PartnerText.AskTitle(ask.AskRung, ask.ActivityTitle)</a>
+            }
+            <a href="@($"{ManyHandsPaths.TeamPartner(Partner.Id)}?ask={New}")" aria-current="@(_current is null ? "page" : null)">Something new</a>
+        </nav>
+    }
+
+    <EditForm Model="Record" FormName="record" OnValidSubmit="RecordAsync" class="mh-form mh-form-wide">
+        <DataAnnotationsValidator />
+        <input type="hidden" name="Record.AskId" value="@_current?.Id" />
+        @if (_current is null)
+        {
+            <div class="mh-pair">
+                <label class="mh-field">
+                    <span class="mh-label">Ask them to</span>
+                    <InputSelect @bind-Value="Record!.Rung">
+                        @foreach (var rung in Enum.GetValues<AskRung>()) { <option value="@rung">@PartnerText.Rung(rung)</option> }
+                    </InputSelect>
+                </label>
+                <label class="mh-field">
+                    <span class="mh-label">For</span>
+                    <InputSelect @bind-Value="Record!.ActivityId">
+                        <option value="">No event</option>
+                        @foreach (var one in _events) { <option value="@one.Id">@one.Title</option> }
+                    </InputSelect>
+                </label>
+            </div>
+        }
+        @if (_current is null or { Status: EngagementStatus.Draft })
+        {
+            <p class="mh-help">
+                @if (Partner.ContactChannel is { } channel) { <text>How to reach them: @channel. </text> }
+                @if (TrackingUrl is not null) { <text>Put their own link in it: <a href="@TrackingUrl" target="_blank" rel="noopener">@TrackingUrl</a></text> }
+            </p>
+        }
+        <label class="mh-field">
+            <span class="mh-label">What was said <span class="mh-optional">(paste the message, or a line about the call)</span></span>
+            <InputTextArea @bind-Value="Record!.Note" rows="4" />
+            <ValidationMessage For="() => Record!.Note" />
+        </label>
+        <div class="mh-pair">
+            <label class="mh-field">
+                <span class="mh-label">How</span>
+                <InputSelect @bind-Value="Record!.How">
+                    @foreach (var how in Channels) { <option value="@how">@PartnerText.Channel(how)</option> }
+                </InputSelect>
+            </label>
+            <label class="mh-field">
+                <span class="mh-label">When</span>
+                <InputDate @bind-Value="Record!.On" max="@Show.Today().ToString("yyyy-MM-dd")" />
+                <ValidationMessage For="() => Record!.On" />
+            </label>
+        </div>
+        <div class="mh-form-actions">
+            @foreach (var (step, label, primary) in Buttons)
+            {
+                <button class="mh-btn @(primary ? "mh-btn-primary" : "mh-btn-secondary")" type="submit" name="Record.Do" value="@step">@label</button>
+            }
+            @if (_current is null)
+            {
+                <button class="mh-btn mh-btn-quiet" type="submit" name="Record.Do" value="@Plan">Plan it for later</button>
+            }
+        </div>
+    </EditForm>
+</section>
+
+@if (Asks.Count > 0)
+{
+    <section class="mh-panel" aria-labelledby="asks-head">
+        <h2 id="asks-head">What we have asked</h2>
+        <ul class="mh-list">
+            @foreach (var ask in Asks)
+            {
+                <li>
+                    <div class="mh-list-main">
+                        <a href="@ManyHandsPaths.TeamPartnerAsk(Partner.Id, ask.Id)">@PartnerText.AskTitle(ask.AskRung, ask.ActivityTitle)</a>
+                        <div class="mh-meta">
+                            @if (ask.AskedOn is { } asked) { <span>asked @Show.Day(asked)</span> }
+                            @if (ask.FollowedUpOn is { } followed) { <span>followed up @Show.Day(followed)</span> }
+                            @if (ask.RepliedOn is { } replied) { <span>heard back @Show.Day(replied)</span> }
+                        </div>
+                    </div>
+                    <div class="mh-list-end"><span class="mh-badge @Tint(ask.Status)">@PartnerText.AskStatus(ask.Status)</span></div>
+                </li>
+            }
+        </ul>
+        <details class="mh-fold mh-panel-foot">
+            <summary>Put one right</summary>
+            <EditForm Model="Correct" FormName="correct" OnSubmit="CorrectAsync" class="mh-form mh-inline-form">
+                <label class="mh-field mh-field-wide">
+                    <span class="mh-label">Which</span>
+                    <InputSelect @bind-Value="Correct!.AskId">
+                        @foreach (var ask in Asks) { <option value="@ask.Id">@PartnerText.AskTitle(ask.AskRung, ask.ActivityTitle)</option> }
+                    </InputSelect>
+                </label>
+                <label class="mh-field">
+                    <span class="mh-label">It is really</span>
+                    <InputSelect @bind-Value="Correct!.To">
+                        @foreach (var status in Correctable) { <option value="@status">@PartnerText.AskStatus(status)</option> }
+                        <option value="@RemoveIt">Not an ask: remove it</option>
+                    </InputSelect>
+                </label>
+                <button class="mh-btn mh-btn-secondary" type="submit">Change it</button>
+            </EditForm>
+        </details>
+    </section>
+}
+
+@code {
+    private const string New = "new";
+    private const string Plan = "plan";
+    private const string RemoveIt = "remove";
+
+    private static readonly InteractionKind[] Channels =
+    [
+        InteractionKind.Email, InteractionKind.Message, InteractionKind.WebForm, InteractionKind.Call,
+        InteractionKind.Meeting, InteractionKind.SocialMedia, InteractionKind.Letter
+    ];
+
+    private static readonly EngagementStatus[] Correctable =
+    [
+        EngagementStatus.Draft, EngagementStatus.Outreach, EngagementStatus.Scheduling, EngagementStatus.Confirmed,
+        EngagementStatus.Completed, EngagementStatus.Declined, EngagementStatus.NoReply
+    ];
+
+    [Parameter, EditorRequired] public required PartnerDetails Partner { get; set; }
+
+    [Parameter, EditorRequired] public required IReadOnlyList<PartnerAsk> Asks { get; set; }
+
+    [Parameter, EditorRequired] public required IReadOnlyList<CrmContact> People { get; set; }
+
+    /// <summary>The link they share, with their code on it. Null until they have a code.</summary>
+    [Parameter] public string? TrackingUrl { get; set; }
+
+    [Parameter] public EventCallback OnRecorded { get; set; }
+
+    [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromQuery(Name = "ask")] private string? AskInHand { get; set; }
+
+    [SupplyParameterFromQuery(Name = "event")] private string? EventSlug { get; set; }
+
+    [SupplyParameterFromForm(FormName = "record")] private RecordInput? Record { get; set; }
+
+    [SupplyParameterFromForm(FormName = "correct")] private CorrectInput? Correct { get; set; }
+
+    [Inject] private CrmRepository Crm { get; set; } = default!;
+
+    private IReadOnlyList<PartnerEvent> _events = [];
+    private PartnerAsk? _current;
+    private NextStep _next = NextStep.None;
+    private Guid? _justRecorded;
+    private string? _notice;
+
+    private bool KnowWhere => PartnerRules.KnowWhereToWrite(People.Count, Partner.ContactChannel);
+
+    /// <summary>The rally while it is ahead, then whatever is next.</summary>
+    public static PartnerEvent? DefaultEvent(IReadOnlyList<PartnerEvent> events)
+    {
+        var now = DateTimeOffset.UtcNow;
+        var ahead = events.Where(e => e.StartsAt > now).ToList();
+        return ahead.FirstOrDefault(e => e.Slug == Rally.Slug) ?? ahead.FirstOrDefault();
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        // The page draws once while this waits, so both forms have a model first.
+        var posted = Record is not null;
+        Record ??= new();
+        Correct ??= new() { AskId = Asks.FirstOrDefault()?.Id };
+
+        _events = await Partners.GetEventsAsync();
+        if (!posted) Record = Fresh();
+    }
+
+    // The page reloads its data after something is recorded, and hands it back.
+    protected override void OnParametersSet() => Choose();
+
+    private void Choose()
+    {
+        var today = Show.Today();
+        var forEvent = _events.FirstOrDefault(e => e.Slug == EventSlug);
+        _current = AskInHand switch
+        {
+            _ when _justRecorded is { } done => Asks.FirstOrDefault(a => a.Id == done),
+            New => null,
+            _ when Guid.TryParse(AskInHand, out var id) => Asks.FirstOrDefault(a => a.Id == id),
+            _ when forEvent is not null => Asks.FirstOrDefault(a => a.ActivityId == forEvent.Id),
+            _ => Asks.Where(a => a.IsOpen)
+                .OrderByDescending(a => PartnerRules.Next(a, KnowWhere, today).IsDue)
+                .ThenBy(a => PartnerRules.Next(a, KnowWhere, today).On ?? DateOnly.MaxValue)
+                .FirstOrDefault()
+        };
+        _next = _current is { IsOpen: true } ask
+            ? PartnerRules.Next(ask, KnowWhere, today)
+            : PartnerRules.Next(Partner.Stage ?? PartnerStage.New, Asks, KnowWhere, today);
+    }
+
+    private string NextWords => PartnerText.Next(_next, Show.Day) is { Length: > 0 } words
+        ? words
+        : Partner.Stage == PartnerStage.NotNow
+            ? "Nothing: we are leaving them be for now"
+            : "Nothing waiting. Ask for something new when there is a reason to";
+
+    private RecordInput Fresh() => new()
+    {
+        How = PartnerRules.LikelyChannel(People.Count(p => !string.IsNullOrEmpty(p.Email)), Partner.ContactChannel),
+        On = Show.Today(),
+        Rung = PartnerRules.NextRung(Asks) ?? AskRung.SharedAction,
+        ActivityId = (_events.FirstOrDefault(e => e.Slug == EventSlug) ?? DefaultEvent(_events))?.Id
+    };
+
+    /// <summary>What can be said about the ask in hand, the likeliest first.</summary>
+    private IEnumerable<(PartnerStep Step, string Label, bool Primary)> Buttons
+    {
+        get
+        {
+            (PartnerStep, string)[] steps = (_current?.Status ?? EngagementStatus.Draft) switch
+            {
+                EngagementStatus.Draft =>
+                    [(PartnerStep.Wrote, "I sent it"), (PartnerStep.Replied, "They wrote to us"), (PartnerStep.SaidYes, "They said yes")],
+                EngagementStatus.Outreach when _current!.FollowedUpOn is not null =>
+                    [(PartnerStep.Replied, "They replied"), (PartnerStep.SaidYes, "They said yes"), (PartnerStep.SaidNo, "They said no"), (PartnerStep.NoReply, "No reply: close it")],
+                EngagementStatus.Outreach when _next.IsDue =>
+                    [(PartnerStep.FollowedUp, "I followed up"), (PartnerStep.Replied, "They replied"), (PartnerStep.SaidYes, "They said yes"), (PartnerStep.SaidNo, "They said no")],
+                EngagementStatus.Outreach =>
+                    [(PartnerStep.Replied, "They replied"), (PartnerStep.FollowedUp, "I followed up"), (PartnerStep.SaidYes, "They said yes"), (PartnerStep.SaidNo, "They said no")],
+                EngagementStatus.Scheduling or EngagementStatus.FollowUp =>
+                    [(PartnerStep.Wrote, "I wrote back"), (PartnerStep.Replied, "They replied"), (PartnerStep.SaidYes, "They said yes"), (PartnerStep.SaidNo, "They said no")],
+                EngagementStatus.Confirmed =>
+                    [(PartnerStep.Happened, "It is done"), (PartnerStep.Wrote, "I wrote to them"), (PartnerStep.Replied, "They replied"), (PartnerStep.SaidNo, "They can’t after all")],
+                EngagementStatus.Completed => [(PartnerStep.Replied, "They replied")],
+                _ => [(PartnerStep.Replied, "They replied after all"), (PartnerStep.SaidYes, "They said yes after all")]
+            };
+
+            return steps
+                .Select((s, i) => (s.Item1, s.Item2, i == 0))
+                .Append((PartnerStep.Note, "Just a note", false));
+        }
+    }
+
+    private async Task RecordAsync()
+    {
+        var wanted = new NewAsk(Record!.Rung, Record.ActivityId);
+        RecordResult result;
+
+        if (Record.Do == Plan)
+        {
+            result = await Partners.AddAskAsync(Partner.Id, wanted) is Guid planned
+                ? new RecordResult.Recorded(planned, false)
+                : new RecordResult.NotFound();
+        }
+        else if (Enum.TryParse<PartnerStep>(Record.Do, out var step) && Enum.IsDefined(step))
+        {
+            // A note about nobody's ask is about the partner, and asks for nothing.
+            var makes = Record.AskId is null && step != PartnerStep.Note ? wanted : null;
+            result = await Partners.RecordAsync(
+                Partner.Id, new PartnerEntry(step, Record.AskId, makes, Record.How, Record.Note, At(Record.On)),
+                HttpContext.User.VolunteerId());
+        }
+        else
+        {
+            result = new RecordResult.Refused("Press one of the buttons to say what happened.");
+        }
+
+        switch (result)
+        {
+            case RecordResult.Recorded done:
+                _justRecorded = done.AskId;
+                await OnRecorded.InvokeAsync();
+                Choose();
+                Record = Fresh();
+                _notice = done.BecameOwner ? "Recorded, and they are yours to look after now." : "Recorded.";
+                break;
+            case RecordResult.Refused no:
+                _notice = no.Why;
+                break;
+            default:
+                _notice = "That is not here any more.";
+                break;
+        }
+    }
+
+    private async Task CorrectAsync()
+    {
+        if (Correct!.AskId is not Guid askId || Asks.All(a => a.Id != askId)) return;
+
+        if (Correct.To == RemoveIt) await Crm.DeleteEngagementAsync(askId);
+        else if (Enum.TryParse<EngagementStatus>(Correct.To, out var status) && Correctable.Contains(status))
+            await Partners.CorrectAskAsync(Partner.Id, askId, status);
+        else return;
+
+        _justRecorded = Correct.To == RemoveIt ? null : askId;
+        await OnRecorded.InvokeAsync();
+        Choose();
+        _notice = "Changed.";
+    }
+
+    /// <summary>
+    /// The day they picked, at the time it is now: two things recorded about
+    /// the same day stay in the order they were recorded.
+    /// </summary>
+    private static DateTimeOffset At(DateOnly? on)
+    {
+        var now = LocalTime.ToLocal(DateTimeOffset.UtcNow);
+        return on is { } day && day != DateOnly.FromDateTime(now)
+            ? LocalTime.FromLocal(day.ToDateTime(TimeOnly.FromDateTime(now)))
+            : DateTimeOffset.UtcNow;
+    }
+
+    private static string Tint(EngagementStatus status) => status switch
+    {
+        EngagementStatus.Outreach or EngagementStatus.Scheduling or EngagementStatus.FollowUp => "mh-badge-info",
+        EngagementStatus.Confirmed or EngagementStatus.Completed => "mh-badge-ok",
+        _ => string.Empty
+    };
+
+    private sealed class RecordInput : IValidatableObject
+    {
+        public string? Do { get; set; }
+        public Guid? AskId { get; set; }
+        public AskRung Rung { get; set; }
+        public Guid? ActivityId { get; set; }
+        public InteractionKind How { get; set; }
+        public DateOnly? On { get; set; }
+
+        [StringLength(10_000, ErrorMessage = "That is too long to keep: 10,000 characters at most.")]
+        public string? Note { get; set; }
+
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        {
+            if (On > Show.Today()) yield return new("That day has not come yet.", [nameof(On)]);
+            if (Do == nameof(PartnerStep.Note) && string.IsNullOrWhiteSpace(Note)) yield return new("Say what happened.", [nameof(Note)]);
+        }
+    }
+
+    private sealed class CorrectInput
+    {
+        public Guid? AskId { get; set; }
+        public string? To { get; set; }
+    }
+}

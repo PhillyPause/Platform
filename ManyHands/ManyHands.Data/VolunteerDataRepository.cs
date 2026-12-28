@@ -149,6 +149,11 @@ public sealed class VolunteerDataRepository(NpgsqlDataSource db)
                 new { volunteerId }, tx, cancellationToken: ct));
         }
 
+        // The partners they looked after need someone else, and should say so.
+        await conn.ExecuteAsync(new CommandDefinition(
+            "UPDATE crm_organizations SET owner_id = NULL WHERE owner_id = @volunteerId",
+            new { volunteerId }, tx, cancellationToken: ct));
+
         // Mail we sent them: keep the fact and the timing for deliverability
         // questions, drop the address and the words.
         await conn.ExecuteAsync(new CommandDefinition(

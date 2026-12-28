@@ -27,7 +27,9 @@ public enum EngagementStatus
     Confirmed = 3,
     Completed = 4,
     FollowUp = 5,
-    Declined = 6
+    Declined = 6,
+    /// <summary>A partner ask nobody answered (PartnerAsk). Lobbying engagements never use it.</summary>
+    NoReply = 7
 }
 
 /// <summary>
@@ -49,7 +51,10 @@ public enum InteractionKind
     Email = 2,
     Meeting = 3,
     Letter = 4,
-    SocialMedia = 5
+    SocialMedia = 5,
+    /// <summary>Through somewhere else: Meetup, Discord, Slack.</summary>
+    Message = 6,
+    WebForm = 7
 }
 
 public enum CrmTaskStatus

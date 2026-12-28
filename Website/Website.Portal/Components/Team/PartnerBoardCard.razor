@@ -1,0 +1,68 @@
+@* One partner on the board. Its buttons post to the board's own form
+   (PartnerBoardPage), and only say what takes no explaining; writing to them,
+   and anything worth a note, is done from the partner's page. *@
+
+<article class="mh-board-card">
+    <a href="@Href">@Card.Name</a>
+    <div class="mh-meta">
+        @if (Card.Priority is { } priority) { <span class="mh-badge@(priority == "A" ? " mh-badge-strong" : "")">@priority</span> }
+        <span>@(Card.OwnerName ?? "Nobody yet")</span>
+        @if (Card.SignedUp > 0) { <span>@Card.SignedUp signed up</span> }
+    </div>
+    @if (Card.Ask is { } ask && ask.AskRung != AskRung.Share)
+    {
+        <p class="mh-board-ask">@PartnerText.Rung(ask.AskRung)</p>
+    }
+    else if (Card.Elsewhere is { } other)
+    {
+        <p class="mh-board-ask">Already asking: @PartnerText.AskTitle(other.AskRung, other.ActivityTitle)</p>
+    }
+    @if (PartnerText.Next(_next, Show.Day) is { Length: > 0 } words)
+    {
+        <p class="mh-board-next@(_next.IsDue ? " mh-board-due" : "")">@words</p>
+    }
+    <div class="mh-board-moves">
+        @if (Card.OwnerId is null && Card.Status is not (EngagementStatus.Declined or EngagementStatus.NoReply))
+        {
+            <button class="mh-btn mh-btn-quiet" type="submit" name="Move.Value" value="@($"take:{Card.OrganizationId}")"
+                    aria-label="@($"Take on {Card.Name}")">I&rsquo;ll take it</button>
+        }
+        @if (Card.Ask is { } moving)
+        {
+            @foreach (var (step, label) in Steps(moving))
+            {
+                <button class="mh-btn mh-btn-quiet" type="submit" name="Move.Value" value="@($"{Card.OrganizationId}:{moving.Id}:{step}")"
+                        aria-label="@($"{Card.Name}: {label}")">@label</button>
+            }
+        }
+    </div>
+</article>
+
+@code {
+    [Parameter, EditorRequired] public required PartnerCard Card { get; set; }
+
+    [Parameter, EditorRequired] public required DateOnly Today { get; set; }
+
+    [Parameter] public string? EventSlug { get; set; }
+
+    private NextStep _next = NextStep.None;
+
+    protected override void OnParametersSet() => _next = Card.NextOn(Today);
+
+    // The ask in hand; or the open one that comes first; or a new one for this event.
+    private string Href => (Card.Ask ?? Card.Elsewhere) is { } ask
+        ? ManyHandsPaths.TeamPartnerAsk(Card.OrganizationId, ask.Id)
+        : EventSlug is null
+            ? ManyHandsPaths.TeamPartner(Card.OrganizationId)
+            : $"{ManyHandsPaths.TeamPartner(Card.OrganizationId)}?event={Uri.EscapeDataString(EventSlug)}";
+
+    private IEnumerable<(PartnerStep Step, string Label)> Steps(PartnerAsk ask) => ask.Status switch
+    {
+        EngagementStatus.Outreach when _next is { Kind: NextKind.Close, IsDue: true } =>
+            [(PartnerStep.Replied, "They replied"), (PartnerStep.NoReply, "No reply: close")],
+        EngagementStatus.Outreach => [(PartnerStep.Replied, "They replied")],
+        EngagementStatus.Scheduling or EngagementStatus.FollowUp => [(PartnerStep.SaidYes, "Said yes"), (PartnerStep.SaidNo, "Said no")],
+        EngagementStatus.Confirmed => [(PartnerStep.Happened, "Done")],
+        _ => []
+    };
+}

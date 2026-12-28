@@ -54,16 +54,21 @@ public sealed class PartnerSheetTests
     [Fact]
     public void Other_organisations_may_be() => Assert.False(NeverContact.Matches("PauseAI (Philly) Meetup group", "https://www.meetup.com/pauseai-philly"));
 
-    [Fact]
-    public void The_next_step_is_one_follow_up_a_week_after_the_first_email()
-    {
-        var now = DateTimeOffset.UtcNow;
+    [Theory]
+    [InlineData("AI Safety Seeding Initiative (campus field-builders)", "AI Safety Seeding Initiative")]
+    [InlineData("Pen & Pencil Club", "Pen & Pencil Club")]
+    public void A_bare_name_leaves_out_what_is_in_brackets(string name, string bare) =>
+        Assert.Equal(bare, PartnerSheet.BareName(name));
 
-        Assert.Equal("Write the first email", PartnerText.NextStep(OutreachStatus.NotContacted, null, now));
-        Assert.StartsWith("Follow up ", PartnerText.NextStep(OutreachStatus.Contacted, now.AddDays(-2), now));
-        Assert.Equal("Follow up now", PartnerText.NextStep(OutreachStatus.Contacted, now.AddDays(-8), now));
-        Assert.Equal(string.Empty, PartnerText.NextStep(OutreachStatus.NoReply, now.AddDays(-20), now));
-    }
+    [Theory]
+    [InlineData("Info@Example.test; or Discord", "info@example.test")]
+    [InlineData("Email a.b+c@mail.example.test.", "a.b+c@mail.example.test")]
+    [InlineData("a@example.test, A@example.test", "a@example.test")]
+    [InlineData("Contact form on website", "")]
+    [InlineData("@phillygroup on Instagram", "")]
+    [InlineData(null, "")]
+    public void Addresses_are_read_out_of_the_contact_channel(string? channel, string expected) =>
+        Assert.Equal(expected, string.Join(' ', PartnerSheet.EmailsIn(channel)));
 }
 
 /// <summary>Partners in the CRM: the import, what each partner has brought, and the pages.</summary>
@@ -127,7 +132,7 @@ public sealed class PartnerTests(DatabaseFixture db) : IAsyncLifetime
         Assert.Equal(2, again.Updated);
         var partner = await Partners.GetPartnerAsync(await OrganizationIdAsync(club));
         Assert.Equal("A", partner!.Priority);
-        Assert.Equal(OutreachStatus.NotContacted, partner.OutreachStatus);
+        Assert.Equal(PartnerStage.New, partner.Stage);
         Assert.Equal(Audience.Campus, partner.Audience);
         Assert.Equal(clubCode, partner.TrackingCode);
         Assert.Equal("A search", partner.FoundVia);
@@ -142,13 +147,13 @@ public sealed class PartnerTests(DatabaseFixture db) : IAsyncLifetime
         await Partners.ImportAsync(sheet, null, null);
         var id = await OrganizationIdAsync(name);
         var partner = await Partners.GetPartnerAsync(id);
-        await Partners.SavePartnerAsync(id, new PartnerFields("A", OutreachStatus.Sharing, Audience.Civic, AskRung.Table,
+        await Partners.SavePartnerAsync(id, new PartnerFields("A", PartnerStage.Partner, null, Audience.Civic,
             partner!.Category, partner.TrackingCode, partner.ContactChannel, partner.FoundVia, partner.WhyTheyFit));
 
         await Partners.ImportAsync(sheet, null, null);
 
         var after = await Partners.GetPartnerAsync(id);
-        Assert.Equal(OutreachStatus.Sharing, after!.OutreachStatus);
+        Assert.Equal(PartnerStage.Partner, after!.Stage);
         Assert.Equal("A", after.Priority);
     }
 
@@ -235,7 +240,7 @@ public sealed class PartnerTests(DatabaseFixture db) : IAsyncLifetime
         var crm = new CrmRepository(db.DataSource);
         var pause = await crm.CreateOrganizationAsync(
             new OrganizationFields(OrganizationKind.PartnerOrg, "PauseAI US", null, null, null, null, null), null, null);
-        var fields = new PartnerFields("B", OutreachStatus.NotContacted, Audience.Civic, null, null, code, null, null, null);
+        var fields = new PartnerFields("B", PartnerStage.New, null, Audience.Civic, null, code, null, null, null);
 
         Assert.Equal(PartnerSaveResult.CodeTaken, await Partners.SavePartnerAsync(await OrganizationIdAsync(other), fields));
         Assert.Equal(PartnerSaveResult.NeverContact, await Partners.SavePartnerAsync(pause, fields with { TrackingCode = NewCode() }));
@@ -243,6 +248,7 @@ public sealed class PartnerTests(DatabaseFixture db) : IAsyncLifetime
 
     [Theory]
     [InlineData(ManyHandsPaths.TeamPartners)]
+    [InlineData(ManyHandsPaths.TeamPartnersBoard)]
     [InlineData(ManyHandsPaths.TeamPartnersImport)]
     [InlineData(Website.Portal.Volunteer.TeamEndpoints.PartnersPath)]
     public async Task A_member_gets_nothing(string path)
@@ -277,7 +283,7 @@ public sealed class PartnerTests(DatabaseFixture db) : IAsyncLifetime
 
         var csv = await organizer.GetStringAsync(Website.Portal.Volunteer.TeamEndpoints.PartnersPath);
 
-        Assert.StartsWith("﻿Organization,Priority,Status,", csv);
+        Assert.StartsWith("﻿Organization,Priority,Stage,Owner,", csv);
         Assert.Contains("\"'=HYPERLINK(\"\"https://example.test\"\")\"", csv);
     }
 
@@ -289,10 +295,403 @@ public sealed class PartnerTests(DatabaseFixture db) : IAsyncLifetime
         await Partners.ImportAsync(string.Join('\n', PartnersHeader, PartnerRow(name, "A", "AI safety", code)), null, null);
         var organizer = await SignedInAsync(VolunteerRole.Organizer);
 
-        var page = await organizer.GetStringAsync(ManyHandsPaths.CrmOrganization(await OrganizationIdAsync(name)));
+        var page = await organizer.GetStringAsync(ManyHandsPaths.TeamPartner(await OrganizationIdAsync(name)));
 
         Assert.Contains($"/?src={code}", page);
         Assert.Contains("<svg", page);
-        Assert.Contains("Write the first email", page);
+        Assert.Contains("Find who to write to", page);
+    }
+
+    // --- asks --------------------------------------------------------------
+
+    private async Task<Guid> PartnerAsync(string name, string priority = "A", string? code = null)
+    {
+        await Partners.ImportAsync(string.Join('\n', PartnersHeader, PartnerRow(name, priority, "Civic", code ?? NewCode())), null, null);
+        return await OrganizationIdAsync(name);
+    }
+
+    private static PartnerEntry Entry(PartnerStep step, Guid? askId = null, NewAsk? ask = null, string? note = null, double daysAgo = 0) =>
+        new(step, askId, ask, InteractionKind.Message, note, DateTimeOffset.UtcNow.AddDays(-daysAgo));
+
+    [Fact]
+    public async Task Writing_to_a_partner_makes_the_ask_moves_them_on_and_gives_them_an_owner()
+    {
+        var name = Unique("Written To");
+        var id = await PartnerAsync(name);
+        var activity = await TestData.ActivityAsync(db.DataSource, title: "City Hall rally");
+        var organizer = await TestData.VolunteerAsync(db.DataSource, "Ola Organizer", VolunteerRole.Organizer);
+
+        var result = await Partners.RecordAsync(
+            id, Entry(PartnerStep.Wrote, ask: new NewAsk(AskRung.Share, activity), note: "Hello from PhillyPause."), organizer.Id);
+
+        Assert.True(Assert.IsType<RecordResult.Recorded>(result).BecameOwner);
+        var ask = Assert.Single(await Partners.GetAsksAsync(id));
+        Assert.Equal((EngagementStatus.Outreach, activity), (ask.Status, ask.ActivityId));
+        Assert.NotNull(ask.AskedOn);
+        var partner = await Partners.GetPartnerAsync(id);
+        Assert.Equal((PartnerStage.InTouch, organizer.Id), (partner!.Stage, partner.OwnerId));
+        var entry = Assert.Single(await new CrmRepository(db.DataSource).GetTimelineAsync(organizationId: id));
+        Assert.Equal(InteractionKind.Message, entry.Kind);
+        Assert.Equal("We wrote to them.\n\nHello from PhillyPause.", entry.Body);
+        Assert.Equal("Share our link: City Hall rally", entry.EngagementTitle);
+    }
+
+    [Fact]
+    public async Task A_second_follow_up_is_refused_and_leaves_no_trace()
+    {
+        var id = await PartnerAsync(Unique("Followed Up"));
+        var first = Assert.IsType<RecordResult.Recorded>(
+            await Partners.RecordAsync(id, Entry(PartnerStep.Wrote, ask: new NewAsk(AskRung.Share, null), daysAgo: 10), null));
+        await Partners.RecordAsync(id, Entry(PartnerStep.FollowedUp, first.AskId, daysAgo: 3), null);
+
+        var again = await Partners.RecordAsync(id, Entry(PartnerStep.FollowedUp, first.AskId), null);
+
+        Assert.IsType<RecordResult.Refused>(again);
+        Assert.Equal(2, (await new CrmRepository(db.DataSource).GetTimelineAsync(organizationId: id)).Count);
+        Assert.Equal(Show(-3), Assert.Single(await Partners.GetAsksAsync(id)).FollowedUpOn);
+
+        static DateOnly Show(int days) => DateOnly.FromDateTime(LocalTime.ToLocal(DateTimeOffset.UtcNow.AddDays(days)));
+    }
+
+    [Fact]
+    public async Task A_refused_step_does_not_leave_the_ask_it_would_have_made()
+    {
+        var id = await PartnerAsync(Unique("Never Asked"));
+
+        var result = await Partners.RecordAsync(id, Entry(PartnerStep.NoReply, ask: new NewAsk(AskRung.Table, null)), null);
+
+        Assert.IsType<RecordResult.Refused>(result);
+        Assert.Empty(await Partners.GetAsksAsync(id));
+    }
+
+    [Fact]
+    public async Task Whose_turn_it_is_follows_the_last_word()
+    {
+        var id = await PartnerAsync(Unique("Talking To"));
+        var ask = Assert.IsType<RecordResult.Recorded>(
+            await Partners.RecordAsync(id, Entry(PartnerStep.Wrote, ask: new NewAsk(AskRung.Share, null), daysAgo: 3), null)).AskId;
+
+        await Partners.RecordAsync(id, Entry(PartnerStep.Replied, ask, daysAgo: 2), null);
+        var answered = Assert.Single(await Partners.GetAsksAsync(id));
+        await Partners.RecordAsync(id, Entry(PartnerStep.Wrote, ask, daysAgo: 1), null);
+        var wroteBack = Assert.Single(await Partners.GetAsksAsync(id));
+
+        Assert.Equal((EngagementStatus.Scheduling, false), (answered.Status, answered.TheirTurn));
+        Assert.Equal((EngagementStatus.Scheduling, true), (wroteBack.Status, wroteBack.TheirTurn));
+    }
+
+    [Fact]
+    public async Task An_ask_of_another_partner_cannot_be_moved_from_here()
+    {
+        var (mine, theirs) = (await PartnerAsync(Unique("Mine")), await PartnerAsync(Unique("Theirs")));
+        var ask = await Partners.AddAskAsync(theirs, new NewAsk(AskRung.Share, null));
+
+        Assert.IsType<RecordResult.NotFound>(await Partners.RecordAsync(mine, Entry(PartnerStep.Wrote, ask), null));
+        Assert.False(await Partners.CorrectAskAsync(mine, ask!.Value, EngagementStatus.Confirmed));
+    }
+
+    [Fact]
+    public async Task Planning_the_same_ask_twice_is_one_ask()
+    {
+        var id = await PartnerAsync(Unique("Planned"));
+
+        var first = await Partners.AddAskAsync(id, new NewAsk(AskRung.Table, null));
+        var again = await Partners.AddAskAsync(id, new NewAsk(AskRung.Table, null));
+
+        Assert.NotNull(first);
+        Assert.Equal(first, again);
+    }
+
+    [Fact]
+    public async Task Correcting_an_ask_to_not_asked_clears_its_dates()
+    {
+        var id = await PartnerAsync(Unique("Corrected"));
+        var ask = Assert.IsType<RecordResult.Recorded>(
+            await Partners.RecordAsync(id, Entry(PartnerStep.SaidYes, ask: new NewAsk(AskRung.Share, null)), null)).AskId!.Value;
+
+        Assert.True(await Partners.CorrectAskAsync(id, ask, EngagementStatus.Draft));
+
+        var after = Assert.Single(await Partners.GetAsksAsync(id));
+        Assert.Equal((EngagementStatus.Draft, null, null), (after.Status, after.AskedOn, after.RepliedOn));
+    }
+
+    [Fact]
+    public async Task The_board_has_a_card_for_every_partner_worth_asking()
+    {
+        var (activity, other) = (await TestData.ActivityAsync(db.DataSource), await TestData.ActivityAsync(db.DataSource));
+        var code = NewCode();
+        var asked = await PartnerAsync(Unique("Board Asked"), code: code);
+        var notAsked = await PartnerAsync(Unique("Board Not Asked"));
+        var busy = await PartnerAsync(Unique("Board Busy"));
+        var leftBe = await PartnerAsync(Unique("Board Left Be"));
+        await Partners.RecordAsync(asked, Entry(PartnerStep.Wrote, ask: new NewAsk(AskRung.Share, activity)), null);
+        await Partners.RecordAsync(busy, Entry(PartnerStep.Wrote, ask: new NewAsk(AskRung.Table, other)), null);
+        await Partners.SavePartnerAsync(leftBe, new PartnerFields("A", PartnerStage.NotNow, null, null, null, null, null, null, null));
+        await new SignupRepository(db.DataSource).SignUpAsync(activity, "Came Through", TestData.NewEmail(), [], referral: code);
+
+        var board = await Partners.GetBoardAsync(activity);
+
+        PartnerCard Card(Guid id) => Assert.Single(board, c => c.OrganizationId == id);
+        Assert.Equal((EngagementStatus.Outreach, 1), (Card(asked).Status, Card(asked).SignedUp));
+        Assert.Equal((EngagementStatus.Draft, null, null), (Card(notAsked).Status, Card(notAsked).Ask, Card(notAsked).Elsewhere));
+        Assert.Equal((null, other), (Card(busy).Ask, Card(busy).Elsewhere!.ActivityId));
+        Assert.DoesNotContain(board, c => c.OrganizationId == leftBe);
+        Assert.DoesNotContain(await Partners.GetBoardAsync(null), c => c.OrganizationId == notAsked);
+        Assert.Contains(await Partners.GetEventsAsync(), e => e.Id == activity);
+    }
+
+    [Fact]
+    public async Task Taking_a_partner_never_takes_one_from_somebody()
+    {
+        var id = await PartnerAsync(Unique("Taken On"));
+        var first = await TestData.VolunteerAsync(db.DataSource, "First Taker", VolunteerRole.Organizer);
+        var second = await TestData.VolunteerAsync(db.DataSource, "Second Taker", VolunteerRole.Organizer);
+
+        Assert.True(await Partners.TakeAsync(id, first.Id));
+        Assert.False(await Partners.TakeAsync(id, second.Id));
+
+        Assert.Equal("First Taker", (await Partners.GetPartnerAsync(id))!.OwnerName);
+    }
+
+    [Fact]
+    public async Task Deleting_someone_leaves_their_partners_with_nobody()
+    {
+        var id = await PartnerAsync(Unique("Orphaned"));
+        var owner = await TestData.VolunteerAsync(db.DataSource, "Leaving Organizer", VolunteerRole.Organizer);
+        await Partners.TakeAsync(id, owner.Id);
+
+        await new VolunteerDataRepository(db.DataSource).DeleteAsync(owner.Id);
+
+        Assert.Null((await Partners.GetPartnerAsync(id))!.OwnerId);
+    }
+
+    [Fact]
+    public async Task What_is_asked_of_partners_stays_off_the_pipeline()
+    {
+        var id = await PartnerAsync(Unique("Off Pipeline"));
+        var ask = await Partners.AddAskAsync(id, new NewAsk(AskRung.Share, null));
+        var crm = new CrmRepository(db.DataSource);
+
+        Assert.DoesNotContain(await crm.GetEngagementsAsync(), e => e.Id == ask);
+        Assert.Equal(id, await Partners.GetPartnerOfAskAsync(ask!.Value));
+    }
+
+    // --- the sheet's looser ends -------------------------------------------
+
+    [Fact]
+    public async Task A_link_finds_an_organization_whose_name_has_more_in_brackets()
+    {
+        var (seeding, college) = (Unique("Seeding Initiative"), Unique("Riverside College"));
+        await Partners.ImportAsync(string.Join('\n', PartnersHeader,
+            PartnerRow($"{seeding} (campus field-builders)", "A", "AI safety", NewCode()),
+            PartnerRow($"{college} (AI club)", "B", "Campus", NewCode())), null, null);
+
+        var report = await Partners.ImportAsync(null, $"From\tConnection\tTo\tSource\n{seeding}\tfunds a club at\t{college}\t", null);
+
+        Assert.Equal((1, 0), (report.LinksAdded, report.Problems.Count));
+        var link = Assert.Single(await Partners.GetLinksAsync(await OrganizationIdAsync($"{seeding} (campus field-builders)")));
+        Assert.Equal((await OrganizationIdAsync($"{college} (AI club)"), PartnerStage.New), (link.OtherId, link.OtherStage));
+    }
+
+    [Fact]
+    public async Task A_bracketless_name_that_could_be_two_organizations_is_neither()
+    {
+        var (shared, known) = (Unique("Shared Name"), Unique("Known End"));
+        await Partners.ImportAsync(string.Join('\n', PartnersHeader,
+            PartnerRow($"{shared} (north)", "A", "Civic", NewCode()), PartnerRow($"{shared} (south)", "A", "Civic", NewCode()),
+            PartnerRow(known, "A", "Civic", NewCode())), null, null);
+
+        await Partners.ImportAsync(null, $"From\tConnection\tTo\n{known}\tmeets with\t{shared}", null);
+
+        var link = Assert.Single(await Partners.GetLinksAsync(await OrganizationIdAsync(known)));
+        Assert.Equal((null, shared), (link.OtherId, link.OtherName));
+    }
+
+    [Fact]
+    public async Task A_link_kept_by_name_joins_up_once_its_organization_arrives()
+    {
+        var (here, later) = (await Named("Already Here"), Unique("Arrives Later"));
+        var links = $"From\tConnection\tTo\n{here}\tshares a room with\t{later}";
+        await Partners.ImportAsync(null, links, null);
+        await PartnerAsync(later);
+
+        var report = await Partners.ImportAsync(null, links, null);
+
+        Assert.Equal(0, report.LinksAdded);
+        var link = Assert.Single(await Partners.GetLinksAsync(await OrganizationIdAsync(here)));
+        Assert.Equal(await OrganizationIdAsync(later), link.OtherId);
+
+        async Task<string> Named(string name)
+        {
+            var unique = Unique(name);
+            await PartnerAsync(unique);
+            return unique;
+        }
+    }
+
+    [Fact]
+    public async Task An_address_in_the_contact_channel_becomes_someone_to_write_to_once()
+    {
+        var name = Unique("With Address");
+        var sheet = $"Organization\tContact channel\n{name}\tHello@Example.test; or their Discord";
+        var crm = new CrmRepository(db.DataSource);
+
+        var first = await Partners.ImportAsync(sheet, null, null);
+        var contact = Assert.Single(await crm.GetContactsAsync(await OrganizationIdAsync(name)));
+        await crm.DeleteContactAsync(contact.Id);
+        var again = await Partners.ImportAsync(sheet, null, null);
+
+        Assert.Equal((1, "hello@example.test", PartnerText.GeneralAddress), (first.PeopleAdded, contact.Email, contact.FullName));
+        Assert.Equal(0, again.PeopleAdded);
+    }
+
+    [Fact]
+    public async Task A_sheet_that_says_contacted_brings_the_ask_with_it()
+    {
+        var name = Unique("Contacted Before");
+        var sheet = $"Organization\tStatus\n{name}\tFollowed up";
+
+        await Partners.ImportAsync(sheet, null, null);
+        await Partners.ImportAsync(sheet, null, null);
+
+        var id = await OrganizationIdAsync(name);
+        Assert.Equal(PartnerStage.InTouch, (await Partners.GetPartnerAsync(id))!.Stage);
+        var ask = Assert.Single(await Partners.GetAsksAsync(id));
+        Assert.Equal(EngagementStatus.Outreach, ask.Status);
+        Assert.NotNull(ask.FollowedUpOn);
+    }
+
+    // --- the pages ---------------------------------------------------------
+
+    [Fact]
+    public async Task An_organizer_records_a_message_from_the_partners_page()
+    {
+        var id = await PartnerAsync(Unique("Recorded Partner"));
+        var organizer = await SignedInAsync(VolunteerRole.Organizer);
+        var path = ManyHandsPaths.TeamPartner(id);
+
+        var sent = await (await Forms.SubmitAsync(organizer, path, "record",
+            ("Record.Do", nameof(PartnerStep.Wrote)), ("Record.Rung", nameof(AskRung.Share)), ("Record.How", nameof(InteractionKind.WebForm)),
+            ("Record.Note", "Would you share our link?"))).Content.ReadAsStringAsync();
+
+        Assert.Contains("yours to look after now", sent);
+        Assert.Contains("Would you share our link?", sent);
+        Assert.Contains("I followed up", sent);
+        Assert.Contains("Looked after by Partner Person", sent);
+        Assert.Contains("In touch", sent);
+    }
+
+    [Fact]
+    public async Task A_day_still_to_come_cannot_be_recorded()
+    {
+        var id = await PartnerAsync(Unique("Future Partner"));
+        var organizer = await SignedInAsync(VolunteerRole.Organizer);
+
+        var page = await (await Forms.SubmitAsync(organizer, ManyHandsPaths.TeamPartner(id), "record",
+            ("Record.Do", nameof(PartnerStep.Wrote)), ("Record.Rung", nameof(AskRung.Share)),
+            ("Record.On", DateTime.UtcNow.AddDays(3).ToString("yyyy-MM-dd")))).Content.ReadAsStringAsync();
+
+        Assert.Contains("That day has not come yet.", page);
+        Assert.Empty(await Partners.GetAsksAsync(id));
+    }
+
+    [Fact]
+    public async Task Saving_the_partner_form_keeps_what_recording_changed()
+    {
+        var name = Unique("Form Partner");
+        var id = await PartnerAsync(name);
+        var organizer = await SignedInAsync(VolunteerRole.Organizer);
+
+        var page = await (await Forms.SubmitAsync(organizer, ManyHandsPaths.TeamPartner(id), "record",
+            ("Record.Do", nameof(PartnerStep.SaidYes)), ("Record.Rung", nameof(AskRung.Share)))).Content.ReadAsStringAsync();
+
+        Assert.Matches("<option value=\"Helping\" selected[^>]*>", page);
+    }
+
+    [Fact]
+    public async Task The_board_moves_an_ask_and_gives_away_a_partner()
+    {
+        var activity = await TestData.ActivityAsync(db.DataSource, title: Unique("Board event"));
+        var slug = (await Partners.GetEventsAsync()).Single(e => e.Id == activity).Slug;
+        var name = Unique("Moved Partner");
+        var id = await PartnerAsync(name);
+        var ask = Assert.IsType<RecordResult.Recorded>(
+            await Partners.RecordAsync(id, Entry(PartnerStep.Wrote, ask: new NewAsk(AskRung.Share, activity)), null)).AskId;
+        var organizer = await SignedInAsync(VolunteerRole.Organizer);
+        var board = $"{ManyHandsPaths.TeamPartnersBoard}?event={slug}";
+
+        var taken = await (await Forms.SubmitAsync(organizer, board, "board", ("Move.Value", $"take:{id}"))).Content.ReadAsStringAsync();
+        await Forms.SubmitAsync(organizer, board, "board", ("Move.Value", $"{id}:{ask}:{PartnerStep.Replied}"));
+
+        Assert.Contains(name, taken);
+        Assert.Contains("They are yours now.", taken);
+        Assert.Equal(EngagementStatus.Scheduling, Assert.Single(await Partners.GetAsksAsync(id)).Status);
+    }
+
+    [Fact]
+    public async Task A_partner_and_its_asks_open_at_the_partners_page()
+    {
+        var id = await PartnerAsync(Unique("One Address"));
+        var ask = await Partners.AddAskAsync(id, new NewAsk(AskRung.Share, null));
+        var organizer = await SignedInAsync(VolunteerRole.Organizer);
+
+        var fromCrm = await organizer.GetAsync(ManyHandsPaths.CrmOrganization(id));
+        var fromTask = await organizer.GetAsync(ManyHandsPaths.CrmEngagement(ask!.Value));
+
+        Assert.EndsWith(ManyHandsPaths.TeamPartner(id), fromCrm.Headers.Location!.ToString());
+        Assert.EndsWith(ManyHandsPaths.TeamPartnerAsk(id, ask.Value), fromTask.Headers.Location!.ToString());
+        Assert.Equal(HttpStatusCode.OK, (await organizer.GetAsync(ManyHandsPaths.TeamPartner(id))).StatusCode);
+    }
+
+    [Fact]
+    public async Task To_a_member_a_partners_page_does_not_exist()
+    {
+        var id = await PartnerAsync(Unique("Hidden Partner"));
+        var member = await SignedInAsync(VolunteerRole.Member);
+
+        Assert.Equal(HttpStatusCode.NotFound, (await member.GetAsync(ManyHandsPaths.TeamPartner(id))).StatusCode);
+    }
+}
+
+/// <summary>What 0006 makes of partners the old single status described.</summary>
+[Collection(DatabaseCollection.Name)]
+public sealed class PartnerMigrationTests(DatabaseFixture db)
+{
+    private const string Script = "0006_partner_asks.sql";
+
+    [Fact]
+    public async Task Every_old_status_becomes_a_stage_and_whoever_was_contacted_has_an_ask()
+    {
+        var name = $"before_{Guid.NewGuid():N}";
+        await using (var admin = await db.DataSource.OpenConnectionAsync())
+            await admin.ExecuteAsync($"CREATE DATABASE {name}");
+        var connection = new Npgsql.NpgsqlConnectionStringBuilder(db.ConnectionString) { Database = name, Pooling = false }.ConnectionString;
+        ManyHandsDatabase.Migrate(connection, s => !ManyHandsDatabase.IsSeedScript(s) && !s.EndsWith(Script, StringComparison.Ordinal),
+            Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance);
+        await using var data = Npgsql.NpgsqlDataSource.Create(connection);
+        var contacted = new DateTimeOffset(2026, 12, 1, 17, 0, 0, TimeSpan.Zero);
+        await using (var conn = await data.OpenConnectionAsync())
+        {
+            foreach (var status in Enum.GetValues<OutreachStatus>())
+                await conn.ExecuteAsync(
+                    "INSERT INTO crm_organizations (kind, name, outreach_status, first_contacted_at) VALUES (0, @name, @status, @at)",
+                    new { name = status.ToString(), status = (int)status, at = status == OutreachStatus.Contacted ? contacted : (DateTimeOffset?)null });
+            await conn.ExecuteAsync("INSERT INTO crm_organizations (kind, name) VALUES (0, 'An office')");
+        }
+
+        ManyHandsDatabase.Migrate(connection, includeSeed: false, Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance);
+
+        var partners = (await new PartnerRepository(data).GetPartnersAsync()).ToDictionary(p => p.Name);
+        Assert.False(partners.ContainsKey("An office"));
+        foreach (var status in Enum.GetValues<OutreachStatus>())
+        {
+            var partner = partners[status.ToString()];
+            Assert.Equal(PartnerSheet.StageFor(status), partner.Stage);
+            Assert.Equal(PartnerSheet.AskStatusFor(status), partner.Asks.SingleOrDefault()?.Status);
+            Assert.All(partner.Asks, a => Assert.NotNull(a.AskedOn));
+        }
+        Assert.Equal(new DateOnly(2026, 12, 1), partners[nameof(OutreachStatus.Contacted)].Asks[0].AskedOn);
+        Assert.Equal(AskRung.CoHost, partners[nameof(OutreachStatus.CoHosting)].Asks[0].AskRung);
+        Assert.NotNull(partners[nameof(OutreachStatus.FollowedUp)].Asks[0].FollowedUpOn);
     }
 }
