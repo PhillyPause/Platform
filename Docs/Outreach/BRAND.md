@@ -9,7 +9,8 @@ outside the code that serves it.
 | [`Brand/YouTube/`](../../Brand/YouTube/) | The channel's picture, banner and watermark; [YOUTUBE.md](YOUTUBE.md) says where each goes |
 | [`Brand/Print/`](../../Brand/Print/) | The 24 × 36 single-sided poster |
 | [`Brand/Downloads/`](../../Brand/Downloads/) | The Sign Ideas infographic and the papers the site hands out ([Downloads](#downloads)) |
-| [`Brand/Email/`](../../Brand/Email/) | `rally.html`, the picture across the top of the rally's emails ([below](#the-rallys-email-picture)) |
+| [`Brand/Press/`](../../Brand/Press/) | The press kit and the rally's media advisory ([Press](#press)) |
+| [`Brand/Email/`](../../Brand/Email/) | `rally.html`, the picture across the top of the rally's emails and, taller, the press's rally artwork ([below](#the-rallys-email-picture)) |
 | [`Brand/Incidents/`](../../Brand/Incidents/) | The Incidents cards, and their files for a print shop ([below](#the-incidents-cards)) |
 
 Two copies of the logo are in use: the site's,
@@ -110,6 +111,36 @@ move `<!-- page -->`, which is where a paper turns the page. In these files:
 - Spelling is American, as on the flyers.
 - Sign Ideas keeps its own advice: seven words or fewer to a sign, and no
   wooden or metal poles. It carries no date, so it outlasts any one rally.
+
+## Press
+
+The menu's Press opens a dialog, also at `phillypause.org/press`: how to reach
+us, the papers, the logos and artwork, and what a reporter needs to get us
+right. `Website/Website.Portal/Press.cs` lists the files and holds the
+paragraph about us to copy; `PressRoom.razor` has the rest of the words. The
+advisory, the rally's artwork and its paragraph come down when the rally ends.
+
+The same command makes everything in `Website/Website.Portal/wwwroot/press`,
+and a test fails if a file there is not offered, or offered and not there:
+
+| Source | Makes |
+|---|---|
+| `Brand/Press/press-kit.md` | `press-kit.pdf`, both sides of a sheet |
+| `Brand/Press/media-advisory.md` | `media-advisory.pdf`, one page: who, what, when, where and why |
+| `Brand/Logo/PhillyPause.svg` | The logo in navy and in white, as SVG and as PNG on a clear background, without the empty space around the master |
+| `Brand/Email/rally.html` | `regulate-ai-now.jpg`, the rally's artwork at 2240 × 1260 |
+
+The rules for the papers above hold for these, and three more:
+
+- **A reporter will check it.** Say nothing about the July break-in that METR's
+  report does not say, and keep what limits the story in with it.
+- **Quote PhillyPause, not a person,** unless that person has said the words
+  and agreed to their use. The kit's lines come from the position paper, so
+  change them there first.
+- **Nobody's photo, phone number or private address** goes in without their yes.
+  The repository is public: pushing it publishes it.
+
+For another event, write a new advisory, and list it in `Press.cs` with its end.
 
 ### The Incidents cards
 

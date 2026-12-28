@@ -286,7 +286,7 @@ Nothing else in this plan depends on which mark wins.
 | `/about` | originate | Who we are — independent, loosely affiliated with PauseAI Global (§0.0) |
 | `/join` | originate | The front page with Join open: the address on posters |
 | `/events` | originate | The front page with Events open: ManyHands' published activities |
-| `/press` | originate | Assets, boilerplate, contact |
+| `/press` | originate | The front page with Press open: the press kit, logos, boilerplate, contact |
 | `/license` | originate | §3 |
 | `/privacy` | originate | Short, honest, matches what ManyHands actually stores |
 

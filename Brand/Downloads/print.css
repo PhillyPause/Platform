@@ -52,7 +52,7 @@ li::marker { color: #B86A00; font-weight: 700; }
 /* ::: ask, the box that says what we want; :::: two, side by side */
 .ask { margin: 0 0 0.16in; padding: 0.11in 0.18in 0.13in; background: var(--cream); border-left: 0.07in solid var(--amber); break-inside: avoid; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 0.35in; }
-.two + .two { margin-top: 0.15in; }
+:is(.two, main > p, table) + .two { margin-top: 0.15in; }
 
 table { width: 100%; margin: 0.05in 0; border-collapse: collapse; }
 th { padding: 0.04in 0.08in; background: var(--navy); color: var(--cream); font-size: 9pt; text-align: left; }

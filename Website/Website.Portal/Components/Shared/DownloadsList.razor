@@ -1,13 +1,12 @@
-@inject TimeProvider Clock
-
-@* What the Downloads dialog holds: Downloads.cs, a group to a column, and the
-   groups' notes across the foot. A row downloads its file; the eye in it opens
+@* What the Downloads dialog holds (Downloads.cs), and the Press dialog's
+   papers (Press.cs): a group to a column, and the groups' notes across the
+   foot. A row downloads its file; the eye in it opens
    the file in a new tab instead. The addresses are the plain ones rather than
    fingerprinted, so a link somebody passes on keeps working when a file is
    replaced. *@
 
 <div class="dlgroups">
-    @foreach (var group in _groups)
+    @foreach (var group in Groups)
     {
         <section>
             <h2>@group.Title</h2>
@@ -26,15 +25,13 @@
         </section>
     }
 </div>
-@foreach (var note in _groups.Select(group => group.Note).OfType<string>())
+@foreach (var note in Groups.Select(group => group.Note).OfType<string>())
 {
     <p class="dlnote">@note</p>
 }
 
 @code {
-    private IReadOnlyList<Downloads.Group> _groups = [];
-
-    protected override void OnInitialized() => _groups = Downloads.Available(Clock.GetUtcNow());
+    [Parameter, EditorRequired] public required IReadOnlyList<Downloads.Group> Groups { get; set; }
 
     private static readonly RenderFragment DownGlyph = @<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"></path></svg>;
 

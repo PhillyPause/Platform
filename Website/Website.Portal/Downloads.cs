@@ -19,11 +19,12 @@ public static class Downloads
     /// <summary>
     /// One thing to download: its title, and its file's name in <c>wwwroot/downloads</c>.
     /// <paramref name="Flag"/> is for the one thing nobody should miss: it follows the
-    /// title in red, and sets the pair in bold capitals.
+    /// title in red, and sets the pair in bold capitals. <paramref name="In"/> is its folder:
+    /// the Press dialog's papers (<see cref="Press"/>) have one of their own.
     /// </summary>
-    public sealed record Item(string Title, string Name, string? Flag = null)
+    public sealed record Item(string Title, string Name, string? Flag = null, string In = Folder)
     {
-        public string Href => Folder + Name;
+        public string Href => In + Name;
     }
 
     /// <summary>
@@ -56,6 +57,8 @@ public static class Downloads
             ])
     ];
 
-    public static IReadOnlyList<Group> Available(DateTimeOffset now) =>
-        [.. All.Where(group => group.Until is not DateTimeOffset until || now < until)];
+    public static IReadOnlyList<Group> Available(DateTimeOffset now) => Available(All, now);
+
+    public static IReadOnlyList<Group> Available(IReadOnlyList<Group> groups, DateTimeOffset now) =>
+        [.. groups.Where(group => group.Until is not DateTimeOffset until || now < until)];
 }
