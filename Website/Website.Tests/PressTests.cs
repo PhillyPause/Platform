@@ -18,6 +18,7 @@ public partial class PressTests(WebApplicationFactory<Program> factory) : IClass
 {
     private const string MenuItem = "<label class=\"navlink\" for=\"press-open\">Press</label>";
     private const string KitSource = "Brand/Press/press-kit.md";
+    private const string AdvisorySource = "Brand/Press/media-advisory.md";
     private const string CompressedCopy = ".gz";
     private const string Navy = "fill=\"#043464\"";
     private const string White = "fill=\"#FFFFFF\"";
@@ -98,6 +99,17 @@ public partial class PressTests(WebApplicationFactory<Program> factory) : IClass
 
         kit.Should().Contain(Press.Boilerplate);
         (await DialogAsync(Before)).Should().Contain(Press.Boilerplate);
+    }
+
+    [Theory]
+    [InlineData(KitSource)]
+    [InlineData(AdvisorySource)]
+    public async Task Reporters_get_the_same_address_and_number_from_the_dialog_and_the_papers(string source)
+    {
+        string[] contact = [$"mailto:{Press.Email}?subject=", Press.Phone, Press.PhoneLink];
+
+        (await File.ReadAllTextAsync(Path.Combine(TestPaths.RepoRoot, source))).Should().ContainAll(contact);
+        WebUtility.HtmlDecode(await DialogAsync(Before)).Should().ContainAll(contact);
     }
 
     [Fact]

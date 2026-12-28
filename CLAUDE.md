@@ -150,12 +150,11 @@ mail arrives pre-sorted — a bare `mailto:` is a bug.
 
 | Alias | Carries |
 |---|---|
-| `info@` | general enquiries, the footer greeting, and the press |
+| `info@` | general enquiries, the footer greeting |
 | `join@` | the list to import from when a provider lands. Never a signup: joining is the Join dialog's form |
 | `support@` | corrections, privacy and deletion requests |
+| `press@` | reporters, from the Press dialog and the press kit. Goes to Louis Berman |
 | `rally@`, `protest@`, `action@` | the rally: questions from the front page's banner and the flyers |
-
-`press@` is not set up.
 
 ## Domain rules (do not relitigate)
 

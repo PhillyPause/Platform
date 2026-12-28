@@ -3,6 +3,7 @@ title: Regulate AI Now!!
 kicker: Media advisory * Saturday, January 30, 2027 * Noon * City Hall
 lede: Philadelphians will rally at City Hall to ask for a pause in the race to build superintelligent AI. Reporters, photographers and crews are welcome.
 updated: December 2026
+contact: press@phillypause.org
 ---
 
 ::: ask
@@ -10,7 +11,7 @@ updated: December 2026
 **When:** Saturday, January 30, 2027, noon to 1:30 p.m.\
 **Where:** City Hall's Southwest Plaza, 15th and Market Streets, Philadelphia. Outdoors, free and open to everyone\
 **Who:** PhillyPause, an independent, volunteer-run Philadelphia organization\
-**Press contact:** [info@phillypause.org](mailto:info@phillypause.org?subject=Press%20question), with "Press" in the subject line. Tell us your outlet and your deadline
+**Press contact:** Louis Berman, [(215) 316-8538](tel:+12153168538), [press@phillypause.org](mailto:press@phillypause.org?subject=Press%20question)
 :::
 
 :::: two
@@ -43,7 +44,7 @@ More speakers will be announced at [phillypause.org](https://phillypause.org).
 ## On the day
 
 - **Pictures:** the speakers, handmade signs, and City Hall as the backdrop. Artwork and logos are at [phillypause.org/press](https://phillypause.org/press).
-- **Interviews:** write ahead and we'll set a time before or after the speeches.
+- **Interviews:** call or write ahead, and we'll set a time before or after the speeches.
 - **Weather:** check [phillypause.org](https://phillypause.org) that morning.
 :::
 ::::
