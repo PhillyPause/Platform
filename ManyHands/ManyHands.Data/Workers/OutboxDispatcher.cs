@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using ManyHands.Core;
 using ManyHands.Data.Discord;
@@ -26,6 +27,7 @@ public sealed class OutboxDispatcher(
     InviteRepository invites,
     AuthTokenRepository tokens,
     CrmEmailRepository outreach,
+    PartnerRepository partners,
     EmailDispatcher email,
     DiscordQueries discordQueries,
     IDiscordSender discord,
@@ -74,6 +76,10 @@ public sealed class OutboxDispatcher(
 
             case OutboxKinds.OutreachNews:
                 await HandleOutreachNewsAsync(message, ct);
+                break;
+
+            case OutboxKinds.PartnersMonday:
+                await HandlePartnersMondayAsync(message, ct);
                 break;
 
             default:
@@ -355,15 +361,39 @@ public sealed class OutboxDispatcher(
         await email.SendAsync(writer, content, OutboxKinds.OutreachNews, ct: ct);
     }
 
-    internal static Guid? ReadGuid(string payload, string property)
+    /// <summary>
+    /// One organizer's partners for the week, worked out as it is sent. Nothing
+    /// goes to someone who is no longer an organizer, when there is nothing to
+    /// say, or once the day has passed: Tuesday is too late for Monday's list.
+    /// </summary>
+    private async Task HandlePartnersMondayAsync(OutboxMessage message, CancellationToken ct)
+    {
+        var now = DateTimeOffset.UtcNow;
+        var today = LocalTime.Day(now);
+
+        if (ReadGuid(message.Payload, "volunteerId") is not Guid volunteerId) return;
+        if (!DateOnly.TryParse(ReadString(message.Payload, "on"), CultureInfo.InvariantCulture, out var on) || on != today) return;
+        if (await volunteers.GetByIdAsync(volunteerId, ct) is not { IsDeleted: false } organizer
+            || !organizer.IsAtLeast(VolunteerRole.Organizer)) return;
+
+        var week = await partners.GetWeekAsync(volunteerId, email.LedWith, now, ct);
+        if (week.IsEmpty) return;
+
+        await email.SendAsync(organizer,
+            EmailTemplates.PartnersMonday(email.Site, organizer.DisplayName, week, today, email.UnsubscribeUrl(organizer.CommsKey)),
+            OutboxKinds.PartnersMonday, ct: ct);
+    }
+
+    internal static Guid? ReadGuid(string payload, string property) =>
+        Guid.TryParse(ReadString(payload, property), out var id) ? id : null;
+
+    private static string? ReadString(string payload, string property)
     {
         try
         {
             using var doc = JsonDocument.Parse(payload);
-            return doc.RootElement.TryGetProperty(property, out var value)
-                   && value.ValueKind == JsonValueKind.String
-                   && Guid.TryParse(value.GetString(), out var id)
-                ? id
+            return doc.RootElement.TryGetProperty(property, out var value) && value.ValueKind == JsonValueKind.String
+                ? value.GetString()
                 : null;
         }
         catch (JsonException)

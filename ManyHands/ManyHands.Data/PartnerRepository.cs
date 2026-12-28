@@ -88,7 +88,7 @@ public sealed class PartnerRepository(NpgsqlDataSource db)
         await using var conn = await db.OpenConnectionAsync(ct);
         var rows = await conn.QueryAsync<PartnerSummary>(new CommandDefinition(
             """
-            SELECT o.id, o.name, o.priority, o.stage, v.display_name AS owner_name,
+            SELECT o.id, o.name, o.priority, o.stage, o.owner_id, v.display_name AS owner_name,
                    o.audience, o.category, o.tracking_code, o.contact_channel,
                    (SELECT count(*)::int FROM crm_contacts c
                      WHERE c.organization_id = o.id AND NOT c.is_deleted)      AS people,
@@ -375,6 +375,85 @@ public sealed class PartnerRepository(NpgsqlDataSource db)
 
         await tx.CommitAsync(ct);
         return new RecordResult.Recorded(askId, takes);
+    }
+
+    /// <summary>
+    /// The kit's "then stop": closes as No reply every ask whose day has come
+    /// (<see cref="PartnerRules.ClosesOn"/>), and says so on the timeline. An
+    /// answer that comes later opens it again. Returns how many it closed.
+    /// </summary>
+    public async Task<int> CloseUnansweredAsync(DateOnly today, CancellationToken ct = default)
+    {
+        IReadOnlyList<PartnerAsk> waiting;
+        await using (var conn = await db.OpenConnectionAsync(ct))
+        {
+            waiting = (await conn.QueryAsync<PartnerAsk>(new CommandDefinition(
+                AskSelect +
+                """
+                 AND e.status = @asked
+                 AND EXISTS (SELECT 1 FROM crm_organizations o
+                              WHERE o.id = e.organization_id AND o.stage IS NOT NULL AND NOT o.is_deleted)
+                """,
+                new { zone = Organisation.TimeZone, asked = (int)EngagementStatus.Outreach }, cancellationToken: ct))).AsList();
+        }
+
+        var closed = 0;
+        foreach (var ask in waiting.Where(a => PartnerRules.ClosesOn(a) <= today))
+        {
+            var why = ask.FollowedUpOn?.AddDays(PartnerRules.FollowUpDays) <= today
+                ? "A week has passed since the follow-up."
+                : "The event is over.";
+
+            // Recorded like any other step, so one answered a moment ago is refused rather than closed.
+            var result = await RecordAsync(
+                ask.OrganizationId,
+                new PartnerEntry(PartnerStep.NoReply, ask.Id, null, InteractionKind.Note, why, DateTimeOffset.UtcNow), by: null, ct);
+            if (result is RecordResult.Recorded) closed++;
+        }
+
+        return closed;
+    }
+
+    /// <summary>What the site has closed since <paramref name="since"/> and nobody has answered since.</summary>
+    public async Task<IReadOnlyList<ClosedAsk>> GetClosedByItselfAsync(DateTimeOffset since, CancellationToken ct = default)
+    {
+        await using var conn = await db.OpenConnectionAsync(ct);
+        var rows = await conn.QueryAsync<ClosedAsk>(new CommandDefinition(
+            """
+            SELECT e.id AS ask_id, o.id AS partner_id, o.name, o.owner_id, e.ask_rung, a.title AS activity_title
+            FROM crm_engagements e
+            JOIN crm_organizations o ON o.id = e.organization_id AND NOT o.is_deleted
+            LEFT JOIN activities a   ON a.id = e.activity_id
+            WHERE e.ask_rung IS NOT NULL AND NOT e.is_deleted AND e.status = @noReply
+              -- Nobody logged it, so the site did.
+              AND EXISTS (SELECT 1 FROM crm_interactions i
+                           WHERE i.engagement_id = e.id AND i.logged_by IS NULL AND i.kind = @note AND i.occurred_at >= @since)
+            ORDER BY lower(o.name)
+            """,
+            new { noReply = (int)EngagementStatus.NoReply, note = (int)InteractionKind.Note, since = since.ToUniversalTime() },
+            cancellationToken: ct));
+        return rows.AsList();
+    }
+
+    /// <summary>
+    /// What <paramref name="organizerId"/>'s Monday email says.
+    /// <paramref name="ledWith"/> are the slugs of events the site leads with.
+    /// </summary>
+    public async Task<PartnerWeek> GetWeekAsync(
+        Guid organizerId, IReadOnlyCollection<string> ledWith, DateTimeOffset now, CancellationToken ct = default)
+    {
+        var partners = await GetPartnersAsync(ct);
+        var about = PartnerWeek.EventFor(await GetEventsAsync(ct), partners, ledWith, now);
+        var board = about is null ? [] : await GetBoardAsync(about.Id, ct);
+        var closed = await GetClosedByItselfAsync(now.AddDays(-PartnerWeek.Days), ct);
+
+        await using var conn = await db.OpenConnectionAsync(ct);
+        var organizers = (await conn.QueryAsync<Guid>(new CommandDefinition(
+            "SELECT id FROM volunteers WHERE role >= @organizer AND NOT is_deleted",
+            new { organizer = (int)VolunteerRole.Organizer }, cancellationToken: ct))).ToHashSet();
+
+        return PartnerWeek.For(organizerId, organizers, partners, closed, about,
+            about?.StartsAt is { } starts ? LocalTime.Day(starts) : null, board, LocalTime.Day(now));
     }
 
     /// <summary>

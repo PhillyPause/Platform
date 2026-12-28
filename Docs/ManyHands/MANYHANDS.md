@@ -25,7 +25,7 @@ Simplicity is the point: nothing here exists to serve a second organisation.
 | Organizing | Create, edit and publish activities; the roster; QR check-in at the door; invite people by email; change who is an organizer; export participation |
 | CRM | Organizations, contacts, a timeline of interactions, an engagement pipeline, tasks |
 | Outreach email | Compose, send, and receive replies inside ManyHands, threaded; whoever wrote is told of an answer or a bounce; unrecognised mail is kept for triage |
-| Partners | Groups we ask for help: whose each one is, how we get on with them, what we have asked and what comes next; a letter to each to start from, whose sending and answer move the ask; a board per event; each one's tracking link and what it has brought; who knows whom; the list out as a file |
+| Partners | Groups we ask for help: whose each one is, how we get on with them, what we have asked and what comes next; a letter to each to start from, whose sending and answer move the ask; an ask nobody answers closing by itself; an email each Monday of what is due; a board per event; each one's tracking link and what it has brought; who knows whom; the list out as a file |
 | Officials | The members of Congress, refreshed weekly from a public dataset, importable into the CRM |
 | Outreach | A log of members and visitors contacting their officials from the action centre (`/act`): their own record, and the organizers' view of who is reaching whom |
 | Discord | Announce on publish, a thread per activity, a DM on signup, slash commands, interest pings, role sync |
@@ -378,6 +378,18 @@ for it and leaves the relationship where it was:
   moves nothing. A first message that bounces goes back to To ask.
 - **Deleting an organizer** leaves their partners with nobody, who then show
   under Nobody's yet.
+- **An ask nobody answers closes by itself** (`PartnerWorker`, every five
+  minutes): a week after its follow-up, or the day after its event, whichever
+  comes first (`PartnerRules.ClosesOn`). It goes on the timeline, the stage
+  stays where it was, and an answer that comes later opens it again. A
+  follow-up that would fall on or after the event's day is never asked for.
+- **Every organizer gets an email on Monday at nine**, Philadelphia's time:
+  what their own partners need that week, what is due for partners nobody
+  looks after, how the event is going, and what closed with no reply. The
+  event is one the site leads with (`EmailOptions.Features`) or that partners
+  have been asked about, so ordinary tabling brings no email. With nothing to
+  say nothing is sent. A site that was down at nine sends it until noon, and
+  not after.
 
 Settled, from the kit:
 
@@ -387,9 +399,9 @@ Settled, from the kit:
 - **One email at a time, written for that organisation, one ask in it.**
   There is no bulk send.
 - **Follow up once, seven days after asking, then stop.** The next step says
-  when, a second follow-up is refused, and seven days after the first the ask
-  is to be closed as No reply. Once they have answered it is a conversation,
-  and the rule is only whose turn it is.
+  when, a second follow-up is refused, and seven days after the first the site
+  closes the ask as No reply by itself. Once they have answered it is a
+  conversation, and the rule is only whose turn it is.
 - **Work the list A first.** A: AI-risk groups that already agree. B: unions,
   creatives, libraries and parents with an AI fight of their own. C: broader
   civic, tech and media.
@@ -538,7 +550,8 @@ held across a send, and `OutboxDispatcher` turns each into mail through
 `EmailDispatcher`, the only thing that sends. Every message is recorded in
 `email_messages` first, and no address gets more than ten an hour, however
 many activities a script signs it up for. `ReminderWorker` queues the
-day-before reminders every five minutes.
+day-before reminders every five minutes, and `PartnerWorker` each organizer's
+Monday email. For both, the row already there is the record that it went.
 
 | `kind` | Payload | Sends |
 |---|---|---|
@@ -550,6 +563,8 @@ day-before reminders every five minutes.
 | `member.welcome` | `volunteerId` | One welcome, the first time someone joins by an accepted invite |
 | `activity.published` | `activityId` | The Discord post and its thread, once (claimed in `external_publications`); then a DM to everyone interested who linked Discord, an email to everyone else, once each (claimed in `activity_pings`) |
 | `invite.sent` | `inviteId` | Mints the invite link and emails it |
+| `outreach.news` | `emailId` | Tells whoever is dealing with them that a partner answered, or that a message bounced |
+| `partners.monday` | `volunteerId`, `on` | One organizer's partners for the week, worked out as it is sent. Nothing if `on` is not today, or they are no longer an organizer |
 
 `0001_schema.sql` has run in production, so it is frozen: every change is a
 new numbered script, and an applied script is never edited.

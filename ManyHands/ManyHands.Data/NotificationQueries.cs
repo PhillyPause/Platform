@@ -93,4 +93,33 @@ public sealed class NotificationQueries(NpgsqlDataSource db)
             new { lookahead, kind = OutboxKinds.ActivityReminder }, cancellationToken: ct));
         return rows.AsList();
     }
+
+    /// <summary>
+    /// Queues each organizer's Monday email, once: a row already there for
+    /// that day, sent or not, is the record that they have it. Returns how
+    /// many it queued.
+    /// </summary>
+    public async Task<int> QueuePartnersMondayAsync(DateOnly monday, CancellationToken ct = default)
+    {
+        await using var conn = await db.OpenConnectionAsync(ct);
+        return await conn.ExecuteAsync(new CommandDefinition(
+            """
+            INSERT INTO outbox (kind, payload)
+            SELECT @kind, jsonb_build_object('volunteerId', v.id, 'on', @on)
+            FROM volunteers v
+            WHERE v.role >= @organizer AND NOT v.is_deleted
+              AND v.email IS NOT NULL AND v.email_opt_in AND v.unsubscribed_at IS NULL
+              AND NOT EXISTS (
+                    SELECT 1 FROM outbox ob
+                    WHERE ob.kind = @kind
+                      AND ob.payload->>'volunteerId' = v.id::text
+                      AND ob.payload->>'on' = @on)
+            """,
+            new
+            {
+                kind = OutboxKinds.PartnersMonday,
+                on = monday.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),
+                organizer = (int)VolunteerRole.Organizer
+            }, cancellationToken: ct));
+    }
 }

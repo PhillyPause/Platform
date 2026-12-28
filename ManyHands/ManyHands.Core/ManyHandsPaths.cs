@@ -138,6 +138,12 @@ public static class ManyHandsPaths
     /// <summary>One event's asks, by where each stands. <c>?event=</c> takes the event's slug.</summary>
     public const string TeamPartnersBoard = "/team/partners/board";
 
+    /// <summary>What <c>?whose=</c> on the board takes for partners nobody looks after.</summary>
+    public const string BoardNobodys = "nobody";
+
+    public static string TeamPartnersBoardFor(string eventSlug, string? whose = null) =>
+        $"{TeamPartnersBoard}?event={Uri.EscapeDataString(eventSlug)}{(whose is null ? "" : $"&whose={whose}")}";
+
     /// <summary>One partner: whose they are, what is being asked of them, and what comes next.</summary>
     public static string TeamPartner(Guid organizationId) => $"{TeamPartners}/{organizationId}";
 

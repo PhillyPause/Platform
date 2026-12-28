@@ -78,7 +78,10 @@ public enum NextKind
     Ask,
     /// <summary>The one follow-up, due on a day; or, once they have answered, a nudge.</summary>
     FollowUp,
-    /// <summary>Followed up and waiting; on its day, close the ask as No reply.</summary>
+    /// <summary>
+    /// Nothing for us to do but wait. On its day the site closes the ask as
+    /// No reply by itself (<see cref="PartnerRules.ClosesOn"/>).
+    /// </summary>
     Close,
     Answer,
     MakeItHappen,
@@ -189,6 +192,26 @@ public static class PartnerRules
         return stage == PartnerStage.NotNow || reached > stage ? reached : stage;
     }
 
+    /// <summary>
+    /// The day an unanswered ask is given up on: a week after its follow-up,
+    /// or the day after its event, whichever comes first. Null when neither
+    /// is set, or when they have answered.
+    /// </summary>
+    public static DateOnly? ClosesOn(PartnerAsk ask)
+    {
+        if (ask.Status != EngagementStatus.Outreach) return null;
+
+        var stop = ask.FollowedUpOn?.AddDays(FollowUpDays);
+        var over = ask.ActivityOn?.AddDays(1);
+        return stop is null || over < stop ? over : stop;
+    }
+
+    /// <summary>
+    /// The last day a first message leaves time for the follow-up and a week
+    /// to answer it before the event.
+    /// </summary>
+    public static DateOnly LastDayToAsk(DateOnly eventOn) => eventOn.AddDays(-(2 * FollowUpDays + 1));
+
     /// <summary>What one ask needs next.</summary>
     public static NextStep Next(PartnerAsk ask, bool knowWhereToWrite, DateOnly today)
     {
@@ -199,13 +222,15 @@ public static class PartnerRules
                     ? new(NextKind.Ask, IsDue: false, Rung: ask.AskRung)
                     : new(NextKind.FindSomeone, Rung: ask.AskRung);
 
-            case EngagementStatus.Outreach when ask.FollowedUpOn is { } followed:
-                var stop = followed.AddDays(FollowUpDays);
-                return new(NextKind.Close, stop, today >= stop);
+            case EngagementStatus.Outreach when ask.FollowedUpOn is not null:
+                return new(NextKind.Close, ClosesOn(ask));
 
             case EngagementStatus.Outreach:
                 var followUp = (ask.AskedOn ?? today).AddDays(FollowUpDays);
-                return new(NextKind.FollowUp, followUp, today >= followUp);
+                // Nobody is chased about an event that is over, or that will be by then.
+                return ask.ActivityOn is { } on && (followUp >= on || today > on)
+                    ? new(NextKind.Close, ClosesOn(ask))
+                    : new(NextKind.FollowUp, followUp, today >= followUp);
 
             case EngagementStatus.Scheduling or EngagementStatus.FollowUp when ask.TheirTurn:
                 var nudge = (ask.FollowedUpOn ?? today).AddDays(FollowUpDays);

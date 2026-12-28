@@ -42,6 +42,12 @@ public static class LocalTime
     public static DateTime ToLocal(DateTimeOffset instant) =>
         DateTime.SpecifyKind(TimeZoneInfo.ConvertTime(instant, Zone).DateTime, DateTimeKind.Unspecified);
 
+    /// <summary>The day it is in Philadelphia at an instant.</summary>
+    public static DateOnly Day(DateTimeOffset instant) => DateOnly.FromDateTime(ToLocal(instant));
+
+    /// <summary>"Friday, January 15".</summary>
+    public static string Format(DateOnly day) => day.ToString("dddd, MMMM d", CultureInfo.InvariantCulture);
+
     // Invariant, so a server whose culture is not en-US still writes
     // "Saturday" and "AM".
     private static string Render(DateTimeOffset instant, string pattern) =>

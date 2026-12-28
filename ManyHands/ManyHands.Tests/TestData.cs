@@ -87,6 +87,7 @@ internal static class TestData
         new InviteRepository(db),
         new AuthTokenRepository(db),
         new CrmEmailRepository(db),
+        new PartnerRepository(db),
         email ?? Email(db),
         new DiscordQueries(db),
         discord ?? new RecordingDiscordSender(),

@@ -171,6 +171,29 @@ internal static class EmailParts
             """;
     }
 
+    /// <summary>
+    /// A short list under a heading: each line a link, and what there is to do
+    /// about it. The text version puts the address under each.
+    /// </summary>
+    public static EmailPart List(string heading, IReadOnlyList<(string Name, string Url, string Words)> lines)
+    {
+        var rows = string.Concat(lines.Select(line =>
+            $"""
+            <tr><td style="padding:9px 0;border-top:1px solid {Rule};font-family:{Sans};font-size:15px;line-height:1.4;color:{Ink};">
+            <a href="{E(line.Url)}" target="_blank" style="color:{Red};font-weight:bold;">{E(line.Name)}</a><br>{E(line.Words)}
+            </td></tr>
+            """));
+
+        return new(
+            $"{heading}\n\n{string.Join('\n', lines.Select(line => $"- {line.Name}: {line.Words}\n  {line.Url}"))}",
+            $"""
+            <p style="margin:8px 0 8px;font-family:{Serif};font-size:19px;font-weight:bold;line-height:1.3;">{E(heading)}</p>
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px;">
+            {rows}
+            </table>
+            """);
+    }
+
     /// <param name="lead">What the text version says just before the link, where there is no button to say it.</param>
     public static EmailPart Button(string label, string url, string lead) =>
         new($"{Wrap(lead)}\n\n{url}", ButtonHtml(label, url, Red, "8px auto 24px"));

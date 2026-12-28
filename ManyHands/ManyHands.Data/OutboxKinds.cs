@@ -46,4 +46,10 @@ public static class OutboxKinds
     /// answered outreach mail, or that a message never reached them.
     /// </summary>
     public const string OutreachNews = "outreach.news";
+
+    /// <summary>
+    /// Payload <c>volunteerId</c> and <c>on</c>, the Monday. One organizer's
+    /// partners for the week. The row is also the record that they have had it.
+    /// </summary>
+    public const string PartnersMonday = "partners.monday";
 }
