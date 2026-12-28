@@ -7,7 +7,9 @@
 // Prints the Markdown and HTML files beside this one to PDF, into the site's
 // downloads folder, and the Incidents cards from Brand/Incidents: into the same
 // folder at their finished size, and beside their source with bleed for a print
-// shop. Docs/Outreach/BRAND.md, "Downloads", explains it.
+// shop. The papers in Brand/Press go into the site's press folder, with the
+// logos and the rally's artwork that reporters are offered there.
+// Docs/Outreach/BRAND.md, "Downloads" and "Press", explains it.
 //
 //   dotnet run Brand/Downloads/build.cs             everything
 //   dotnet run Brand/Downloads/build.cs sign brief  only names containing these
@@ -36,9 +38,12 @@ if (root is null)
 
 var source = Path.Combine(root.FullName, "Brand", "Downloads");
 var target = Path.Combine(root.FullName, "Website", "Website.Portal", "wwwroot", "downloads");
+var pressSource = Path.Combine(root.FullName, "Brand", "Press");
+var press = Path.Combine(root.FullName, "Website", "Website.Portal", "wwwroot", "press");
 var logo = StripProlog(await File.ReadAllTextAsync(Path.Combine(root.FullName, "Brand", "Logo", "PhillyPause.svg")));
 // The papers' foot: the same artwork without the empty space around it, as on the card
-var mark = logo.Replace("width=\"1254\" height=\"1254\" viewBox=\"0 0 1254 1254\"", "viewBox=\"209 180 841 924\"");
+const string wholeSquare = "width=\"1254\" height=\"1254\" viewBox=\"0 0 1254 1254\"";
+var mark = logo.Replace(wholeSquare, "viewBox=\"209 180 841 924\"");
 const string star = """ <svg class="star" viewBox="0 0 24 24"><path d="M12 1.2l3.2 7.2 7.8.8-5.9 5.2 1.7 7.7L12 18.1l-6.8 4 1.7-7.7L1 9.2l7.8-.8z"/></svg> """;
 var css = await File.ReadAllTextAsync(Path.Combine(source, "print.css"));
 var qr = new SvgQRCode(new QRCodeGenerator().CreateQrCode(Site, QRCodeGenerator.ECCLevel.M))
@@ -47,11 +52,12 @@ var qr = new SvgQRCode(new QRCodeGenerator().CreateQrCode(Site, QRCodeGenerator.
 var yaml = new DeserializerBuilder().WithNamingConvention(CamelCaseNamingConvention.Instance).Build();
 var markdown = new MarkdownPipelineBuilder().UseYamlFrontMatter().UseAdvancedExtensions().Build();
 
-var pages = new List<(string Name, string Html)>();
-foreach (var path in Directory.EnumerateFiles(source, "*.md").Order())
-    pages.Add((Path.GetFileNameWithoutExtension(path), Document(await File.ReadAllTextAsync(path))));
+var pages = new List<(string Name, string Html, string Folder)>();
+foreach (var (from, to) in new[] { (source, target), (pressSource, press) })
+    foreach (var path in Directory.EnumerateFiles(from, "*.md").Order())
+        pages.Add((Path.GetFileNameWithoutExtension(path), Document(await File.ReadAllTextAsync(path)), to));
 foreach (var path in Directory.EnumerateFiles(source, "*.html").Order())
-    pages.Add((Path.GetFileNameWithoutExtension(path), (await File.ReadAllTextAsync(path)).Replace("{{logo}}", logo)));
+    pages.Add((Path.GetFileNameWithoutExtension(path), (await File.ReadAllTextAsync(path)).Replace("{{logo}}", logo), target));
 
 var incidents = Path.Combine(root.FullName, "Brand", "Incidents");
 var card = new Uri(Path.Combine(incidents, "card.html")).AbsoluteUri;
@@ -67,15 +73,16 @@ var work = Directory.CreateTempSubdirectory("phillypause-print-");
 try
 {
     var jobs = new List<(string Name, string Url, string Folder)>();
-    foreach (var (name, html) in pages)
+    foreach (var (name, html, folder) in pages)
     {
         var input = Path.Combine(work.FullName, name + ".html");
         await File.WriteAllTextAsync(input, html);
-        jobs.Add((name, new Uri(input).AbsoluteUri, target));
+        jobs.Add((name, new Uri(input).AbsoluteUri, folder));
     }
     jobs.AddRange(cards.Select(c => (c.Name, card + c.Query, c.Folder)));
 
-    foreach (var (name, url, folder) in jobs.Where(job => args.Length == 0 || args.Any(arg => job.Name.Contains(arg, StringComparison.OrdinalIgnoreCase))))
+    Directory.CreateDirectory(press);
+    foreach (var (name, url, folder) in jobs.Where(job => Wanted(job.Name)))
     {
         var output = Path.Combine(folder, name + ".pdf");
         if (!await PrintAsync(url, output))
@@ -85,6 +92,23 @@ try
         }
         await Console.Out.WriteLineAsync($"{name}.pdf  {await PagesAsync(output)} page(s), {new FileInfo(output).Length / 1000:N0} KB");
     }
+
+    // The logo in navy and in white, each as a vector and as a picture on a
+    // clear background, without the empty space around the master's artwork.
+    foreach (var (name, ink) in new[] { ("phillypause-logo", "#043464"), ("phillypause-logo-white", "#FFFFFF") }.Where(l => Wanted(l.Item1)))
+    {
+        var vector = Path.Combine(press, name + ".svg");
+        await File.WriteAllTextAsync(vector, logo
+            .Replace(wholeSquare, "width=\"841\" height=\"924\" viewBox=\"209 180 841 924\"")
+            .Replace("fill=\"#043464\"", $"fill=\"{ink}\""));
+        if (!await DrawAsync(new Uri(vector).AbsoluteUri, Path.Combine(press, name + ".png"), 841, 924, 2))
+            return 1;
+    }
+
+    // The same artwork as the top of the rally's emails, in the shape news sites use.
+    if (Wanted("regulate-ai-now") && !await DrawAsync(new Uri(Path.Combine(root.FullName, "Brand", "Email", "rally.html")).AbsoluteUri,
+            Path.Combine(press, "regulate-ai-now.jpg"), 1120, 630, 2))
+        return 1;
     return 0;
 }
 finally
@@ -141,14 +165,30 @@ string Page(string title, string body) => $$"""
     </html>
     """;
 
-async Task<bool> PrintAsync(string url, string output)
+bool Wanted(string name) => args.Length == 0 || args.Any(arg => name.Contains(arg, StringComparison.OrdinalIgnoreCase));
+
+Task<bool> PrintAsync(string url, string output) => ChromeAsync(output, "--no-pdf-header-footer", $"--print-to-pdf={output}", url);
+
+async Task<bool> DrawAsync(string url, string output, int width, int height, int scale)
+{
+    if (!await ChromeAsync(output, "--default-background-color=00000000", "--hide-scrollbars", $"--window-size={width},{height}",
+            $"--force-device-scale-factor={scale}", $"--screenshot={output}", url))
+    {
+        await Console.Error.WriteLineAsync($"Chrome could not draw {Path.GetFileName(output)}.");
+        return false;
+    }
+    await Console.Out.WriteLineAsync($"{Path.GetFileName(output)}  {width * scale} x {height * scale}, {new FileInfo(output).Length / 1000:N0} KB");
+    return true;
+}
+
+async Task<bool> ChromeAsync(string output, params string[] arguments)
 {
     var start = new ProcessStartInfo(Chrome()) { RedirectStandardError = true, RedirectStandardOutput = true };
-    foreach (var argument in new[]
-    {
-        "--headless=new", "--disable-gpu", "--no-first-run", "--no-pdf-header-footer", "--virtual-time-budget=15000",
-        $"--user-data-dir={Path.Combine(work.FullName, "profile")}", $"--print-to-pdf={output}", url
-    })
+    foreach (var argument in (string[])
+    [
+        "--headless=new", "--disable-gpu", "--no-first-run", "--virtual-time-budget=15000",
+        $"--user-data-dir={Path.Combine(work.FullName, "profile")}", .. arguments
+    ])
         start.ArgumentList.Add(argument);
 
     File.Delete(output);

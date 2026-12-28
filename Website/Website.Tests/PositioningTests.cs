@@ -42,7 +42,8 @@ public class PositioningTests
     [
         "not a local group of PauseAI US",
         "local group of any national organisation",
-        "a local group of any national organisation"
+        "a local group of any national organisation",
+        "local group of any national organization" // the press kit's spelling
     ];
 
     [Theory]
@@ -69,7 +70,8 @@ public class PositioningTests
         System.Text.RegularExpressions.Regex.Replace(text, @"\s+", " ");
 
     /// <summary>
-    /// Every Markdown page and every Razor component whose text a reader sees.
+    /// Every Markdown page and every Razor component whose text a reader sees,
+    /// and the papers in Brand, which a reporter may copy word for word.
     /// Enumerated rather than hard-coded so a new page is covered by default —
     /// the failure mode is a page added later that reintroduces the claim.
     /// </summary>
@@ -80,7 +82,8 @@ public class PositioningTests
         var roots = new[]
         {
             Path.Combine(TestPaths.RepoRoot, "Website", "Website.Content", "Content"),
-            Path.Combine(TestPaths.RepoRoot, "Website", "Website.Portal", "Components")
+            Path.Combine(TestPaths.RepoRoot, "Website", "Website.Portal", "Components"),
+            Path.Combine(TestPaths.RepoRoot, "Brand")
         };
 
         var files = roots

@@ -2,6 +2,7 @@
 @page "/join"
 @page "/events"
 @page "/downloads"
+@page "/press"
 @page "/volunteer/confirm/{ConfirmToken}"
 @page "/volunteer/welcome"
 @page "/volunteer/check-email"
@@ -19,8 +20,8 @@
 
 @* The home page, as a broadsheet front: masthead and nav, the lead story on
    the July 2026 incident, and the dialogs: watch, speakers, past events,
-   join us, act, the primer, volunteer, educate, organize, downloads and the
-   small print.
+   join us, act, the primer, volunteer, educate, organize, press, downloads
+   and the small print.
 
    The dialogs are driven by one hidden radio group and `:checked ~` sibling
    selectors, not script. Radios rather than checkboxes so that opening one
@@ -39,6 +40,12 @@ else if (ActOpen)
 {
   @* The action page drawing this one says what it is: its own PageMeta. *@
 }
+else if (PressOpen)
+{
+  <PageMeta Title="Press"
+            Description="For reporters, editors and producers: how to reach PhillyPause, our press kit, logos and artwork, and what you need to cover the January 30 rally in Philadelphia."
+            Canonical="@Navigation.BaseUri" />
+}
 else
 {
   <PageMeta Title="Stop the AI death race"
@@ -54,12 +61,12 @@ else
      closes whichever was open and a link inside one dialog can hand the reader
      to another. Every close control points at dlg-none, which is checked on
      load, so nothing shows until something is chosen. No script involved.
-     /join, /events and /downloads are the exceptions: each loads with its
+     /join, /events, /downloads and /press are the exceptions: each loads with its
      own dialog already open (/join is the address on posters), and closing it leaves the
      reader on the front page. Every /act address is one too: the action
      centre is the Act dialog, and each of its pages opens it on a view of
      its own. *@
-  <input type="radio" name="dlg" id="dlg-none" class="dlgtoggle" checked="@(!NotFound && !JoinOpen && !EventsOpen && !DownloadsOpen && !ConfirmOpen && !WelcomeOpen && !RemoveOpen && !CheckEmailOpen && !SignInOpen && !SignInLinkOpen && !ActOpen)" aria-label="No panel open">
+  <input type="radio" name="dlg" id="dlg-none" class="dlgtoggle" checked="@(!NotFound && !JoinOpen && !EventsOpen && !DownloadsOpen && !PressOpen && !ConfirmOpen && !WelcomeOpen && !RemoveOpen && !CheckEmailOpen && !SignInOpen && !SignInLinkOpen && !ActOpen)" aria-label="No panel open">
   <input type="radio" name="dlg" id="watch-open" class="dlgtoggle" aria-label="Watch">
   <input type="radio" name="dlg" id="panel-open" class="dlgtoggle" aria-label="Who is speaking">
   <input type="radio" name="dlg" id="past-open" class="dlgtoggle" aria-label="Past events">
@@ -70,6 +77,10 @@ else
   <input type="radio" name="dlg" id="educate-open" class="dlgtoggle" aria-label="Educate">
   <input type="radio" name="dlg" id="organize-open" class="dlgtoggle" aria-label="Organize">
   <input type="radio" name="dlg" id="downloads-open" class="dlgtoggle" checked="@DownloadsOpen" aria-label="Downloads">
+  @if (HasPress)
+  {
+    <input type="radio" name="dlg" id="press-open" class="dlgtoggle" checked="@PressOpen" aria-label="Press">
+  }
   <input type="radio" name="dlg" id="notices-open" class="dlgtoggle" aria-label="Small Print">
   <input type="radio" name="dlg" id="notfound-open" class="dlgtoggle" checked="@NotFound" aria-label="Page not found">
   @* Not one of the radios: What we keep opens on top of Join rather
@@ -128,6 +139,10 @@ else
       <label class="navlink" for="volunteer-open">Volunteer</label>
       <label class="navlink" for="educate-open">Educate</label>
       <label class="navlink" for="organize-open">Organize</label>
+      @if (HasPress)
+      {
+        <label class="navlink" for="press-open">Press</label>
+      }
       <label class="joinbtn" for="join-open">Join</label>
       <Website.Portal.Components.Act.Parts.ActTrigger Class="actbtn" InPlace="@ActInPlace">@PhoneGlyph Act</Website.Portal.Components.Act.Parts.ActTrigger>
     </nav>
@@ -473,10 +488,28 @@ else
         <label class="paneldlg-x" for="dlg-none" aria-label="Close">&times;</label>
       </div>
       <div class="paneldlg-body joinbody">
-        <DownloadsList />
+        <DownloadsList Groups="Downloads.Available(Clock.GetUtcNow())" />
       </div>
     </div>
   </div>
+
+  @* Press: the menu's last word, and phillypause.org/press on the press kit.
+     What is in it is PressRoom.razor and Press.cs. *@
+  @if (HasPress)
+  {
+    <div class="paneldlg d-press">
+      <label class="paneldlg-scrim" for="dlg-none" aria-label="Close"></label>
+      <div class="paneldlg-box" role="dialog" aria-modal="true" aria-labelledby="pressdlg-title">
+        <div class="paneldlg-head">
+          <span id="pressdlg-title">Press</span>
+          <label class="paneldlg-x" for="dlg-none" aria-label="Close">&times;</label>
+        </div>
+        <div class="paneldlg-body joinbody">
+          <PressRoom FilmId="@VideoId" FilmLength="@VideoLength" />
+        </div>
+      </div>
+    </div>
+  }
 
   @* An address that leads nowhere: rendered by NotFound.razor, over the
      front page, so the reader is still on the site they meant. *@
@@ -974,6 +1007,11 @@ else
 
     // Not on the table's screen, where nobody could keep what they download.
     private bool HasDownloads => !Framed && Downloads.Available(Clock.GetUtcNow()).Count > 0;
+
+    private bool PressOpen => HasPress && IsAt(Press.Path);
+
+    // Not on the table's screen either: it is all files, mail and other sites.
+    private bool HasPress => !Framed;
 
     // Set by the action pages (Components/Act): what the Act dialog shows,
     // and that it opens on load. Unset, the dialog holds ActStart and waits

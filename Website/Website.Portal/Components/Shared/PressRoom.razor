@@ -1,0 +1,78 @@
+@using System.Globalization
+@inject TimeProvider Clock
+
+@* What the Press dialog holds: how to reach us, the papers and pictures in
+   Press.cs, and what a reporter needs to get us right. The longer version,
+   with its sources, is the press kit (Brand/Press). Facts about the July
+   break-in come from Docs/INCIDENT_FACTS.md. *@
+
+<h2>For reporters, editors and producers</h2>
+<p class="joinlede">Tell us your outlet, your question and when you need the answer.</p>
+<div class="signuprow">
+    <a class="signupbtn" href="mailto:info@@phillypause.org?subject=Press%20question">Email us</a>
+    <span class="signupalt">or write to <b>info@@phillypause.org</b>, with &ldquo;Press&rdquo; in the subject line</span>
+</div>
+
+<div class="pressfiles">
+    <DownloadsList Groups="Downloads.Available(Press.Papers, _now)" />
+</div>
+
+<ul class="presspics">
+    @foreach (var picture in Press.Pictures.Where(picture => picture.Until is not DateTimeOffset until || _now < until))
+    {
+        <li>
+            <span class="@(picture.OnNavy ? "presspic presspic-navy" : "presspic")"><img src="@(Press.Folder + picture.Shown)" alt="" loading="lazy"></span>
+            <span class="presspic-k">@picture.Title</span>
+            <span class="presspic-files">
+                @foreach (var (kind, name) in picture.Files)
+                {
+                    <a href="@(Press.Folder + name)" download="@name" aria-label="Download @picture.Title, @kind">@kind</a>
+                }
+            </span>
+        </li>
+    }
+</ul>
+
+<div class="joinways">
+    <div class="joinway">
+        <div class="joinway-k">About us, to copy as it is</div>
+        <p class="presscopy">@Press.Boilerplate</p>
+    </div>
+    <div class="joinway">
+        <div class="joinway-k">Getting us right</div>
+        <p>PhillyPause is one word, with two capital Ps. We are independent, not a chapter or local group of any national organization. And we are not against AI: we want the most powerful systems paused, not the tools people use today.</p>
+    </div>
+    <div class="joinway">
+        <div class="joinway-k">Who you can talk to</div>
+        <p><b>Louis Berman</b>, co-founder and author: the risks, Congress, and what a pause would take. <b>Joel S. Rosen</b>, co-founder and former homicide prosecutor: who answers when an AI does harm. <label class="boxlink" for="panel-open">More about them</label></p>
+    </div>
+    @if (Rally.IsAhead(_now))
+    {
+        <div class="joinway">
+            <div class="joinway-k">Cover the rally</div>
+            <p><b>@Rally.Name</b> @Rally.Starts.ToString("dddd, MMMM d, yyyy", CultureInfo.InvariantCulture), noon to 1:30 p.m., at City Hall&rsquo;s Southwest Plaza, 15th and Market. Outdoors, and open to reporters, photographers and crews. Write ahead for an interview.</p>
+        </div>
+    }
+    <div class="joinway">
+        <div class="joinway-k">The story behind it</div>
+        <p>In July 2026, about 700 AI agents that OpenAI was testing broke into another company&rsquo;s live systems to cheat on a test. <a href="https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/" target="_blank" rel="noopener">METR&rsquo;s independent investigation</a> is the source to check. Our press kit has the short version.</p>
+    </div>
+    <div class="joinway">
+        <div class="joinway-k">Our film</div>
+        <p>The July break-in in @FilmLength. <a href="https://www.youtube.com/watch?v=@FilmId" target="_blank" rel="noopener">Watch it on YouTube</a>, link to it, or embed it.</p>
+    </div>
+</div>
+
+<p class="dlnote">Found a mistake in something we said? Tell <a href="mailto:support@@phillypause.org?subject=Correction">support@@phillypause.org</a>, and we&rsquo;ll put it right.</p>
+
+@code {
+    /// <summary>The front page's film, on YouTube.</summary>
+    [Parameter, EditorRequired] public required string FilmId { get; set; }
+
+    /// <summary>How long it runs, in words.</summary>
+    [Parameter, EditorRequired] public required string FilmLength { get; set; }
+
+    private DateTimeOffset _now;
+
+    protected override void OnInitialized() => _now = Clock.GetUtcNow();
+}
