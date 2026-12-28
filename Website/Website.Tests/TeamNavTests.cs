@@ -16,7 +16,7 @@ public class TeamNavTests
         TeamNav.Sections.Select(s => s.Heading).Should().Equal("Volunteering", "Lobbying", "Partners", "Mail", "Site");
         TeamNav.Sections[0].Links.Select(l => l.Label).Should().Equal("Activities", "Members", "Invites");
         TeamNav.Sections[1].Links.Select(l => l.Label).Should().StartWith(["Organizations", "Pipeline", "Officials"]);
-        TeamNav.Sections[2].Links.Select(l => l.Label).Should().Equal("Board", "Partners", "Import");
+        TeamNav.Sections[2].Links.Select(l => l.Label).Should().Equal("Board", "Partners");
         TeamNav.Sections[3].Links.Select(l => l.Label).Should().Equal("Inbox", "Write", "Templates");
         TeamNav.Sections[^1].Links.Should().BeSameAs(TeamNav.SiteLinks);
     }
@@ -36,7 +36,6 @@ public class TeamNavTests
     [InlineData(ManyHandsPaths.CrmOfficials, "Officials")]
     [InlineData(ManyHandsPaths.TeamPartners, "Partners")]
     [InlineData(ManyHandsPaths.TeamPartnersBoard + "?whose=mine", "Board")]
-    [InlineData(ManyHandsPaths.TeamPartnersImport, "Import")]
     [InlineData(ManyHandsPaths.Inbox, "Inbox")]
     [InlineData(ManyHandsPaths.InboxCompose, "Write")]
     [InlineData(ManyHandsPaths.InboxTemplates, "Templates")]

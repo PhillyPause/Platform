@@ -25,7 +25,7 @@ Simplicity is the point: nothing here exists to serve a second organisation.
 | Organizing | Create, edit and publish activities; the roster; QR check-in at the door; invite people by email; change who is an organizer; export participation |
 | CRM | Organizations, contacts, a timeline of interactions, an engagement pipeline, tasks |
 | Outreach email | Compose, send, and receive replies inside ManyHands, threaded; unrecognised mail is kept for triage |
-| Partners | Groups we ask for help: whose each one is, how we get on with them, what we have asked and what comes next; a board per event; each one's tracking link and what it has brought; who knows whom; the Partner Tracker sheet pasted in, and a list out as a file |
+| Partners | Groups we ask for help: whose each one is, how we get on with them, what we have asked and what comes next; a board per event; each one's tracking link and what it has brought; who knows whom; the list out as a file |
 | Officials | The members of Congress, refreshed weekly from a public dataset, importable into the CRM |
 | Outreach | A log of members and visitors contacting their officials from the action centre (`/act`): their own record, and the organizers' view of who is reaching whom |
 | Discord | Announce on publish, a thread per activity, a DM on signup, slash commands, interest pings, role sync |
@@ -352,7 +352,6 @@ for it and leaves the relationship where it was:
 | `/team/partners/board` | One event's asks, a column for each place an ask can stand; the rally's until it is over, then the next event's, or `?event=` a slug. A partner not asked yet is a card under To ask, the A list first and B and C folded. Everyone's, mine or nobody's. The heading counts who was asked, who said yes, and who signed up through a partner's link (`signups.referral`). A card's buttons record what needs no explaining |
 | `/team/partners/{id}` | One partner: the next step, the form that records what happened, everything asked of them, people, tasks, the timeline, who they know, and their tracking link with a QR code for flyers and who joined through it. The same page as `/team/crm/organization/{id}`, which sends a partner's visitors here |
 | `/team/partners` | Every partner as a grid (in the organizers' app): priority, stage, owner, how many people its link brought and how many confirmed, the last touch, and the next step. Above it, confirmed members against the goal of 1,000, split into partners' links, other links and no code. "Download the list" is `/team/partners.csv` |
-| `/team/partners/import` | The Partner Tracker sheet, pasted in: a tab's cells with their heading row, or a CSV's text. Partners, and the links between organisations. An email address in the Contact channel becomes someone to write to; a link's end is found by name, with or without what is in brackets |
 
 - **The next step is worked out, never typed** (`PartnerRules`): find who to
   write to, make the ask, follow up on a day, answer them, or stop.
@@ -383,12 +382,21 @@ Settled, from the kit:
 - **PauseAI US is never contacted** (CLAUDE.md). `NeverContact` refuses it in
   the import, on its organization page and in what is saved; a test holds it.
 
-The import is safe to run again. It finds an organization by name, ignoring
-case, and fills only what is blank on one that exists, so nothing an
-organizer has set is overwritten by an old copy of the sheet. A tracking code
+**There is no import page.** A list of partners comes in rarely, so Claude
+loads it, and only when asked: `PartnerRepository.ImportAsync` takes the rows
+as tab-separated or CSV text (Organization, Priority, Status, Category,
+Contact channel, Why they fit, Link, Found via, Tracking code, Notes) and the
+links between organisations (From, Connection, To, Source). Try it on a
+throwaway database first. The live one answers only the app (HOSTING.md), so
+reaching it takes the user's yes.
+
+It is safe to run again. It finds an organization by name, ignoring case (and,
+for a link's end, what is in brackets), and fills only what is blank on one
+that exists, so nothing an organizer has set is overwritten by an old copy. A tracking code
 another organization holds is left off, and the report says so. A link whose
 ends are neither of them an organization here is left out; one end that is
-not (a hearing, a coalition) is kept by name.
+not (a hearing, a coalition) is kept by name. An email address in the Contact
+channel becomes someone to write to.
 
 #### The inbound webhook
 

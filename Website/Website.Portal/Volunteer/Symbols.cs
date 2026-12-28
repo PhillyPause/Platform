@@ -32,14 +32,13 @@ public static class Symbols
     public const string Send = "send";
     public const string ShieldPerson = "shield_person";
     public const string Unsubscribe = "unsubscribe";
-    public const string UploadFile = "upload_file";
     public const string ViewKanban = "view_kanban";
 
     public static IReadOnlyList<string> All { get; } =
     [
         AccountBalance, Apartment, ArrowDownward, ArrowUpward, Badge, Campaign, CheckCircle, Delete, Description,
         DoNotDisturb, Edit, Event, Group, Handshake, Home, Inbox, Person, PersonAdd, Public, Schedule, Send,
-        ShieldPerson, Unsubscribe, UploadFile, ViewKanban
+        ShieldPerson, Unsubscribe, ViewKanban
     ];
 
     /// <summary>

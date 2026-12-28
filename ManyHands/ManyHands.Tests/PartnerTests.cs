@@ -249,7 +249,6 @@ public sealed class PartnerTests(DatabaseFixture db) : IAsyncLifetime
     [Theory]
     [InlineData(ManyHandsPaths.TeamPartners)]
     [InlineData(ManyHandsPaths.TeamPartnersBoard)]
-    [InlineData(ManyHandsPaths.TeamPartnersImport)]
     [InlineData(Website.Portal.Volunteer.TeamEndpoints.PartnersPath)]
     public async Task A_member_gets_nothing(string path)
     {
@@ -261,16 +260,12 @@ public sealed class PartnerTests(DatabaseFixture db) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task An_organizer_imports_from_the_page_and_sees_the_partners()
+    public async Task An_organizer_sees_the_partners_against_the_goal()
     {
-        var name = Unique("Pasted Partner");
         var organizer = await SignedInAsync(VolunteerRole.Organizer);
 
-        var result = await Forms.SubmitAsync(organizer, ManyHandsPaths.TeamPartnersImport, "import",
-            ("Input.Partners", string.Join('\n', PartnersHeader, PartnerRow(name, "A", "AI safety", NewCode()))));
         var page = await organizer.GetStringAsync(ManyHandsPaths.TeamPartners);
 
-        Assert.Contains("1 added", await result.Content.ReadAsStringAsync());
         Assert.Contains("of 1,000 confirmed members", page);
     }
 

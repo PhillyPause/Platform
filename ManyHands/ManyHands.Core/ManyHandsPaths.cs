@@ -144,9 +144,6 @@ public static class ManyHandsPaths
     /// <summary>The same page with one ask in hand.</summary>
     public static string TeamPartnerAsk(Guid organizationId, Guid askId) => $"{TeamPartner(organizationId)}?ask={askId}";
 
-    /// <summary>The Partner Tracker sheet, pasted in.</summary>
-    public const string TeamPartnersImport = "/team/partners/import";
-
     /// <summary>The path a partner shares: the front page, with their code on it.</summary>
     public static string PartnerLink(string trackingCode) => TrackingCode.Append("/", trackingCode);
 
