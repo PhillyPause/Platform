@@ -562,6 +562,30 @@ html:has(.mh-app), html:has(.mh-app) body { background: var(--mh-cream); }
 .mh-board-moves { display: flex; justify-content: space-between; gap: var(--mh-2); margin-top: 6px; }
 .mh-board-empty { margin: var(--mh-2); font-size: var(--mh-text-sm); color: var(--mh-muted); }
 
+/* --- folds: what is there when wanted, and out of the way until then ------ */
+
+.mh-fold > summary {
+  width: fit-content; padding: 6px 0; cursor: pointer;
+  font-size: var(--mh-text-sm); font-weight: 600; color: var(--mh-red);
+}
+.mh-fold > summary:hover { color: var(--mh-ink); text-decoration: underline; text-underline-offset: 2px; }
+.mh-fold[open] > summary { margin-bottom: var(--mh-3); }
+.mh-column > .mh-fold > summary { padding-inline: 2px; }
+
+/* --- partners: the one next thing, and the board's cards ------------------ */
+
+.mh-next { border-top: 3px solid var(--mh-ink); }
+.mh-next-due { border-top-color: var(--mh-red); }
+.mh-next > .mh-card-label { margin: 0; }
+.mh .mh-next-step { margin: 2px 0 var(--mh-4); font-family: var(--mh-display); font-weight: 800; font-size: 1.5rem; line-height: 1.2; }
+.mh-next-due .mh-next-step { color: var(--mh-red-deep); }
+
+.mh .mh-board-card p { margin: 4px 0 0; font-size: var(--mh-text-sm); }
+.mh-board-ask { color: var(--mh-ink-soft); }
+.mh-board-next { font-weight: 600; }
+.mh-board-due { color: var(--mh-red-deep); }
+.mh-board-moves:empty { display: none; }
+
 /* --- the inbox: a conversation -------------------------------------------- */
 
 .mh-editor-panel { max-width: 50rem; }

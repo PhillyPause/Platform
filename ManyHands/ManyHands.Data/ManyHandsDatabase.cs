@@ -17,13 +17,17 @@ public static class ManyHandsDatabase
     /// <paramref name="includeSeed"/> is true, and nothing sets that in
     /// production.
     /// </summary>
-    public static void Migrate(string connectionString, bool includeSeed, ILogger logger)
+    public static void Migrate(string connectionString, bool includeSeed, ILogger logger) =>
+        Migrate(connectionString, name => includeSeed || !IsSeedScript(name), logger);
+
+    /// <summary>Only the scripts <paramref name="include"/> picks: a test stops short of a script to see what it does to rows already there.</summary>
+    internal static void Migrate(string connectionString, Func<string, bool> include, ILogger logger)
     {
         var upgrader = DeployChanges.To
             .PostgresqlDatabase(connectionString)
             .WithScriptsEmbeddedInAssembly(
                 typeof(ManyHandsDatabase).Assembly,
-                name => includeSeed || !IsSeedScript(name))
+                include)
             .WithTransactionPerScript()
             // Postgres dollar-quoting ($f$ ... $f$) collides with DbUp's
             // $variable$ substitution, which would fail any script using a named

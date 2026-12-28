@@ -90,21 +90,21 @@ public static class TeamEndpoints
         })
         .RequireAuthorization(TeamPolicies.Organizer);
 
-        // The partners page as a file, in the Partner Tracker sheet's own
-        // headings, so it pastes back into the sheet or into the import page.
+        // The partners page as a file. Its headings are the Partner Tracker
+        // sheet's wherever the two hold the same thing.
         app.MapGet(PartnersPath, async (PartnerRepository partners, CancellationToken ct) =>
         {
-            var now = DateTimeOffset.UtcNow;
+            var today = Show.Today();
             var rows = await partners.GetPartnersAsync(ct);
             var csv = Csv.Build(
-                ["Organization", "Priority", "Status", "Category", "Audience", "Tracking code", "Brought", "Confirmed", "Next step"],
+                ["Organization", "Priority", "Stage", "Owner", "Category", "Audience", "Contact channel", "Tracking code", "Brought", "Confirmed", "Next step"],
                 rows.Select(p => new[]
                 {
-                    p.Name, p.Priority ?? string.Empty, PartnerText.Status(p.OutreachStatus), p.Category ?? string.Empty,
+                    p.Name, p.Priority ?? string.Empty, PartnerText.Stage(p.Stage), p.OwnerName ?? string.Empty, p.Category ?? string.Empty,
                     p.Audience is { } audience ? PartnerText.Audience(audience) : string.Empty,
-                    p.TrackingCode ?? string.Empty,
+                    p.ContactChannel ?? string.Empty, p.TrackingCode ?? string.Empty,
                     p.Members.ToString(CultureInfo.InvariantCulture), p.ConfirmedMembers.ToString(CultureInfo.InvariantCulture),
-                    PartnerText.NextStep(p.OutreachStatus, p.FirstContactedAt, now)
+                    PartnerText.Next(p.NextOn(today), Show.Day)
                 }));
 
             return File(csv, "partners.csv");

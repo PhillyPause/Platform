@@ -17,7 +17,7 @@
 {
     <div class="mh-empty">
         <p class="mh-empty-title">Nothing in the pipeline yet</p>
-        <p>An engagement is one effort with one organization: a meeting, a letter, an ask. Open an organization and start one there.</p>
+        <p>An engagement is one effort with one office: a meeting, a letter, a hearing. Open an organization and start one there. What we ask of partners is on the <a href="@ManyHandsPaths.TeamPartnersBoard">partners&rsquo; board</a>.</p>
         <a class="mh-btn mh-btn-secondary" href="@ManyHandsPaths.Crm">Go to Organizations</a>
     </div>
 }
@@ -64,7 +64,8 @@
 
 @code {
     // Declined sits at the end: a card goes there from anywhere, by editing it.
-    private static readonly EngagementStatus[] Columns = Enum.GetValues<EngagementStatus>();
+    // What we ask of partners has a board of its own, and so does No reply.
+    private static readonly EngagementStatus[] Columns = [.. Enum.GetValues<EngagementStatus>().Where(s => s != EngagementStatus.NoReply)];
     private static readonly EngagementStatus[] Flow = Columns.Where(s => s != EngagementStatus.Declined).ToArray();
 
     [SupplyParameterFromForm(FormName = "move")] private MoveInput? Move { get; set; }

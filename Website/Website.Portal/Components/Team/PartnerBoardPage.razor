@@ -1,0 +1,220 @@
+@page "/team/partners/board"
+@inject PartnerRepository Partners
+
+@* One event's asks, by where each stands: who has not been asked, who is
+   waiting on us, who said yes. A partner with nothing asked of them for this
+   event sits under To ask without a row in the database until someone asks.
+   When the event is over the board is its record, and the next event's
+   starts full again. *@
+
+<PageMeta Title="Partners’ board" Description="What we are asking of partners, by where it stands." NoIndex="true" />
+
+<header class="mh-page-head">
+    <div>
+        <h1>@(_event?.Title ?? "Asks for no event")</h1>
+        <p class="mh-summary">
+            @if (_event is not null)
+            {
+                <text>@_asked of @_partners partners asked &middot; @_yes said yes &middot; @_signedUp signed up through them</text>
+                @if (_event.StartsAt is { } starts) { <text> &middot; @DaysTo(starts)</text> }
+            }
+            else
+            {
+                <text>What we have asked of partners that hangs on no event.</text>
+            }
+        </p>
+    </div>
+    <div class="mh-page-actions">
+        <a class="mh-btn mh-btn-secondary" href="@ManyHandsPaths.TeamPartners">Every partner</a>
+    </div>
+</header>
+
+@if (_notice is not null)
+{
+    <p class="mh-notice" role="status">@_notice</p>
+}
+
+@if (_events.Count > 1 || _event is null)
+{
+    <nav class="mh-filter" aria-label="Which event">
+        <span class="mh-filter-label">For</span>
+        @foreach (var one in _events)
+        {
+            <a href="@Here(one.Slug, Whose)" aria-current="@(one.Id == _event?.Id ? "page" : null)">@one.Title</a>
+        }
+        <a href="@Here(NoEvent, Whose)" aria-current="@(_event is null ? "page" : null)">No event</a>
+    </nav>
+}
+<nav class="mh-filter" aria-label="Whose partners">
+    <span class="mh-filter-label">Whose</span>
+    <a href="@Here(EventSlug, null)" aria-current="@(Whose is null ? "page" : null)">Everyone&rsquo;s</a>
+    <a href="@Here(EventSlug, Mine)" aria-current="@(Whose == Mine ? "page" : null)">Mine</a>
+    <a href="@Here(EventSlug, Nobodys)" aria-current="@(Whose == Nobodys ? "page" : null)">Nobody&rsquo;s yet</a>
+    @if (_due > 0) { <span class="mh-badge mh-badge-danger">@_due waiting on us</span> }
+</nav>
+
+@if (_partners == 0 && _event is not null)
+{
+    <div class="mh-empty">
+        <p class="mh-empty-title">No partners yet</p>
+        <p>Bring in the Partner Tracker sheet, or open an organization and make them a partner.</p>
+        <a class="mh-btn mh-btn-secondary" href="@ManyHandsPaths.TeamPartnersImport">Import the sheet</a>
+    </div>
+}
+else
+{
+    <EditForm Model="Move" FormName="board" OnSubmit="MoveAsync">
+        <div class="mh-board">
+            @foreach (var column in Columns)
+            {
+                var cards = _cards.Where(c => column.Holds.Contains(c.Status)).ToList();
+                var front = column.Key == ToAsk ? cards.Where(IsUpFront).ToList() : cards;
+                <section class="mh-column" aria-labelledby="@($"col-{column.Key}")">
+                    <div class="mh-column-head">
+                        <h2 id="@($"col-{column.Key}")">@column.Heading</h2>
+                        <span class="mh-badge">@cards.Count</span>
+                    </div>
+                    @if (cards.Count == 0)
+                    {
+                        <p class="mh-board-empty">None</p>
+                    }
+                    @foreach (var card in front)
+                    {
+                        <PartnerBoardCard Card="card" Today="_today" EventSlug="@_event?.Slug" />
+                    }
+                    @* The rest of To ask, a priority at a time: sixty cards at once is a list nobody starts. *@
+                    @foreach (var group in cards.Except(front).GroupBy(c => c.Priority))
+                    {
+                        <details class="mh-fold" open="@(front.Count == 0 && group.Key == cards[0].Priority)">
+                            <summary>@group.Count() @(group.Key is { } p ? $"of priority {p}" : "with no priority")</summary>
+                            @foreach (var card in group)
+                            {
+                                <PartnerBoardCard Card="card" Today="_today" EventSlug="@_event?.Slug" />
+                            }
+                        </details>
+                    }
+                </section>
+            }
+        </div>
+    </EditForm>
+}
+
+@code {
+    private const string ToAsk = "ask";
+    private const string NoEvent = "none";
+    private const string Mine = "mine";
+    private const string Nobodys = "nobody";
+
+    private sealed record Column(string Key, string Heading, EngagementStatus[] Holds);
+
+    private static readonly Column[] Columns =
+    [
+        new(ToAsk, "To ask", [EngagementStatus.Draft]),
+        new("asked", "Asked", [EngagementStatus.Outreach]),
+        new("talking", "Talking", [EngagementStatus.Scheduling, EngagementStatus.FollowUp]),
+        new("yes", "Said yes", [EngagementStatus.Confirmed]),
+        new("done", "Done", [EngagementStatus.Completed]),
+        new("no", "No, or no reply", [EngagementStatus.Declined, EngagementStatus.NoReply])
+    ];
+
+    [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;
+
+    /// <summary>An event's slug, or "none". Empty means the rally, or once it is over the next event.</summary>
+    [SupplyParameterFromQuery(Name = "event")] private string? EventSlug { get; set; }
+
+    [SupplyParameterFromQuery(Name = "whose")] private string? Whose { get; set; }
+
+    [SupplyParameterFromForm(FormName = "board")] private MoveInput? Move { get; set; }
+
+    private IReadOnlyList<PartnerEvent> _events = [];
+    private PartnerEvent? _event;
+    private IReadOnlyList<PartnerCard> _cards = [];
+    private DateOnly _today;
+    private int _partners, _asked, _yes, _signedUp, _due;
+    private string? _notice;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Move ??= new();
+        _today = Show.Today();
+        _events = await Partners.GetEventsAsync();
+        _event = EventSlug switch
+        {
+            NoEvent => null,
+            null or "" => PartnerWork.DefaultEvent(_events),
+            var slug => _events.FirstOrDefault(e => e.Slug == slug) ?? PartnerWork.DefaultEvent(_events)
+        };
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        var all = await Partners.GetBoardAsync(_event?.Id);
+        var byPartner = all.GroupBy(c => c.OrganizationId).ToList();
+        _partners = byPartner.Count;
+        _asked = byPartner.Count(p => p.Any(c => c.Status != EngagementStatus.Draft));
+        _yes = byPartner.Count(p => p.Any(c => c.Status is EngagementStatus.Confirmed or EngagementStatus.Completed));
+        _signedUp = byPartner.Sum(p => p.First().SignedUp);
+
+        var me = HttpContext.User.VolunteerId();
+        _cards =
+        [
+            .. all
+                .Where(c => Whose switch { Mine => c.OwnerId == me, Nobodys => c.OwnerId is null, _ => true })
+                .OrderByDescending(c => c.NextOn(_today).IsDue)
+        ];
+        _due = _cards.Count(c => c.NextOn(_today).IsDue);
+    }
+
+    /// <summary>What To ask shows without unfolding: the A list, whatever someone has taken on or planned, and anything due.</summary>
+    private bool IsUpFront(PartnerCard card) =>
+        card.Priority == "A" || card.OwnerId is not null || card.Ask is not null || card.NextOn(_today).IsDue;
+
+    /// <summary>A card's own buttons: "take:partner", or "partner:ask:step".</summary>
+    private async Task MoveAsync()
+    {
+        var parts = Move!.Value?.Split(':') ?? [];
+        var me = HttpContext.User.VolunteerId();
+
+        if (parts is ["take", var taken] && Guid.TryParse(taken, out var partner) && me is Guid taker)
+        {
+            _notice = await Partners.TakeAsync(partner, taker) ? "They are yours now." : "Someone else has them already.";
+        }
+        else if (parts is [var org, var ask, var said] && Guid.TryParse(org, out var orgId)
+                 && Guid.TryParse(ask, out var askId) && Enum.TryParse<PartnerStep>(said, out var step))
+        {
+            var result = await Partners.RecordAsync(
+                orgId, new PartnerEntry(step, askId, null, InteractionKind.Note, null, DateTimeOffset.UtcNow), me);
+            _notice = result switch
+            {
+                RecordResult.Recorded => "Recorded.",
+                RecordResult.Refused no => no.Why,
+                _ => "That ask is not here any more."
+            };
+        }
+
+        await LoadAsync();
+    }
+
+    private static string Here(string? slug, string? whose)
+    {
+        var query = new List<string>();
+        if (!string.IsNullOrEmpty(slug)) query.Add($"event={Uri.EscapeDataString(slug)}");
+        if (whose is not null) query.Add($"whose={whose}");
+        return query.Count == 0 ? ManyHandsPaths.TeamPartnersBoard : $"{ManyHandsPaths.TeamPartnersBoard}?{string.Join('&', query)}";
+    }
+
+    private string DaysTo(DateTimeOffset starts) =>
+        (DateOnly.FromDateTime(LocalTime.ToLocal(starts)).DayNumber - _today.DayNumber) switch
+        {
+            < 0 => "over",
+            0 => "today",
+            1 => "tomorrow",
+            var days => $"{days} days to go"
+        };
+
+    private sealed class MoveInput
+    {
+        public string? Value { get; set; }
+    }
+}

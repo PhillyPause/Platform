@@ -23,8 +23,9 @@
     <div class="mh-notice" role="status">
         <p>
             @report.Added added, @report.Updated already here (only their blanks filled),
+            @report.PeopleAdded @(report.PeopleAdded == 1 ? "address" : "addresses") to write to added,
             @report.LinksAdded @(report.LinksAdded == 1 ? "link" : "links") between organizations added.
-            <a href="@ManyHandsPaths.TeamPartners">See the partners</a>.
+            <a href="@ManyHandsPaths.TeamPartnersBoard">See the board</a>.
         </p>
         @if (report.Refused.Count > 0)
         {

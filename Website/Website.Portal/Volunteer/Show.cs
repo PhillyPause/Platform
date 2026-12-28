@@ -56,6 +56,12 @@ public static class Show
     public static string Stamp(DateTimeOffset instant) =>
         LocalTime.ToLocal(instant).ToString("MMM d, h:mm tt", System.Globalization.CultureInfo.InvariantCulture);
 
+    /// <summary>A day, short: "Jan 8".</summary>
+    public static string Day(DateOnly day) => day.ToString("MMM d", System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>Today in Philadelphia, which the server's own date is not for four or five hours of every evening.</summary>
+    public static DateOnly Today() => DateOnly.FromDateTime(LocalTime.ToLocal(DateTimeOffset.UtcNow));
+
     public static string Status(SignupStatus status) => status switch
     {
         SignupStatus.Confirmed => "Signed up",

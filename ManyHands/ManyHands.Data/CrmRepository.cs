@@ -35,7 +35,7 @@ public sealed class CrmRepository(NpgsqlDataSource db)
                      WHERE c.organization_id = o.id AND NOT c.is_deleted)           AS contact_count,
                    (SELECT count(*)::int FROM crm_engagements e
                      WHERE e.organization_id = o.id AND NOT e.is_deleted
-                       AND e.status NOT IN (4, 6))                                  AS open_engagement_count,
+                       AND e.status NOT IN (4, 6, 7))                                  AS open_engagement_count,
                    (SELECT max(i.occurred_at) FROM crm_interactions i
                      WHERE i.organization_id = o.id)                                AS last_interaction_at
             FROM crm_organizations o
@@ -165,6 +165,7 @@ public sealed class CrmRepository(NpgsqlDataSource db)
 
     // --- engagements -------------------------------------------------------
 
+    /// <summary>Lobbying, venues and the rest. What is asked of partners is theirs: <see cref="PartnerRepository"/>.</summary>
     public async Task<IReadOnlyList<EngagementSummary>> GetEngagementsAsync(
         Guid? organizationId = null, CancellationToken ct = default)
     {
@@ -181,7 +182,8 @@ public sealed class CrmRepository(NpgsqlDataSource db)
             FROM crm_engagements e
             LEFT JOIN crm_organizations o ON o.id = e.organization_id
             LEFT JOIN volunteers v        ON v.id = e.owner_id
-            WHERE NOT e.is_deleted AND (@organizationId::uuid IS NULL OR e.organization_id = @organizationId)
+            WHERE NOT e.is_deleted AND e.ask_rung IS NULL
+              AND (@organizationId::uuid IS NULL OR e.organization_id = @organizationId)
             ORDER BY e.scheduled_at NULLS LAST, e.created_at DESC
             """,
             new { organizationId }, cancellationToken: ct));
