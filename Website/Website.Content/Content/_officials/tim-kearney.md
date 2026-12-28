@@ -43,7 +43,7 @@ ai_record:
     date: 2026-06-04
     source: "https://www.palegis.us/legislation/bills/2025/sb1349"
     verified: true
-  - summary: "Sponsored SB 1297, adding 'green' requirements to the state tax break for data centers. It never got a vote in the full Senate."
+  - summary: "Sponsored SB 1297, adding “green” requirements to the state tax break for data centers. It never got a vote in the full Senate."
     date: 2026-04-23
     source: "https://www.palegis.us/legislation/bills/2025/sb1297"
     verified: true

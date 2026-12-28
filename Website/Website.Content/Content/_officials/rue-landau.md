@@ -29,7 +29,7 @@ ai_record:
     date: 2026-09-24
     source: "https://www.cityandstatepa.com/policy/2026/09/philadelphia-city-council-calls-state-lawmakers-address-automated-license-plate-readers/416218/"
     verified: true
-  - summary: "Asked for regular public reports on the city's AI: 'Residents need clear information on when and how AI is being used.'"
+  - summary: "Asked for regular public reports on the city's AI: “Residents need clear information on when and how AI is being used.”"
     date: 2026-07-08
     source: "https://technical.ly/civics/philadelphia-municipal-ai-rules-missing-committee/"
     verified: true
@@ -37,7 +37,7 @@ ai_record:
     date: 2025-10-16
     source: "https://phlcouncil.com/weekly-report-over-40-bills-and-resolutions-approved-by-councilmembers-this-week/"
     verified: true
-  - summary: "Wrote the resolution behind Council's first hearing on how the city uses AI, and chaired it. On the answers from city officials: 'This was an open-book test, and they failed.'"
+  - summary: "Wrote the resolution behind Council's first hearing on how the city uses AI, and chaired it. On the answers from city officials: “This was an open-book test, and they failed.”"
     date: 2025-10-15
     source: "https://www.route-fifty.com/artificial-intelligence/2025/10/heated-city-council-hearing-philly-tech-officials-failed-their-first-ai-test/408907/"
     verified: true

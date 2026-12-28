@@ -27,7 +27,7 @@ ai_record:
     date: 2026-10-29
     source: "https://whyy.org/articles/philadelphia-robot-tax-lost-revenue-worker-displacement/"
     verified: true
-  - summary: "Chaired Council's hearing on driverless cars: 'We're worried about safety. We're worried about jobs.'"
+  - summary: "Chaired Council's hearing on driverless cars: “We're worried about safety. We're worried about jobs.”"
     date: 2026-05-12
     source: "https://whyy.org/articles/philadelphia-driverless-cars-waymo-city-council/"
     verified: true

@@ -19,7 +19,7 @@ website: "https://www.montgomerycountypa.gov/person/neil-k-makhija"
 committees:
   - "Montgomery County Board of Elections (chair)"
 ai_record:
-  - summary: "Presented the county's guidelines for its own use of AI, and said it is 'not clear whether alignment can be maintained' as AI advances."
+  - summary: "Presented the county's guidelines for its own use of AI, and said it is “not clear whether alignment can be maintained” as AI advances."
     date: 2026-09-17
     source: "https://www.govtech.com/artificial-intelligence/montgomery-county-pa-has-taken-a-number-of-steps-on-ai"
     verified: true

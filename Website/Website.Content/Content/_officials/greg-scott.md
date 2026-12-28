@@ -87,7 +87,7 @@ ai_record:
     date: 2026-01-20
     source: "https://www.palegis.us/legislation/bills/2025/hb2151"
     verified: true
-  - summary: "Helped introduce HB 1925 on AI in health care, saying AI 'should never replace the expertise or judgement of health care clinicians.'"
+  - summary: "Helped introduce HB 1925 on AI in health care, saying AI “should never replace the expertise or judgement of health care clinicians.”"
     date: 2025-10-06
     source: "https://www.pahouse.com/InTheNews/NewsRelease/?id=140470"
     verified: true

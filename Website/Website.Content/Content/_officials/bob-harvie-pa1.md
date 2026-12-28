@@ -14,7 +14,7 @@ ai_record:
     date: 2026-12-15
     source: "https://houlahan.house.gov/news/documentsingle.aspx?DocumentID=5281"
     verified: true
-  - summary: "Called for a moratorium on AI data centers in a campaign ad: 'I don't want any more data centers. I want a moratorium.' It was a shift from asking for strict regulation."
+  - summary: "Called for a moratorium on AI data centers in a campaign ad: “I don't want any more data centers. I want a moratorium.” It was a shift from asking for strict regulation."
     date: 2026-09-10
     source: "https://www.inquirer.com/politics/election/bob-harvie-ai-data-centers-stance-tv-ad-20260910.html"
     verified: true

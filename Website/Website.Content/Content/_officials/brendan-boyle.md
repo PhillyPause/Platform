@@ -36,7 +36,7 @@ ai_record:
     date: 2026-12-21
     source: "https://clerk.house.gov/evs/2026/roll382.xml"
     verified: true
-  - summary: "When the heads of the leading AI companies called for a slowdown, shared a link on X, calling it 'one of the most important things you can read today.'"
+  - summary: "When the heads of the leading AI companies called for a slowdown, shared a link on X, calling it “one of the most important things you can read today.”"
     date: 2026-09-12
     source: "https://www.cityandstatepa.com/politics/2026/09/pennsylvania-politicians-react-calls-ai-development-slowdown/415969/"
     verified: true

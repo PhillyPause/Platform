@@ -26,7 +26,7 @@ ai_record:
     date: 2026-09-28
     source: "https://www.palegis.us/house/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=1365"
     verified: true
-  - summary: "As a candidate, backed a federal moratorium on data centers at an event with Rep. Khanna, and said the build-out is 'meant to displace American workers forever.'"
+  - summary: "As a candidate, backed a federal moratorium on data centers at an event with Rep. Khanna, and said the build-out is “meant to displace American workers forever.”"
     date: 2026-07-28
     source: "https://www.thecentersquare.com/pennsylvania/article_b7b97ae0-b339-4764-ba68-fa115821c41f.html"
     verified: true

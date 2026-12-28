@@ -17,11 +17,11 @@ phones:
 contact_form: "https://www.pa.gov/governor/contact-us"
 website: "https://www.pa.gov/governor"
 ai_record:
-  - summary: "Called in a speech for strict federal rules with independent oversight of the most powerful AI, and said international protections might mean 'slowing down frontier AI development until we can be sure these systems are safe.' Also said it is a 'false choice' to pick between ignoring the risks and stopping AI work indefinitely."
+  - summary: "Called in a speech for strict federal rules with independent oversight of the most powerful AI, and said international protections might mean “slowing down frontier AI development until we can be sure these systems are safe.” Also said it is a “false choice” to pick between ignoring the risks and stopping AI work indefinitely."
     date: 2026-09-17
     source: "https://www.pa.gov/governor/newsroom/2026-press-releases/gov--shapiro-s-remarks-as-prepared-for-delivery-at-the-ai-horizo"
     verified: true
-  - summary: "Called AI company leaders' plea for a slowdown 'a bright flashing red light telling the President and Congress they need to act now to regulate and rein in AI development.'"
+  - summary: "Called AI company leaders' plea for a slowdown “a bright flashing red light telling the President and Congress they need to act now to regulate and rein in AI development.”"
     date: 2026-09-13
     source: "https://www.cityandstatepa.com/politics/2026/09/pennsylvania-politicians-react-calls-ai-development-slowdown/415969/"
     verified: true

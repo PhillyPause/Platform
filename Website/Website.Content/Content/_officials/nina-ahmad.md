@@ -23,7 +23,7 @@ ai_record:
     date: 2026-12-10
     source: "https://phila.legistar.com/LegislationDetail.aspx?ID=8303627&GUID=B0FEBA85-6985-4707-B3E8-6A75A0490F75"
     verified: true
-  - summary: "At Council's hearing on driverless cars, warned about lost jobs and safety: 'Just because we can doesn't mean we do it.'"
+  - summary: "At Council's hearing on driverless cars, warned about lost jobs and safety: “Just because we can doesn't mean we do it.”"
     date: 2026-05-12
     source: "https://whyy.org/articles/philadelphia-driverless-cars-waymo-city-council/"
     verified: true

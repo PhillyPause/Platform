@@ -16,16 +16,13 @@ phones:
 email: "CommHarvie@buckscounty.org"
 website: "https://www.buckscounty.gov/192"
 ai_record:
-  - summary: "Called for a moratorium on AI data centers in a congressional campaign ad: 'I don't want any more data centers. I want a moratorium.'"
+  - summary: "Called for a moratorium on AI data centers in a congressional campaign ad: “I don't want any more data centers. I want a moratorium.” The year before, celebrated Amazon's investment in a Falls Township data center."
     date: 2026-09-10
     source: "https://www.inquirer.com/politics/election/bob-harvie-ai-data-centers-stance-tv-ad-20260910.html"
     verified: true
   - summary: "Supported Governor Shapiro's plan to regulate data centers and said the county was helping towns update their zoning."
     date: 2026-05-04
     source: "https://keystonenewsroom.com/news/as-data-centers-cause-stir-bucks-county-officials-weigh-support/"
-    verified: true
-  - summary: "Celebrated Amazon's investment in a data center in Falls Township in 2025."
-    source: "https://www.inquirer.com/politics/election/bob-harvie-ai-data-centers-stance-tv-ad-20260910.html"
     verified: true
 sources:
   - "https://www.buckscounty.gov/192"

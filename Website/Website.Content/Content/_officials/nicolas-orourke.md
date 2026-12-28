@@ -23,7 +23,7 @@ ai_record:
     date: 2026-12-10
     source: "https://phila.legistar.com/LegislationDetail.aspx?ID=8303627&GUID=B0FEBA85-6985-4707-B3E8-6A75A0490F75"
     verified: true
-  - summary: "Said at Council's first AI hearing that cities cannot rely on the state or federal government: 'We got to protect us.'"
+  - summary: "Said at Council's first AI hearing that cities cannot rely on the state or federal government: “We got to protect us.”"
     date: 2025-10-15
     source: "https://billypenn.com/2025/10/17/philadelphia-council-ai-discrimination-privacy-protection/"
     verified: true

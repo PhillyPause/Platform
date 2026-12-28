@@ -18,7 +18,7 @@ ai_record:
     date: 2026-12-17
     source: "https://www.attorneygeneral.gov/taking-action/ag-sunday-secures-major-privacy-and-ai-chatbot-protections-in-pending-character-ai-sale/"
     verified: true
-  - summary: "After AI company leaders called for a slowdown, said that technology and public safety 'cannot be mutually exclusive.'"
+  - summary: "After AI company leaders called for a slowdown, said that technology and public safety “cannot be mutually exclusive.”"
     date: 2026-09-14
     source: "https://www.cityandstatepa.com/politics/2026/09/pennsylvania-politicians-react-calls-ai-development-slowdown/415969/"
     verified: true
@@ -30,7 +30,7 @@ ai_record:
     date: 2026-05-26
     source: "https://www.attorneygeneral.gov/taking-action/attorney-general-sunday-joins-coalition-opposing-kids-act-supports-stronger-online-protections-for-children/"
     verified: true
-  - summary: "Backed SB 1090, safeguards for children who use AI chatbots, as 'commonsense legislation.'"
+  - summary: "Backed SB 1090, safeguards for children who use AI chatbots, as “commonsense legislation.”"
     date: 2026-03-17
     source: "https://www.attorneygeneral.gov/taking-action/attorney-general-sunday-reacts-to-pa-senates-passage-of-legislation-to-reinforce-protections-online-against-a-i-chatbots/"
     verified: true

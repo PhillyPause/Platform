@@ -38,15 +38,15 @@ ai_record:
     date: 2026-12-02
     source: "https://www.congress.gov/bill/119th-congress/senate-bill/4407/cosponsors"
     verified: true
-  - summary: "Wrote with Sen. Fetterman that AI companies need stronger legal liability and the riskiest models need more federal oversight, 'not histrionics and moratoriums.'"
+  - summary: "Wrote with Sen. Fetterman that AI companies need stronger legal liability and the riskiest models need more federal oversight, “not histrionics and moratoriums.”"
     date: 2026-10-01
     source: "https://www.mccormick.senate.gov/news/op-eds/john-fetterman-and-dave-mccormick-how-to-regulate-ai/"
     verified: true
-  - summary: "Said Congress should consider making AI companies liable for harm, backed an industry-led oversight body, and argued that if the U.S. paused AI, China would 'take the lead.'"
+  - summary: "Said Congress should consider making AI companies liable for harm, backed an industry-led oversight body, and argued that if the U.S. paused AI, China would “take the lead.”"
     date: 2026-09-18
     source: "https://www.thecentersquare.com/pennsylvania/article_1330aee7-a8bd-4bd7-a073-6afb140d73c8.html"
     verified: true
-  - summary: "Called in a speech for national safeguards for children and for 'swift and light' review of AI, with 'extraordinary scrutiny' only for models that pose biological, cyber or nuclear risks. Said AI does not need a comprehensive rulebook."
+  - summary: "Called in a speech for national safeguards for children and for “swift and light” review of AI, with “extraordinary scrutiny” only for models that pose biological, cyber or nuclear risks. Said AI does not need a comprehensive rulebook."
     date: 2026-07-29
     source: "https://www.mccormick.senate.gov/?p=12266"
     verified: true

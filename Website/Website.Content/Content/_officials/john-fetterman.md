@@ -29,11 +29,11 @@ committees:
   - "Agriculture, Nutrition, and Forestry"
   - "Commission on Security and Cooperation in Europe"
 ai_record:
-  - summary: "Wrote with Sen. McCormick that AI companies need stronger legal liability and the riskiest models need more federal oversight, 'not histrionics and moratoriums.'"
+  - summary: "Wrote with Sen. McCormick that AI companies need stronger legal liability and the riskiest models need more federal oversight, “not histrionics and moratoriums.”"
     date: 2026-10-01
     source: "https://www.mccormick.senate.gov/news/op-eds/john-fetterman-and-dave-mccormick-how-to-regulate-ai/"
     verified: true
-  - summary: "Dismissed 'AI doomsdaying' in a post on X, and warned that China gains when the U.S. overreacts to AI."
+  - summary: "Dismissed “AI doomsdaying” in a post on X, and warned that China gains when the U.S. overreacts to AI."
     date: 2026-08-22
     source: "https://www.foxnews.com/politics/fetterman-aligns-trump-ai-push-warns-china-benefits-us-overreaction"
     verified: true
@@ -49,7 +49,7 @@ ai_record:
     date: 2026-05-21
     source: "https://www.mccormick.senate.gov/news/press-releases/pennsylvania-senators-mccormick-and-fetterman-introduce-bill-to-accelerateu-s-military-drone-and-autonomous-systems-strategy/"
     verified: true
-  - summary: "Called a proposed national moratorium on AI data centers 'China First,' and said guardrails can be set without 'handing the win on AI to China.'"
+  - summary: "Called a proposed national moratorium on AI data centers “China First,” and said guardrails can be set without “handing the win on AI to China.”"
     date: 2026-03-26
     source: "https://www.foxnews.com/politics/fetterman-slams-ai-data-center-moratorium-proposal-china-first"
     verified: true
@@ -57,7 +57,7 @@ ai_record:
     date: 2025-12-11
     source: "https://www.fetterman.senate.gov/fetterman-budd-introduce-legislation-to-create-first-national-network-of-ai-enabled-automated-labs"
     verified: true
-  - summary: "Called the data-center and energy deals announced at Sen. McCormick's Pittsburgh summit 'huge wins and investments' for Pennsylvania."
+  - summary: "Called the data-center and energy deals announced at Sen. McCormick's Pittsburgh summit “huge wins and investments” for Pennsylvania."
     date: 2025-07-16
     source: "https://triblive.com/news/pennsylvania/fetterman-says-deals-announced-at-pittsburgh-summit-are-huge-wins-and-investments-in-pa"
     verified: true
