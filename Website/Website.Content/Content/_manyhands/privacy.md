@@ -55,9 +55,9 @@ yourself keeps the count and removes your notes.
 We keep a list of the offices and people we talk to about AI policy: elected
 officials, their staff, and organisations. For each we hold the work contact
 details they publish or give us, notes on our meetings, and the emails we
-exchange. We keep the same for local groups we ask to work with us, and which
-of our organizers is in touch with them. Members of Congress come from the
-public
+exchange, which go through Resend too. We keep the same for local groups we
+ask to work with us, and which of our organizers is in touch with them.
+Members of Congress come from the public
 [congress-legislators](https://github.com/unitedstates/congress-legislators)
 dataset. If you are on that list and want to know what we hold, or want to be
 taken off it, write to us.

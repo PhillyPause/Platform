@@ -253,7 +253,8 @@
             return (_current?.Status ?? EngagementStatus.Draft) switch
             {
                 EngagementStatus.Draft => (toWrite, "Write to them"),
-                EngagementStatus.Outreach when _current!.FollowedUpOn is null => (toWrite, "Write the follow-up"),
+                // Offered on its day and not before: a week is the kit's rule.
+                EngagementStatus.Outreach when _next is { Kind: NextKind.FollowUp, IsDue: true } => (toWrite, "Write the follow-up"),
                 EngagementStatus.Outreach or EngagementStatus.NoReply => null,
                 _ when thread is not null => (ManyHandsPaths.InboxThread(thread.ConversationId), "Open the conversation"),
                 _ => (toWrite, "Write to them")

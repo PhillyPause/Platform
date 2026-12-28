@@ -118,11 +118,12 @@
             else
             {
                 @ByHand
+                <p class="mh-help">Nobody there has an email address here. <a href="@($"{Back}#people-head")">Add someone</a> to send it from this page.</p>
             }
         </EditForm>
     </section>
 
-    <aside class="mh-stack" aria-label="What we know about them">
+    <aside aria-label="What we know about them">
         <section class="mh-panel" aria-labelledby="know-head">
             <h2 id="know-head">For the first line</h2>
             @if (_partner.WhyTheyFit is { } why) { <p>@why</p> }
@@ -144,10 +145,6 @@
                 </ul>
             }
         </section>
-        @if (_people.Count == 0)
-        {
-            <p class="mh-small">Nobody there has an email address here. <a href="@($"{Back}#people-head")">Add someone</a> to send it from this page.</p>
-        }
     </aside>
 </div>
 
@@ -199,7 +196,7 @@
     };
 
     /// <summary>For Meetup, their own form and the like: copy it, open them, say it is done.</summary>
-    private RenderFragment ByHand => @<text>
+    private RenderFragment ByHand => @<div class="mh-form mh-form-wide">
         <p class="mh-help">
             Copy it, send it where they take messages@(_partner!.ContactChannel is { } channel ? $" ({channel})" : ""), then say so here.
         </p>
@@ -214,7 +211,7 @@
             }
         </div>
         <label class="mh-field">
-            <span class="mh-label">How it went</span>
+            <span class="mh-label">How you sent it</span>
             <InputSelect @bind-Value="Letter!.How">
                 @foreach (var how in Channels) { <option value="@how">@PartnerText.Channel(how)</option> }
             </InputSelect>
@@ -222,7 +219,7 @@
         <div class="mh-form-actions">
             <button class="mh-btn @(_to is null ? "mh-btn-primary" : "mh-btn-secondary")" type="submit" name="Letter.Do" value="@SentByHand">I sent it</button>
         </div>
-    </text>;
+    </div>;
 
     protected override async Task OnInitializedAsync()
     {

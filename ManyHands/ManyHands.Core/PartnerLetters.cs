@@ -5,13 +5,13 @@ namespace ManyHands.Core;
 /// <summary>An event as a letter mentions it. The words for when are the caller's: "Saturday, January 30 at noon".</summary>
 public sealed record LetterEvent(string Title, string? When, string? Where)
 {
-    /// <summary>"Regulate AI Now!!: Saturday, January 30 at noon, City Hall."</summary>
+    /// <summary>"Regulate AI Now!! (Saturday, January 30 at noon, City Hall)."</summary>
     internal string Line
     {
         get
         {
             var details = string.Join(", ", new[] { When, Where }.Where(part => !string.IsNullOrWhiteSpace(part)));
-            return details.Length == 0 ? FriendInvite.Sentence(Title) : $"{Title}: {FriendInvite.Sentence(details)}";
+            return details.Length == 0 ? FriendInvite.Sentence(Title) : $"{Title} ({details}).";
         }
     }
 

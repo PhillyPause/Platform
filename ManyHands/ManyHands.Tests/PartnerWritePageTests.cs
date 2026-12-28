@@ -64,7 +64,7 @@ public sealed class PartnerWritePageTests(DatabaseFixture db) : IAsyncLifetime
         var page = WebUtility.HtmlDecode(await (await SignedInAsync()).GetStringAsync(ManyHandsPaths.TeamPartnerWrite(id, eventSlug: slug)));
 
         Assert.Contains("Hi Jamie,", page);
-        Assert.Contains(", Clark Park.", page);
+        Assert.Contains(", Clark Park).", page);
         Assert.Contains($"{ManyHandsPaths.Activity(slug)}?src={code}", page);
         Assert.Contains("Maya Okafor\nPhillyPause", page.ReplaceLineEndings("\n"));
         Assert.Contains("Send it", page);
@@ -84,7 +84,7 @@ public sealed class PartnerWritePageTests(DatabaseFixture db) : IAsyncLifetime
         Assert.Contains(ask.Id.ToString(), sent.Headers.Location!.ToString());
         var page = await organizer.GetStringAsync(sent.Headers.Location);
         Assert.Contains("Sent, and recorded.", page);
-        Assert.Contains("Write the follow-up", page);
+        Assert.DoesNotContain("Write the follow-up", page);
     }
 
     [Fact]
@@ -150,6 +150,16 @@ public sealed class PartnerWritePageTests(DatabaseFixture db) : IAsyncLifetime
         Assert.Contains("one follow-up", after);
         Assert.DoesNotContain("Letter.Body", after);
         Assert.Single((await Emails.GetForOrganizationAsync(id)).Select(e => e.ConversationId).Distinct());
+    }
+
+    [Fact]
+    public async Task The_follow_up_is_offered_a_week_later()
+    {
+        var (id, _) = await PartnerAsync();
+        await Partners.RecordAsync(id, new PartnerEntry(
+            PartnerStep.Wrote, null, new NewAsk(AskRung.Share, null), InteractionKind.Email, null, DateTimeOffset.UtcNow.AddDays(-8)), null);
+
+        Assert.Contains("Write the follow-up", await (await SignedInAsync()).GetStringAsync(ManyHandsPaths.TeamPartner(id)));
     }
 
     [Fact]

@@ -17,39 +17,77 @@
 </header>
 
 <div class="mh-columns">
-    <section class="mh-panel" aria-labelledby="list-head">
-        <div class="mh-panel-head">
-            <h2 id="list-head">The team&rsquo;s templates</h2>
-            @if (_templates.Count > 0) { <p>Press one to write from it</p> }
-        </div>
-        @if (_templates.Count == 0)
-        {
-            <div class="mh-empty">
-                <p class="mh-empty-title">No templates yet</p>
-                <p>Save a letter you send often with the form here, and it shows up under Start from when anyone writes.</p>
+    <div class="mh-stack">
+        <section class="mh-panel" aria-labelledby="list-head">
+            <div class="mh-panel-head">
+                <h2 id="list-head">The team&rsquo;s templates</h2>
+                @if (_templates.Count > 0) { <p>Press one to write from it</p> }
             </div>
-        }
-        else
-        {
-            <EditForm Model="Remove" FormName="remove" OnSubmit="RemoveAsync">
-                <ul class="mh-list">
-                    @foreach (var template in _templates)
+            @if (_templates.Count == 0)
+            {
+                <div class="mh-empty">
+                    <p class="mh-empty-title">No templates yet</p>
+                    <p>Save a letter you send often with the form here, and it shows up under Start from when anyone writes.</p>
+                </div>
+            }
+            else
+            {
+                <EditForm Model="Remove" FormName="remove" OnSubmit="RemoveAsync">
+                    <ul class="mh-list">
+                        @foreach (var template in _templates)
+                        {
+                            <li>
+                                <div class="mh-list-main">
+                                    <a href="@($"{ManyHandsPaths.InboxCompose}?template={template.Id}")">@template.Name</a>
+                                    <div class="mh-meta"><span>@template.Subject</span></div>
+                                </div>
+                                <div class="mh-list-end">
+                                    <button class="mh-btn mh-btn-quiet" type="submit" name="Remove.Id" value="@template.Id"
+                                            aria-label="@($"Remove {template.Name}")">Remove</button>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                </EditForm>
+            }
+        </section>
+
+        <section class="mh-panel" aria-labelledby="posts-head">
+            <div class="mh-panel-head">
+                <h2 id="posts-head">Posts</h2>
+                <p>Read the rules of the place first, and stay to answer</p>
+            </div>
+            <div class="mh-stack">
+            @for (var i = 0; i < _posts.Count; i++)
+            {
+                var post = _posts[i];
+                var id = $"post-{i}";
+                <div class="mh-form mh-form-wide">
+                    <h3>@post.Name</h3>
+                    <p class="mh-small">@post.Where</p>
+                    @if (post.Title is not null)
                     {
-                        <li>
-                            <div class="mh-list-main">
-                                <a href="@($"{ManyHandsPaths.InboxCompose}?template={template.Id}")">@template.Name</a>
-                                <div class="mh-meta"><span>@template.Subject</span></div>
-                            </div>
-                            <div class="mh-list-end">
-                                <button class="mh-btn mh-btn-quiet" type="submit" name="Remove.Id" value="@template.Id"
-                                        aria-label="@($"Remove {template.Name}")">Remove</button>
-                            </div>
-                        </li>
+                        <label class="mh-field">
+                            <span class="mh-label">Title</span>
+                            <input id="@($"{id}-title")" value="@post.Title" />
+                        </label>
                     }
-                </ul>
-            </EditForm>
-        }
-    </section>
+                    <label class="mh-field">
+                        <span class="mh-label">Post</span>
+                        <textarea id="@id" rows="8">@post.Body</textarea>
+                    </label>
+                    <div class="mh-form-actions">
+                        @if (post.Title is not null)
+                        {
+                            <button class="mh-btn mh-btn-secondary" type="button" data-copy="@($"#{id}-title")" data-finish>Copy the title</button>
+                        }
+                        <button class="mh-btn mh-btn-secondary" type="button" data-copy="@($"#{id}")" data-finish>Copy the post</button>
+                    </div>
+                </div>
+            }
+            </div>
+        </section>
+    </div>
 
     <section class="mh-panel" aria-labelledby="new-head">
         <h2 id="new-head">A new template</h2>
@@ -68,42 +106,6 @@
         </EditForm>
     </section>
 </div>
-
-<section class="mh-panel" aria-labelledby="posts-head">
-    <div class="mh-panel-head">
-        <h2 id="posts-head">Posts</h2>
-        <p>Read the rules of the place first, and stay to answer</p>
-    </div>
-    <div class="mh-columns">
-        @for (var i = 0; i < _posts.Count; i++)
-        {
-            var post = _posts[i];
-            var id = $"post-{i}";
-            <div class="mh-form">
-                <h3>@post.Name</h3>
-                <p class="mh-small">@post.Where</p>
-                @if (post.Title is not null)
-                {
-                    <label class="mh-field">
-                        <span class="mh-label">Title</span>
-                        <input id="@($"{id}-title")" value="@post.Title" />
-                    </label>
-                }
-                <label class="mh-field">
-                    <span class="mh-label">Post</span>
-                    <textarea id="@id" rows="8">@post.Body</textarea>
-                </label>
-                <div class="mh-form-actions">
-                    @if (post.Title is not null)
-                    {
-                        <button class="mh-btn mh-btn-secondary" type="button" data-copy="@($"#{id}-title")" data-finish>Copy the title</button>
-                    }
-                    <button class="mh-btn mh-btn-secondary" type="button" data-copy="@($"#{id}")" data-finish>Copy the post</button>
-                </div>
-            </div>
-        }
-    </div>
-</section>
 
 @code {
     /// <summary>The code on a post's link, so signups say they came from one.</summary>

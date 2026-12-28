@@ -48,7 +48,7 @@ public sealed class PartnerLettersTests
     [InlineData(AskRung.CoHost)]
     [InlineData(AskRung.SharedAction)]
     public void A_letter_about_an_event_says_when_and_where(AskRung rung) =>
-        Assert.Contains("Regulate AI Now!!: Saturday, January 30 at noon, City Hall.",
+        Assert.Contains("Regulate AI Now!! (Saturday, January 30 at noon, City Hall).",
             PartnerLetters.First(Audience.Civic, rung, Facts(Rally)).Body);
 
     [Theory]

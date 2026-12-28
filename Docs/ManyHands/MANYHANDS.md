@@ -24,8 +24,8 @@ Simplicity is the point: nothing here exists to serve a second organisation.
 | Calendar | An ICS feed of activities, and a private one of their own signups |
 | Organizing | Create, edit and publish activities; the roster; QR check-in at the door; invite people by email; change who is an organizer; export participation |
 | CRM | Organizations, contacts, a timeline of interactions, an engagement pipeline, tasks |
-| Outreach email | Compose, send, and receive replies inside ManyHands, threaded; unrecognised mail is kept for triage |
-| Partners | Groups we ask for help: whose each one is, how we get on with them, what we have asked and what comes next; a board per event; each one's tracking link and what it has brought; who knows whom; the list out as a file |
+| Outreach email | Compose, send, and receive replies inside ManyHands, threaded; whoever wrote is told of an answer or a bounce; unrecognised mail is kept for triage |
+| Partners | Groups we ask for help: whose each one is, how we get on with them, what we have asked and what comes next; a letter to each to start from, whose sending and answer move the ask; a board per event; each one's tracking link and what it has brought; who knows whom; the list out as a file |
 | Officials | The members of Congress, refreshed weekly from a public dataset, importable into the CRM |
 | Outreach | A log of members and visitors contacting their officials from the action centre (`/act`): their own record, and the organizers' view of who is reaching whom |
 | Discord | Announce on publish, a thread per activity, a DM on signup, slash commands, interest pings, role sync |
@@ -80,7 +80,7 @@ What is built so far is in [section 7](#7-status).
 | `ManyHands.Core` | Records, enums and results. No framework, no packages |
 | `ManyHands.Data` | Dapper repositories, the DbUp migrations, mail, Discord, the federal dataset, the background workers |
 | `ManyHands.Tests` | xunit, against real Postgres in a container |
-| `Website.Portal` | The pages, under its own components, and the few endpoints a page cannot be: the inbound mail webhook, one-click unsubscribe, the ICS feeds |
+| `Website.Portal` | The pages, under its own components, and the few endpoints a page cannot be: one-click unsubscribe, the ICS feeds, the team's files |
 
 `Website/Website.Portal/Program.cs` calls `AddManyHands()` and `MigrateManyHands()`
 only when the flag is on. The background workers are hosted services in the
@@ -308,7 +308,7 @@ Also under `/team`, also for organizers: `Components/Team/Crm` and
 | `/team/outreach` | Calls and messages from the action centre: this week and month, by official, the most active members, federal offices nobody has reached, the latest; the log as a CSV |
 | `/team/inbox` | Every outreach thread, and the ones from senders nobody has identified |
 | `/team/inbox/{conversation}` | A thread, a reply, and "who is this?" for a stranger |
-| `/team/inbox/new`, `/team/inbox/templates` | Writing, from a template if one fits |
+| `/team/inbox/new`, `/team/inbox/templates` | Writing, from a template if one fits. A partner's person opens the partner's letter instead. The templates page also has the Outreach Kit's posts for Reddit, to copy |
 
 - **Removing is hiding.** Organizations, contacts, engagements and tasks are
   soft-deleted; interactions never are. A staffer who left still explains a
@@ -320,7 +320,11 @@ Also under `/team`, also for organizers: `Components/Team/Crm` and
   `external_ref`, so importing it twice finds the same organization.
 - **Outreach goes from `Email:OutreachAddress`** with our own Message-ID, and
   a reply carries In-Reply-To and References, so threads hold in both
-  directions.
+  directions. It shows the writer's name, "Maya Okafor at PhillyPause". The
+  form names the message (`SendId`), so pressing Send twice sends once.
+- **Whoever wrote is told by email** when an answer comes or a message
+  bounces, with a button to the thread; failing them, the partner's owner. An
+  answer nobody is dealing with waits in the inbox.
 - **The outreach log keeps that it happened, never what was said.** "I
   called" and "I sent it" on the action centre's pages (`LogAction`) record
   the official (by the directory's key and their name at the time), the
@@ -351,6 +355,7 @@ for it and leaves the relationship where it was:
 |---|---|
 | `/team/partners/board` | One event's asks, a column for each place an ask can stand; the rally's until it is over, then the next event's, or `?event=` a slug. A partner not asked yet is a card under To ask, the A list first and B and C folded. Everyone's, mine or nobody's. The heading counts who was asked, who said yes, and who signed up through a partner's link (`signups.referral`). A card's buttons record what needs no explaining |
 | `/team/partners/{id}` | One partner: the next step, the form that records what happened, everything asked of them, people, tasks, the timeline, who they know, and their tracking link with a QR code for flyers and who joined through it. The same page as `/team/crm/organization/{id}`, which sends a partner's visitors here |
+| `/team/partners/{id}/write` | Writing to them: the letter for the ask, filled in, with what we know about them beside it. `?ask=` an ask there already is; or `?rung=` and `?event=` for a new one; `?to=` a person |
 | `/team/partners` | Every partner as a grid (in the organizers' app): priority, stage, owner, how many people its link brought and how many confirmed, the last touch, and the next step. Above it, confirmed members against the goal of 1,000, split into partners' links, other links and no code. "Download the list" is `/team/partners.csv` |
 
 - **The next step is worked out, never typed** (`PartnerRules`): find who to
@@ -360,6 +365,17 @@ for it and leaves the relationship where it was:
   nothing. The stage moves forward by itself, up to Helping; Partner and Not
   now are set by a person. Whoever first writes to a partner nobody has
   becomes their owner.
+- **The letters are the kit's** (`PartnerLetters`): an opening for each kind
+  of group, the one request the ask makes, and the single follow-up. The
+  names, the event and the partner's link are filled in. What only the writer
+  can say stays in [square brackets], and a letter with any left neither sends
+  nor copies.
+- **There are two ways out.** With an address on file it is sent from the
+  page. Otherwise it is copied, their site opens, and "I sent it" records it.
+- **Mail moves the ask as recording it by hand would.** Sending is the first
+  message or the follow-up, and is refused where the rules refuse it. An
+  answer makes it Talking, unless they had said no; an out-of-office note
+  moves nothing. A first message that bounces goes back to To ask.
 - **Deleting an organizer** leaves their partners with nobody, who then show
   under Nobody's yet.
 
@@ -380,7 +396,8 @@ Settled, from the kit:
 - **The ask ladder, one rung at a time:** share our link; let us table; a
   speaker slot; co-host an event; a shared action.
 - **PauseAI US is never contacted** (CLAUDE.md). `NeverContact` refuses it in
-  the import, on its organization page and in what is saved; a test holds it.
+  the import, on its organization page, in what is saved, and as the address
+  of any outreach mail; a test holds it.
 
 **There is no import page.** A list of partners comes in rarely, so Claude
 loads it, and only when asked: `PartnerRepository.ImportAsync` takes the rows
@@ -398,23 +415,26 @@ ends are neither of them an organization here is left out; one end that is
 not (a hearing, a coalition) is kept by name. An email address in the Contact
 channel becomes someone to write to.
 
-#### The inbound webhook
+#### Receiving replies
 
-Whatever receives mail for the outreach address — a Cloudflare Email Worker,
-or a provider's inbound hook — POSTs each message to `/team/mail/inbound` as
-JSON, with `Email:InboundSecret` in an `X-Inbound-Token` header:
+With `Email:InboundApiKey` set, `InboxWorker` asks Resend once a minute for
+mail that has come in, and which of our own messages bounced. **It asks,
+rather than being told by a webhook**: there is no public address for anyone
+to post forged mail to, and what arrives while the site is down is still there
+when it comes back. Without the key nothing is fetched, the Reply-To of
+outreach mail is `Email:ReplyToAddress`, and the pages say so, so no answer is
+lost; whoever reads that mailbox records it by hand.
 
-```json
-{ "from": "Jamie <jamie@example.test>", "to": "outreach@phillypause.org",
-  "subject": "Re: Meeting request", "text": "Happy to.",
-  "messageId": "<…>", "inReplyTo": "<…>", "receivedAt": "2026-10-18T14:00:00Z" }
-```
-
-No secret configured means the webhook answers 404; a wrong one, 401. A
-message joins the thread its In-Reply-To names, or failing that the latest
-thread we wrote to that sender in the last 90 days, or starts a new one. Mail
-from an address no contact has is kept and marked for triage, never dropped;
-the same Message-ID delivered twice is stored once.
+- **Each conversation has an address of its own**, `partners+3f9a1c77be02@…`,
+  the start of its id. An answer finds its thread by that, whoever sends it;
+  failing that by In-Reply-To; failing that it joins the latest thread we
+  wrote to that sender in the last 90 days; or it starts a new one.
+- **Mail from an address no contact has, in no thread of ours, is kept and
+  marked for triage**, never dropped. The same message delivered twice is
+  stored once, and moves nothing twice.
+- **The sender is not believed when the mail fails DMARC**: only the address
+  it came to can file it.
+- **HTML is reduced to its words**, and attachments are named and not kept.
 
 The anonymous forms that send mail are throttled per address, on the submit
 rather than the page view: five sign-in links or codes in fifteen minutes,
@@ -561,8 +581,8 @@ against real Postgres. Test against the real thing.
 | `Email:FromName` | `PhillyPause` | |
 | `Email:ReplyToAddress` | — | Where replies to a volunteer's mail go |
 | `Email:PublicBaseUrl` | `http://localhost:5203` | The origin every link in an email is built on |
-| `Email:OutreachAddress` | `Email:FromAddress` | Where outreach mail goes from and replies come back to |
-| `Email:InboundSecret` | — | The inbound webhook's shared secret. Unset, the webhook is off |
+| `Email:OutreachAddress` | `Email:FromAddress` | Where outreach mail goes from, and replies come back to once `Email:InboundApiKey` is set |
+| `Email:InboundApiKey` | — | A Resend key with full access, which reading received mail takes; `Email:ApiKey` only sends. Unset, no mail is fetched and replies to outreach go to `Email:ReplyToAddress` |
 | `FederalOfficials:Enabled` | `false` | The weekly refresh of the Congress directory. Off, nothing calls out |
 | `FederalOfficials:SourceUrl` | the `congress-legislators` JSON | Where the directory comes from |
 | `FederalOfficials:RefreshInterval` | 7 days | How often, at most 30 days |
