@@ -16,7 +16,7 @@ public class TeamNavTests
         TeamNav.Sections.Select(s => s.Heading).Should().Equal("Volunteering", "Lobbying", "Partners", "Mail", "Site");
         TeamNav.Sections[0].Links.Select(l => l.Label).Should().Equal("Activities", "Members", "Invites");
         TeamNav.Sections[1].Links.Select(l => l.Label).Should().StartWith(["Organizations", "Pipeline", "Officials"]);
-        TeamNav.Sections[2].Links.Select(l => l.Label).Should().Equal("Board", "Partners", "Import");
+        TeamNav.Sections[2].Links.Select(l => l.Label).Should().Equal("Board", "Partners");
         TeamNav.Sections[3].Links.Select(l => l.Label).Should().Equal("Inbox", "Write", "Templates");
         TeamNav.Sections[^1].Links.Should().BeSameAs(TeamNav.SiteLinks);
     }
