@@ -80,8 +80,10 @@ SDK and the publish. Three things it imposes:
 
 ## DNS and TLS
 
-Cloudflare holds the zone (`aldo`/`liv.ns.cloudflare.com`). Two records, both
-**proxied**:
+The domain's registration and its DNS are both at Cloudflare, in the account
+that signs in as `louis@phillypause.org` and holds nothing else
+(`keyla`/`zod.ns.cloudflare.com`). It renews itself each July. Two records carry
+the site, both **proxied**:
 
 | Type | Name | Target |
 |---|---|---|
@@ -90,9 +92,19 @@ Cloudflare holds the zone (`aldo`/`liv.ns.cloudflare.com`). Two records, both
 
 Cloudflare flattens the apex CNAME, so `@` works. Because the records are
 proxied, **Cloudflare terminates TLS** with its own certificate and the site
-gets Cloudflare's CDN and DDoS protection. App Platform's own Let's Encrypt
-certificate may sit pending; nothing reaches DigitalOcean except through
-Cloudflare, so it does not matter.
+gets Cloudflare's CDN and DDoS protection.
+
+App Platform keeps a certificate of its own for both names, so the site also
+works with Cloudflare out of the way: set both records to **DNS only** and
+readers go straight to DigitalOcean, with nothing lost but the settings below.
+That is the way through a Cloudflare fault, or a move to another account.
+It needs the spec's `domains` to have no `zone`: with one, App Platform waits
+for the nameservers to be its own and never makes a certificate.
+
+The other records are mail and proof of ownership: Google Workspace on the
+apex (MX, SPF, `google._domainkey`, `google-site-verification`), Resend on
+`mail.` (`resend._domainkey.mail`, `send.mail`, `rsend.mail`, and the MX that
+receives), `_dmarc`, and `_gh-phillypause-o` for the GitHub organisation.
 
 Two things to keep true:
 
@@ -112,7 +124,7 @@ What answers Cloudflare's Security Insights scan, and where each one is set:
 | `security.txt` | Contact `support@`, Canonical on the apex, `en` | Cloudflare, Security, Settings, Security.txt, which answers `/.well-known/security.txt` at the edge for both hosts; the scan looks only at this setting. Its `Expires` is fixed: **renew it before 7 December 2027**, a year at a time. The app serves the same file (`SecurityTxt.cs`, always a year ahead) if the setting is ever switched off |
 | DMARC | `v=DMARC1; p=quarantine; pct=100;` | Cloudflare DNS, `_dmarc` TXT. Google Workspace (the apex) and Resend (`mail.`) both sign with DKIM on the domain, so our own mail passes. A new service that sends as `@phillypause.org` needs its DKIM record first, or its mail lands in spam |
 | Bot Fight Mode | Off, on purpose | It challenges machines the free plan cannot exempt: mail providers posting one-click unsubscribes, calendar apps fetching `.ics` feeds, feed readers fetching `/rss.xml`. Check it is still off after any change to Cloudflare's security settings: `curl -s -o /dev/null -w '%{http_code}' https://phillypause.org/rss.xml` answers 200, not 403 |
-| `robots.txt` | Cloudflare's content signals, then ours | Cloudflare's managed robots.txt answers first and puts its lines above the app's `wwwroot/robots.txt`, which adds only the `Sitemap:` line |
+| AI crawlers | Allowed, with AI Labyrinth on | Cloudflare, Security, Settings, Bot traffic. "Bot Preference Sync" is off, so `robots.txt` is the app's own (`wwwroot/robots.txt`) |
 
 ## ManyHands
 

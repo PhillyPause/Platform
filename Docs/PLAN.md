@@ -110,10 +110,10 @@ What that costs is coupling, and two rules keep it small:
   is hand-edited, and the account bar reads only the sign-in cookie. A
   Postgres outage takes the volunteer pages down, not the front page.
 
-`phillypause.org` is **live**, on App Platform behind Cloudflare, which still
-holds the zone (`aldo`/`liv.ns.cloudflare.com`). Apex and `www` are proxied
-CNAMEs to the app, so Cloudflare terminates TLS. The app, the spec and what
-the .NET buildpack imposes are in [`HOSTING.md`](Platform/HOSTING.md).
+`phillypause.org` is **live**, on App Platform behind Cloudflare, which holds
+the registration and the DNS. Apex and `www` are proxied CNAMEs to the app, so
+Cloudflare terminates TLS. The app, the spec and what the .NET buildpack
+imposes are in [`HOSTING.md`](Platform/HOSTING.md).
 
 ### 2.3 Content pipeline
 

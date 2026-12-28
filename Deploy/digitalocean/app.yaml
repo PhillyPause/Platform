@@ -74,8 +74,14 @@ services:
         scope: RUN_TIME
         value: info@phillypause.org
 
-      # Mail to partners and offices goes from here. Answers go to the
-      # ReplyToAddress until Email__InboundApiKey is set (HOSTING.md).
+      # Resend's second key, with full access: it reads the answers that come
+      # back to the address below (HOSTING.md). Encrypted like the first.
+      - key: Email__InboundApiKey
+        scope: RUN_TIME
+        type: SECRET
+        value: EV[1:t+ui3avFlbwRqb2BQxFH5EyOcYMaIr+V:JCO0Sey3tpO4BNXB2wJEFCkp0ii35mVDF5Ta5bhN6C3Yz23zYinVJ737LsjmJzv9BE8nZA==]
+
+      # Mail to partners and offices goes from here, and answers come back to it.
       - key: Email__OutreachAddress
         scope: RUN_TIME
         value: partners@mail.phillypause.org
@@ -149,9 +155,8 @@ ingress:
 domains:
   - domain: phillypause.org
     type: PRIMARY
-    # Cloudflare keeps the nameservers, so App Platform is told about the
-    # domain but does not manage its DNS. The CNAME goes in at Cloudflare.
-    zone: phillypause.org
+    # Cloudflare keeps the DNS, so neither entry has a `zone`: with one, App
+    # Platform waits for the nameservers to be its own and never makes its
+    # own certificate.
   - domain: www.phillypause.org
     type: ALIAS
-    zone: phillypause.org
