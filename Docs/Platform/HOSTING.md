@@ -26,6 +26,10 @@ wrong. This has already cost one failed deploy: a bad `SOLUTION_FILE` was
 corrected in the file but not applied, and the app kept building with the old
 value.
 
+This needs doctl 2.5 or later. An older one refuses the file with `unknown
+field "disable_email_obfuscation"`; if `doctl version` is old after an update,
+`where doctl` shows a second copy found first.
+
 `doctl apps propose --spec …` validates a spec, and its GitHub access, without
 changing anything.
 
@@ -125,6 +129,8 @@ What answers Cloudflare's Security Insights scan, and where each one is set:
 | DMARC | `v=DMARC1; p=quarantine; pct=100;` | Cloudflare DNS, `_dmarc` TXT. Google Workspace (the apex) and Resend (`mail.`) both sign with DKIM on the domain, so our own mail passes. A new service that sends as `@phillypause.org` needs its DKIM record first, or its mail lands in spam |
 | Bot Fight Mode | Off, on purpose | It challenges machines the free plan cannot exempt: mail providers posting one-click unsubscribes, calendar apps fetching `.ics` feeds, feed readers fetching `/rss.xml`. Check it is still off after any change to Cloudflare's security settings: `curl -s -o /dev/null -w '%{http_code}' https://phillypause.org/rss.xml` answers 200, not 403 |
 | AI crawlers | Allowed, with AI Labyrinth on | Cloudflare, Security, Settings, Bot traffic. "Bot Preference Sync" is off, so `robots.txt` is the app's own (`wwwroot/robots.txt`) |
+| Email Address Obfuscation | Off, on purpose, in both places | Cloudflare, Security, Settings, Client side abuse; and `disable_email_obfuscation` in `app.yaml`, because App Platform does it as well. It swaps every address for "[email protected]" and restores it with a script that runs only on a full page load, so after one click between pages every `mailto:` is broken. Check: `curl -s https://phillypause.org/ \| grep -c email-protection` answers 0 |
+| Share site and page insights | Off, on purpose | Cloudflare, Agent Readiness, Overview. It gives search and AI services our visit counts and visitors' countries; `/privacy` says nothing is shared |
 
 ## ManyHands
 
