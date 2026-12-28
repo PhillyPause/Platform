@@ -1,4 +1,3 @@
-# Cloudflare puts its content signals above this (HOSTING.md). Everything
-# else is open to crawlers; private pages say noindex for themselves.
+# Everything is open to crawlers; private pages say noindex for themselves.
 
 Sitemap: https://phillypause.org/sitemap.xml
