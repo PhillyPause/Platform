@@ -209,7 +209,7 @@ internal static class EmailParts
         new($"{Wrap($"{before}{linkText}{after}".TrimEnd('.', ' ') + ":")}\n{url}",
             $"""<p style="margin:0 0 16px;">{E(before)}<a href="{E(url)}" target="_blank" style="color:{Red};font-weight:bold;">{E(linkText)}</a>{E(after)}</p>""");
 
-    /// <summary>The six digits, big enough to read across a desk.</summary>
+    /// <summary>The six digits, big enough to read across a desk, and in one piece so a double-click copies them all.</summary>
     public static EmailPart Code(string lead, string code) =>
         new($"{Wrap(lead)}\n\n{code}",
             $"""
