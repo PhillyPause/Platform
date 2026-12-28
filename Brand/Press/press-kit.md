@@ -3,10 +3,11 @@ title: Press Kit
 kicker: For reporters, editors and producers
 lede: Who we are, what we're asking for, who you can talk to, and facts you can check for yourself.
 updated: December 2026
+contact: press@phillypause.org
 ---
 
 ::: ask
-**On a deadline?** Write to [info@phillypause.org](mailto:info@phillypause.org?subject=Press%20question) with "Press" in the subject line. Tell us your outlet, your question and when you need the answer. Logos, artwork and the newest copy of this kit are at [phillypause.org/press](https://phillypause.org/press).
+**On a deadline?** Call Louis Berman at [(215) 316-8538](tel:+12153168538), or write to [press@phillypause.org](mailto:press@phillypause.org?subject=Press%20question). Tell us your outlet, your question and when you need the answer. Logos, artwork and the newest copy of this kit are at [phillypause.org/press](https://phillypause.org/press).
 :::
 
 ## About us, to copy as it is
@@ -18,7 +19,7 @@ PhillyPause is an independent, volunteer-run organization in Philadelphia workin
 ## Getting us right
 
 - **PhillyPause** is one word, with two capital Ps.
-- **We're independent.** We are not a chapter or local group of any national organization. We have a loose affiliation with PauseAI Global, a Dutch foundation, and share much of its analysis.
+- **We're independent,** and nobody pays us. We are not a chapter or local group of any national organization. We have a loose affiliation with PauseAI Global, a Dutch foundation, and share much of its analysis.
 - **We're not against AI.** The tools people use today can stay. We're asking about the most powerful systems, built by a handful of companies.
 - **"Superintelligence"** means AI that outdoes people at nearly everything. Nobody has built it yet.
 :::

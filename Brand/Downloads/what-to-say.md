@@ -52,7 +52,7 @@ Call one office. Very few people call about AI, so each call stands out. The scr
 - Give your first name, your neighborhood and your reason. Speak for yourself, not for PhillyPause.
 - Say your main point first, and again at the end.
 - If you don't know, say so. Never guess a number.
-- Everything is on the record. For someone who speaks for PhillyPause: [info@phillypause.org](mailto:info@phillypause.org?subject=Press%20question).
+- Everything is on the record. For someone who speaks for PhillyPause: [press@phillypause.org](mailto:press@phillypause.org?subject=Press%20question).
 :::
 ::: b
 ## Three habits

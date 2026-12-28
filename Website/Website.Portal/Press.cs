@@ -13,6 +13,11 @@ public static class Press
     /// <summary>Where the files are, under <c>wwwroot</c>.</summary>
     public const string Folder = "press/";
 
+    /// <summary>Goes to Louis Berman, whose cell the number is. Both are on the papers in Brand/Press too.</summary>
+    public const string Email = "press@phillypause.org";
+    public const string Phone = "(215) 316-8538";
+    public const string PhoneLink = "tel:+12153168538";
+
     /// <summary>To copy as it is, so it reads the way an American paper spells.</summary>
     public const string Boilerplate =
         "PhillyPause is an independent, volunteer-run organization in Philadelphia working to stop the race to build "

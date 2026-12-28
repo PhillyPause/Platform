@@ -116,9 +116,11 @@ move `<!-- page -->`, which is where a paper turns the page. In these files:
 
 The menu's Press opens a dialog, also at `phillypause.org/press`: how to reach
 us, the papers, the logos and artwork, and what a reporter needs to get us
-right. `Website/Website.Portal/Press.cs` lists the files and holds the
-paragraph about us to copy; `PressRoom.razor` has the rest of the words. The
-advisory, the rally's artwork and its paragraph come down when the rally ends.
+right. `Website/Website.Portal/Press.cs` lists the files, and holds the
+paragraph about us to copy and the address and number reporters use; a test
+keeps those the same on the papers. `PressRoom.razor` has the rest of the
+words. The advisory, the rally's artwork and its paragraph come down when the
+rally ends.
 
 The same command makes everything in `Website/Website.Portal/wwwroot/press`,
 and a test fails if a file there is not offered, or offered and not there:

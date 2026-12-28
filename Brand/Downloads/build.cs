@@ -147,7 +147,7 @@ string Foot(About about) => $"""
       <div class="mark">{mark}</div>
       <p><strong>We're asking for a pause, and for real rules.</strong>
       PhillyPause is an independent, volunteer-run Philadelphia organization. Join us: <a href="{Site}"><b>phillypause.org</b></a><br>
-      Questions? <a href="mailto:info@phillypause.org?subject={Uri.EscapeDataString(about.Title)}">info@phillypause.org</a>. Copy this and pass it on: our words are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. {Text(about.Updated)}.</p>
+      Questions? <a href="mailto:{about.Contact}?subject={Uri.EscapeDataString(about.Title)}">{about.Contact}</a>. Copy this and pass it on: our words are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. {Text(about.Updated)}.</p>
       <div>{qr}</div>
     </footer>
     """;
@@ -246,4 +246,5 @@ internal sealed class About
     public string Kicker { get; set; } = "";
     public string Lede { get; set; } = "";
     public string Updated { get; set; } = "";
+    public string Contact { get; set; } = "info@phillypause.org";
 }

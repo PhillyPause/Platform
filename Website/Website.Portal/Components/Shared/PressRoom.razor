@@ -9,8 +9,8 @@
 <h2>For reporters, editors and producers</h2>
 <p class="joinlede">Tell us your outlet, your question and when you need the answer.</p>
 <div class="signuprow">
-    <a class="signupbtn" href="mailto:info@@phillypause.org?subject=Press%20question">Email us</a>
-    <span class="signupalt">or write to <b>info@@phillypause.org</b>, with &ldquo;Press&rdquo; in the subject line</span>
+    <a class="signupbtn" href="@($"mailto:{Press.Email}?subject=Press%20question")">Email us</a>
+    <span class="signupalt">or write to <b>@Press.Email</b><br>On a deadline? Call Louis Berman at <a class="presscall" href="@Press.PhoneLink">@Press.Phone</a></span>
 </div>
 
 <div class="pressfiles">
@@ -40,7 +40,7 @@
     </div>
     <div class="joinway">
         <div class="joinway-k">Getting us right</div>
-        <p>PhillyPause is one word, with two capital Ps. We are independent, not a chapter or local group of any national organization. And we are not against AI: we want the most powerful systems paused, not the tools people use today.</p>
+        <p>PhillyPause is one word, with two capital Ps. We are independent, not a chapter or local group of any national organization, and nobody pays us. And we are not against AI: we want the most powerful systems paused, not the tools people use today.</p>
     </div>
     <div class="joinway">
         <div class="joinway-k">Who you can talk to</div>
@@ -50,7 +50,7 @@
     {
         <div class="joinway">
             <div class="joinway-k">Cover the rally</div>
-            <p><b>@Rally.Name</b> @Rally.Starts.ToString("dddd, MMMM d, yyyy", CultureInfo.InvariantCulture), noon to 1:30 p.m., at City Hall&rsquo;s Southwest Plaza, 15th and Market. Outdoors, and open to reporters, photographers and crews. Write ahead for an interview.</p>
+            <p><b>@Rally.Name</b> @Rally.Starts.ToString("dddd, MMMM d, yyyy", CultureInfo.InvariantCulture), noon to 1:30 p.m., at City Hall&rsquo;s Southwest Plaza, 15th and Market. Outdoors, and open to reporters, photographers and crews. Call or write ahead for an interview.</p>
         </div>
     }
     <div class="joinway">

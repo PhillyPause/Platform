@@ -611,6 +611,7 @@ html:has(.dlgtoggle:checked:not(#dlg-none)) { overflow: hidden; }
 /* Press (PressRoom.razor): the papers in the Downloads' rows, then the
    pictures as tiles, each with its files under it. */
 .d-press .paneldlg-box { width: min(840px, 100%); }
+.presscall { display: inline-block; margin-block: -10px; padding-block: 10px; font-weight: 600; white-space: nowrap; } /* room for a thumb */
 .pressfiles { margin-top: 24px; }
 .presspics { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px 20px; margin: 22px 0 26px; padding: 0; list-style: none; }
 .presspics li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 10px; font: 600 13.5px/1.4 Archivo, sans-serif; color: #15110C; }
