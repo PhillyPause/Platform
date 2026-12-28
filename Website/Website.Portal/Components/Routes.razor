@@ -1,4 +1,4 @@
-﻿<Router AppAssembly="typeof(Program).Assembly" AdditionalAssemblies="new[] { typeof(Client._Imports).Assembly }" NotFoundPage="typeof(Pages.NotFound)">
+﻿<Router AppAssembly="typeof(Program).Assembly" AdditionalAssemblies="new[] { typeof(Client._Imports).Assembly }" NotFoundPage="NotFoundPage">
     <Found Context="routeData">
         @* AuthorizeRouteView, not RouteView: in the organizers' app a page
            change never reaches the server's middleware, so [Authorize] has
@@ -29,3 +29,14 @@
         <FocusOnNavigate RouteData="routeData" Selector="#main" />
     </Found>
 </Router>
+
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    // Only the organizers' app, which has no request, shows the page from here.
+    // On a static page the status-code middleware renders it (Program.cs). Were
+    // the router to do it as well, it would throw away the layout it had just
+    // drawn, with the Sign out form in it, and the renderer then fails looking
+    // for that form: a 500 for anyone signed in at a missing address.
+    private Type? NotFoundPage => HttpContext is null ? typeof(Pages.NotFound) : null;
+}
