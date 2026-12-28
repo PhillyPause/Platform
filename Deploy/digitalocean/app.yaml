@@ -74,6 +74,12 @@ services:
         scope: RUN_TIME
         value: info@phillypause.org
 
+      # Mail to partners and offices goes from here. Answers go to the
+      # ReplyToAddress until Email__InboundApiKey is set (HOSTING.md).
+      - key: Email__OutreachAddress
+        scope: RUN_TIME
+        value: partners@mail.phillypause.org
+
       - key: Email__PublicBaseUrl
         scope: RUN_TIME
         value: https://phillypause.org

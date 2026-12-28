@@ -1,6 +1,7 @@
 @page "/team/inbox/new"
 @inject CrmRepository Crm
 @inject CrmEmailRepository Emails
+@inject PartnerRepository Partners
 @inject ManyHands.Data.Email.OutreachEmail Outreach
 @inject NavigationManager Navigation
 
@@ -12,7 +13,7 @@
         <h1>Write</h1>
         <p class="mh-summary">
             @(_contact is not null ? $"To {_contact.FullName}." : "To anyone.")
-            It goes from @Outreach.Mailbox, and the reply comes back to the team&rsquo;s inbox.
+            It goes from @Outreach.Mailbox, and @(Outreach.AnswersGoTo is { } elsewhere ? $"the answer goes to {elsewhere}." : "the answer comes back to the team’s inbox.")
         </p>
     </div>
 </header>
@@ -28,9 +29,15 @@
     </nav>
 }
 
+@if (_problem is not null)
+{
+    <p class="mh-error" role="alert">@_problem</p>
+}
+
 <section class="mh-panel mh-editor-panel" aria-label="The email">
     <EditForm Model="Input" FormName="compose" OnValidSubmit="SendAsync" class="mh-form mh-form-wide">
         <DataAnnotationsValidator />
+        <input type="hidden" name="Input.SendId" value="@Input!.SendId" />
         <label class="mh-field">
             <span class="mh-label">To</span>
             <InputText @bind-Value="Input!.To" type="email" />
@@ -63,14 +70,20 @@
 
     private CrmContact? _contact;
     private IReadOnlyList<CrmEmailTemplate> _templates = [];
+    private string? _problem;
 
     protected override async Task OnInitializedAsync()
     {
         // Set before the first await: the page renders there, and the form
         // needs a model to render at all.
-        Input ??= new();
+        Input ??= new() { SendId = Guid.NewGuid() };
 
         _contact = Contact is Guid id ? await Crm.GetContactAsync(id) : null;
+
+        // Mail to a partner is about something asked of them, and moves it.
+        if (_contact?.OrganizationId is Guid org && (await Partners.GetPartnerAsync(org))?.Stage is not null)
+            Navigation.NavigateTo(ManyHandsPaths.TeamPartnerWrite(org, contactId: _contact.Id));
+
         _templates = await Emails.GetTemplatesAsync();
 
         if (HttpMethods.IsGet(HttpContext.Request.Method))
@@ -89,14 +102,26 @@
             ? _contact
             : null;
 
-        var sent = await Outreach.SendAsync(Input!.To, Input.Subject.Trim(), Input.Body.Trim(),
-            contact?.OrganizationId, contact?.Id, null, null, HttpContext.User.VolunteerId());
+        _problem = PartnerLetters.NotReady(Input!.Subject, Input.Body);
+        if (_problem is not null) return;
 
-        Navigation.NavigateTo(ManyHandsPaths.InboxThread(sent.ConversationId));
+        switch (await Outreach.SendAsync(new OutreachLetter(
+            Input.To, Input.Subject.Trim(), Input.Body.Trim(), contact?.OrganizationId, contact?.Id,
+            SentBy: HttpContext.User.VolunteerId(), SendId: Input.SendId)))
+        {
+            case OutreachResult.Refused no:
+                _problem = no.Why;
+                break;
+            case OutreachResult.Sent sent:
+                Navigation.NavigateTo(ManyHandsPaths.InboxThread(sent.Email.ConversationId));
+                break;
+        }
     }
 
     private sealed class ComposeInput : IValidatableObject
     {
+        public Guid SendId { get; set; }
+
         [Required(ErrorMessage = "Who is it to?")]
         [StringLength(254)]
         public string To { get; set; } = string.Empty;

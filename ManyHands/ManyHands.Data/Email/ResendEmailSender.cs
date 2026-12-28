@@ -21,11 +21,8 @@ public sealed class ResendEmailSender(
 
     public async Task<EmailSendResult> SendAsync(OutgoingEmail email, CancellationToken ct = default)
     {
-        var fromAddress = email.From ?? _options.FromAddress;
         var payload = new ResendRequest(
-            From: string.IsNullOrWhiteSpace(_options.FromName)
-                ? fromAddress
-                : $"{_options.FromName} <{fromAddress}>",
+            From: Named(email.FromName ?? _options.FromName, email.From ?? _options.FromAddress),
             To: [email.ToAddress],
             Subject: email.Subject,
             Text: email.BodyText,
@@ -54,6 +51,20 @@ public sealed class ResendEmailSender(
             logger.LogWarning(ex, "Resend call failed for {Recipient}", Redact(email.ToAddress));
             return EmailSendResult.Failure(ex.Message);
         }
+    }
+
+    /// <summary>
+    /// "Maya Okafor &lt;address&gt;". A name with punctuation an address gives a
+    /// meaning to goes in quotes, or "Okafor, Maya" would read as two people.
+    /// </summary>
+    internal static string Named(string? name, string address)
+    {
+        // A line break would end the header, and start one of the name's own.
+        var clean = new string([.. (name ?? string.Empty).Where(c => !char.IsControl(c))]).Trim();
+        if (clean.Length == 0) return address;
+        if (clean.IndexOfAny(['(', ')', '<', '>', '[', ']', ':', ';', '@', '\\', ',', '.', '"']) >= 0)
+            clean = $"\"{clean.Replace("\\", "\\\\").Replace("\"", "\\\"")}\"";
+        return $"{clean} <{address}>";
     }
 
     internal static Dictionary<string, string>? BuildHeaders(OutgoingEmail email)

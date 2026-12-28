@@ -74,9 +74,17 @@
                     @if (message.Status == EmailStatus.Failed) { <strong class="mh-badge mh-badge-danger">not delivered</strong> }
                     @if (message.Status == EmailStatus.Simulated) { <span class="mh-badge">logged, not sent</span> }
                 </p>
-                @foreach (var paragraph in Show.Paragraphs(message.BodyText))
+                @{ var body = inbound ? MailText.Split(message.BodyText) : new MailBody(message.BodyText, null); }
+                @foreach (var paragraph in Show.Paragraphs(body.Said))
                 {
                     <p>@paragraph</p>
+                }
+                @if (body.Quoted is { } quoted)
+                {
+                    <details class="mh-fold">
+                        <summary>What it answers</summary>
+                        @foreach (var paragraph in Show.Paragraphs(quoted)) { <p class="mh-small">@paragraph</p> }
+                    </details>
                 }
             </li>
         }
@@ -86,11 +94,12 @@
         <h2 id="reply-head">Reply</h2>
         <EditForm Model="Reply" FormName="reply" OnValidSubmit="ReplyAsync" class="mh-form mh-form-wide">
             <DataAnnotationsValidator />
+            <input type="hidden" name="Reply.SendId" value="@Reply!.SendId" />
             <InputTextArea @bind-Value="Reply!.Body" rows="8" aria-label="Your reply" />
             <ValidationMessage For="() => Reply!.Body" />
             <div class="mh-form-actions">
                 <button class="mh-btn mh-btn-primary" type="submit">Send to @Correspondent</button>
-                <span class="mh-help">From @Outreach.Mailbox. Replies come back here.</span>
+                <span class="mh-help">From @Outreach.Mailbox. @(Outreach.AnswersGoTo is { } elsewhere ? $"Answers go to {elsewhere}." : "Answers come back here.")</span>
             </div>
         </EditForm>
     </section>
@@ -110,14 +119,19 @@
     private IReadOnlyList<OrganizationSummary> _organizations = [];
     private string? _notice;
 
-    /// <summary>The other side of the conversation: whoever is not us.</summary>
-    private string Correspondent => _messages
-        .Select(m => m.Direction == EmailDirection.Inbound ? OutreachEmail.SenderAddress(m.FromAddress) : m.ToAddress)
-        .First();
+    /// <summary>
+    /// The other side of the conversation: whoever wrote to us last, since a
+    /// partner may pass our message to someone else there, or else whoever we
+    /// wrote to.
+    /// </summary>
+    private string Correspondent =>
+        _messages.LastOrDefault(m => m.Direction == EmailDirection.Inbound) is { } theirs
+            ? OutreachEmail.SenderAddress(theirs.FromAddress)
+            : _messages[^1].ToAddress;
 
     protected override async Task OnInitializedAsync()
     {
-        Reply ??= new();
+        Reply ??= new() { SendId = Guid.NewGuid() };
         Triage ??= new();
         await LoadAsync();
 
@@ -139,14 +153,27 @@
 
     private async Task ReplyAsync()
     {
-        var latest = _messages[^1];
-        var subject = latest.Subject.StartsWith("Re:", StringComparison.OrdinalIgnoreCase) ? latest.Subject : $"Re: {latest.Subject}";
+        var to = Correspondent;
+        var contact = _messages.LastOrDefault(m => m.ContactId is not null
+            && string.Equals(m.Direction == EmailDirection.Inbound ? OutreachEmail.SenderAddress(m.FromAddress) : m.ToAddress, to, StringComparison.OrdinalIgnoreCase));
 
-        var sent = await Outreach.SendAsync(Correspondent, subject, Reply!.Body.Trim(),
-            latest.OrganizationId, latest.ContactId, latest.EngagementId, ConversationId, HttpContext.User.VolunteerId());
+        var result = await Outreach.SendAsync(new OutreachLetter(
+            to, PartnerLetters.Reply(_messages[^1].Subject), Reply!.Body.Trim(),
+            _organization?.Id, contact?.ContactId, _messages.LastOrDefault(m => m.EngagementId is not null)?.EngagementId,
+            ConversationId, HttpContext.User.VolunteerId(), Reply.SendId));
 
-        _notice = sent.Status == EmailStatus.Failed ? "That did not send. Try again in a minute." : "Sent.";
-        Reply = new();
+        if (result is OutreachResult.Sent { Failed: false })
+        {
+            _notice = "Sent.";
+            Reply = new() { SendId = Guid.NewGuid() };
+        }
+        else
+        {
+            // What they wrote stays in the box.
+            _notice = result is OutreachResult.Refused no ? no.Why : "That did not send. Try again in a minute.";
+            Reply.SendId = Guid.NewGuid();
+        }
+
         await LoadAsync();
     }
 
@@ -169,6 +196,8 @@
 
     private sealed class ReplyInput
     {
+        public Guid SendId { get; set; }
+
         [Required(ErrorMessage = "Write something first.")]
         [StringLength(20_000)]
         public string Body { get; set; } = string.Empty;

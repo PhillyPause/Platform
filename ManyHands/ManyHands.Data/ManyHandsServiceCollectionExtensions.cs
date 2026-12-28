@@ -180,6 +180,20 @@ public static class ManyHandsServiceCollectionExtensions
                 http.Timeout = TimeSpan.FromSeconds(15);
             });
             services.AddSingleton<IEmailSender>(sp => sp.GetRequiredService<ResendEmailSender>());
+
+            if (options.ReceivesMail)
+            {
+                services.AddHttpClient<ResendInbox>((sp, http) =>
+                {
+                    http.BaseAddress = new Uri("https://api.resend.com/");
+                    http.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue(
+                        "Bearer", sp.GetRequiredService<IOptions<EmailOptions>>().Value.InboundApiKey);
+                    http.Timeout = TimeSpan.FromSeconds(30);
+                })
+                // Asked every minute for good, which the log need not say each time. A failure is still logged.
+                .RemoveAllLoggers();
+                services.AddHostedService<InboxWorker>();
+            }
         }
         else
         {

@@ -151,12 +151,16 @@ committed.
 2. **Mail.** A Resend account, with a sending subdomain verified (SPF, DKIM
    and DMARC records at Cloudflare). Then `Email__Provider` = `resend`,
    `Email__ApiKey` (secret), `Email__FromAddress` on that subdomain, and
-   `Email__PublicBaseUrl` = `https://phillypause.org`.
+   `Email__PublicBaseUrl` = `https://phillypause.org`. Outreach mail goes from
+   `Email__OutreachAddress` on the same subdomain.
 3. **The first admin**: `ManyHands__Admins__0` = their address. They become
    admin the first time they sign in.
 4. **Optional, any time later**: `Discord__BotToken` (secret),
-   `Discord__GuildId`, `Discord__RoleId`; `Email__InboundSecret` (secret) for
-   outreach replies; `FederalOfficials__Enabled` = `true`.
+   `Discord__GuildId`, `Discord__RoleId`; `FederalOfficials__Enabled` = `true`; and
+   answers to outreach mail inside ManyHands. For those, turn on receiving for
+   the mail subdomain at Resend, add the MX record it shows at Cloudflare
+   (the only one on that name, so the domain's own mail is untouched), and set
+   `Email__InboundApiKey` (secret), a second Resend key, with full access.
 5. **The flag**: `ManyHands__Enabled` = `true`, last, so the deploy that turns
    it on has everything it needs. Startup fails loudly on a missing
    connection string or mail key, and the previous deployment keeps serving.

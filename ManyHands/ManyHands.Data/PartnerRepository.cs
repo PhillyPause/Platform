@@ -28,7 +28,8 @@ public sealed record NewAsk(AskRung Rung, Guid? ActivityId);
 /// may be about neither.
 /// </summary>
 public sealed record PartnerEntry(
-    PartnerStep Step, Guid? AskId, NewAsk? NewAsk, InteractionKind How, string? Note, DateTimeOffset At);
+    PartnerStep Step, Guid? AskId, NewAsk? NewAsk, InteractionKind How, string? Note, DateTimeOffset At,
+    Guid? ContactId = null);
 
 public abstract record RecordResult
 {
@@ -190,7 +191,7 @@ public sealed class PartnerRepository(NpgsqlDataSource db)
         await using var conn = await db.OpenConnectionAsync(ct);
         var rows = await conn.QueryAsync<PartnerEvent>(new CommandDefinition(
             """
-            SELECT a.id, a.title, a.slug, a.starts_at
+            SELECT a.id, a.title, a.slug, a.starts_at, a.location
             FROM activities a
             WHERE (a.is_published AND a.starts_at > now() - interval '1 day')
                OR EXISTS (SELECT 1 FROM crm_engagements e
@@ -251,6 +252,15 @@ public sealed class PartnerRepository(NpgsqlDataSource db)
             AskSelect + " AND e.organization_id = @organizationId ORDER BY e.created_at DESC",
             new { zone = Organisation.TimeZone, organizationId }, cancellationToken: ct));
         return [.. rows.OrderByDescending(a => a.IsOpen)];
+    }
+
+    /// <summary>One ask; null for a lobbying engagement or nothing at all.</summary>
+    public async Task<PartnerAsk?> GetAskAsync(Guid engagementId, CancellationToken ct = default)
+    {
+        await using var conn = await db.OpenConnectionAsync(ct);
+        return await conn.QuerySingleOrDefaultAsync<PartnerAsk>(new CommandDefinition(
+            AskSelect + " AND e.id = @engagementId AND e.organization_id IS NOT NULL",
+            new { zone = Organisation.TimeZone, engagementId }, cancellationToken: ct));
     }
 
     /// <summary>The partner an ask belongs to; null for a lobbying engagement or nothing at all.</summary>
@@ -343,12 +353,12 @@ public sealed class PartnerRepository(NpgsqlDataSource db)
         var how = entry.Step == PartnerStep.NoReply ? InteractionKind.Note : entry.How;
         await conn.ExecuteAsync(new CommandDefinition(
             """
-            INSERT INTO crm_interactions (organization_id, engagement_id, kind, occurred_at, body, logged_by)
-            VALUES (@organizationId, @askId, @kind, @at, @body, @by)
+            INSERT INTO crm_interactions (organization_id, contact_id, engagement_id, kind, occurred_at, body, logged_by)
+            VALUES (@organizationId, @ContactId, @askId, @kind, @at, @body, @by)
             """,
             new
             {
-                organizationId, askId, kind = (int)how, at = entry.At.ToUniversalTime(), by,
+                organizationId, entry.ContactId, askId, kind = (int)how, at = entry.At.ToUniversalTime(), by,
                 body = entry.Step == PartnerStep.Note ? note : $"{PartnerText.Step(entry.Step)}.{(note is null ? "" : $"\n\n{note}")}"
             }, tx, cancellationToken: ct));
 

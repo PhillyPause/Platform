@@ -1,6 +1,6 @@
 @* One partner on the board. Its buttons post to the board's own form
-   (PartnerBoardPage), and only say what takes no explaining; writing to them,
-   and anything worth a note, is done from the partner's page. *@
+   (PartnerBoardPage), and only say what takes no explaining. Write opens the
+   letter; anything worth a note is done from the partner's page. *@
 
 <article class="mh-board-card">
     <a href="@Href">@Card.Name</a>
@@ -22,6 +22,11 @@
         <p class="mh-board-next@(_next.IsDue ? " mh-board-due" : "")">@words</p>
     }
     <div class="mh-board-moves">
+        @if (Writes)
+        {
+            <a class="mh-btn mh-btn-quiet" href="@ManyHandsPaths.TeamPartnerWrite(Card.OrganizationId, Card.Ask?.Id, eventSlug: Card.Ask is null ? EventSlug : null)"
+               aria-label="@($"Write to {Card.Name}")">Write</a>
+        }
         @if (Card.OwnerId is null && Card.Status is not (EngagementStatus.Declined or EngagementStatus.NoReply))
         {
             <button class="mh-btn mh-btn-quiet" type="submit" name="Move.Value" value="@($"take:{Card.OrganizationId}")"
@@ -55,6 +60,10 @@
         : EventSlug is null
             ? ManyHandsPaths.TeamPartner(Card.OrganizationId)
             : $"{ManyHandsPaths.TeamPartner(Card.OrganizationId)}?event={Uri.EscapeDataString(EventSlug)}";
+
+    /// <summary>The first message, or the follow-up on its day. An open ask elsewhere comes first.</summary>
+    private bool Writes => Card.Elsewhere is null
+        && (Card.Status == EngagementStatus.Draft || _next is { Kind: NextKind.FollowUp, IsDue: true });
 
     private IEnumerable<(PartnerStep Step, string Label)> Steps(PartnerAsk ask) => ask.Status switch
     {

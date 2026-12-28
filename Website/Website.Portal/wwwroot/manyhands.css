@@ -601,7 +601,9 @@ html:has(.mh-app), html:has(.mh-app) body { background: var(--mh-cream); }
 .mh-message-in { margin-right: var(--mh-6); border-left: 4px solid var(--mh-amber); }
 .mh-message-out { margin-left: var(--mh-6); border-left: 4px solid var(--mh-navy); background: #FAFCFE; }
 .mh-message-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--mh-1) var(--mh-3); margin: 0 0 var(--mh-2) !important; font-size: 0.8125rem; color: var(--mh-muted); }
-.mh-message p { margin: 0 0 var(--mh-2); }
+.mh-message p { margin: 0 0 var(--mh-2); overflow-wrap: anywhere; }
+/* A signature is lines, not a sentence. */
+.mh-message p:not(.mh-message-head) { white-space: pre-line; }
 @media (max-width: 639px) { .mh-message-in, .mh-message-out { margin-inline: 0; } }
 
 /* --- a member's own page -------------------------------------------------- */

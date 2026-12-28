@@ -144,6 +144,12 @@ public static class NeverContact
     private static readonly string[] Names = ["PauseAI US", "PauseAI-US", "Pause AI US"];
     private static readonly string[] Hosts = ["pauseai-us.org"];
 
+    /// <summary>Whether an email address is one of theirs.</summary>
+    public static bool MatchesAddress(string? address) =>
+        address is not null
+        && address.LastIndexOf('@') is >= 0 and var at
+        && Matches(null, $"https://{address[(at + 1)..].Trim('>', ' ')}");
+
     public static bool Matches(string? name, string? website = null)
     {
         if (name is not null && Names.Any(n => string.Equals(n, name.Trim(), StringComparison.OrdinalIgnoreCase)))

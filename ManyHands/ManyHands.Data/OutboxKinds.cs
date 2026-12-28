@@ -40,4 +40,10 @@ public static class OutboxKinds
 
     /// <summary>Payload <c>inviteId</c>. Mints the invite link and emails it.</summary>
     public const string InviteSent = "invite.sent";
+
+    /// <summary>
+    /// Payload <c>emailId</c>. Tells whoever is dealing with them that someone
+    /// answered outreach mail, or that a message never reached them.
+    /// </summary>
+    public const string OutreachNews = "outreach.news";
 }
