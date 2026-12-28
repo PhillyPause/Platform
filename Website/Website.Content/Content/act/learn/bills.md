@@ -16,7 +16,7 @@ Where things stand on December 28, 2026, between sessions. Pennsylvania's last o
 
 ## In Washington
 
-**This Congress passed no law on the safety of the most powerful AI.** The last bill that touched it was the defence bill, with rules on human control over the use of force and on reporting AI incidents inside the Pentagon. It failed in the House on December 16, 205 to 216 ([vote](https://clerk.house.gov/evs/2026/roll366.xml)), and stalled in the Senate four days later ([vote](https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00340.xml)).
+**This Congress passed no law on the safety of the most powerful AI.** The nearest it came was the defence bill, with rules on human control over the use of force and on reporting AI incidents inside the Pentagon. It failed in the House on December 16, 205 to 216 ([vote](https://clerk.house.gov/evs/2026/roll366.xml)), and stalled in the Senate four days later ([vote](https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00340.xml)).
 
 **What did pass.**
 
