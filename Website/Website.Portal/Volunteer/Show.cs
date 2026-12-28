@@ -59,6 +59,19 @@ public static class Show
     /// <summary>A day, short: "Jan 8".</summary>
     public static string Day(DateOnly day) => day.ToString("MMM d", System.Globalization.CultureInfo.InvariantCulture);
 
+    /// <summary>"Saturday, January 30 at noon": when something is, the way a letter says it. Null when it has no time.</summary>
+    public static string? Spoken(DateTimeOffset? startsAt)
+    {
+        if (startsAt is not DateTimeOffset at) return null;
+
+        var local = LocalTime.ToLocal(at);
+        var culture = System.Globalization.CultureInfo.InvariantCulture;
+        var time = local is { Hour: 12, Minute: 0 }
+            ? "noon"
+            : local.ToString(local.Minute == 0 ? "h tt" : "h:mm tt", culture).ToLowerInvariant();
+        return $"{local.ToString("dddd, MMMM d", culture)} at {time}";
+    }
+
     /// <summary>Today in Philadelphia, which the server's own date is not for four or five hours of every evening.</summary>
     public static DateOnly Today() => DateOnly.FromDateTime(LocalTime.ToLocal(DateTimeOffset.UtcNow));
 

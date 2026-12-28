@@ -3,7 +3,8 @@
 @* The working part of a partner's page: the one thing to do next, the form
    that records having done it, and everything asked of them. Which buttons
    the form offers comes from PartnerRules, so it never offers a second
-   follow-up. ?ask= picks the ask in hand ("new" for another one), ?event=
+   follow-up. Writing from here (PartnerWritePage) records itself; the form is
+   for what happened anywhere else. ?ask= picks the ask in hand ("new" for another one), ?event=
    the event a new one is for; the board links with one or the other. *@
 
 <section class="mh-panel mh-next@(_next.IsDue ? " mh-next-due" : "")" aria-labelledby="next-head">
@@ -24,6 +25,14 @@
             }
             <a href="@($"{ManyHandsPaths.TeamPartner(Partner.Id)}?ask={New}")" aria-current="@(_current is null ? "page" : null)">Something new</a>
         </nav>
+    }
+
+    @if (WriteLink is { } write)
+    {
+        <p class="mh-form-actions">
+            <a class="mh-btn mh-btn-primary" href="@write.Href">@write.Label</a>
+            <span class="mh-help">Or record what happened:</span>
+        </p>
     }
 
     <EditForm Model="Record" FormName="record" OnValidSubmit="RecordAsync" class="mh-form mh-form-wide">
@@ -75,7 +84,7 @@
         <div class="mh-form-actions">
             @foreach (var (step, label, primary) in Buttons)
             {
-                <button class="mh-btn @(primary ? "mh-btn-primary" : "mh-btn-secondary")" type="submit" name="Record.Do" value="@step">@label</button>
+                <button class="mh-btn @(primary && WriteLink is null ? "mh-btn-primary" : "mh-btn-secondary")" type="submit" name="Record.Do" value="@step">@label</button>
             }
             @if (_current is null)
             {
@@ -150,6 +159,9 @@
 
     [Parameter, EditorRequired] public required IReadOnlyList<CrmContact> People { get; set; }
 
+    /// <summary>The mail with them, newest first: an ask with a conversation is answered in it.</summary>
+    [Parameter] public IReadOnlyList<CrmEmail> Mail { get; set; } = [];
+
     /// <summary>The link they share, with their code on it. Null until they have a code.</summary>
     [Parameter] public string? TrackingUrl { get; set; }
 
@@ -160,6 +172,9 @@
     [SupplyParameterFromQuery(Name = "ask")] private string? AskInHand { get; set; }
 
     [SupplyParameterFromQuery(Name = "event")] private string? EventSlug { get; set; }
+
+    /// <summary>They have come from writing: it went.</summary>
+    [SupplyParameterFromQuery(Name = "sent")] private bool Sent { get; set; }
 
     [SupplyParameterFromForm(FormName = "record")] private RecordInput? Record { get; set; }
 
@@ -191,7 +206,11 @@
         Correct ??= new() { AskId = Asks.FirstOrDefault()?.Id };
 
         _events = await Partners.GetEventsAsync();
-        if (!posted) Record = Fresh();
+        if (!posted)
+        {
+            Record = Fresh();
+            if (Sent) _notice = "Sent, and recorded.";
+        }
     }
 
     // The page reloads its data after something is recorded, and hands it back.
@@ -222,6 +241,25 @@
         : Partner.Stage == PartnerStage.NotNow
             ? "Nothing: we are leaving them be for now"
             : "Nothing waiting. Ask for something new when there is a reason to";
+
+    /// <summary>Where to write to them about the ask in hand, when there is anything to write.</summary>
+    private (string Href, string Label)? WriteLink
+    {
+        get
+        {
+            var toWrite = ManyHandsPaths.TeamPartnerWrite(Partner.Id, _current?.Id, eventSlug: _current is null ? EventSlug : null);
+            var thread = _current is null ? null : Mail.FirstOrDefault(m => m.EngagementId == _current.Id);
+
+            return (_current?.Status ?? EngagementStatus.Draft) switch
+            {
+                EngagementStatus.Draft => (toWrite, "Write to them"),
+                EngagementStatus.Outreach when _current!.FollowedUpOn is null => (toWrite, "Write the follow-up"),
+                EngagementStatus.Outreach or EngagementStatus.NoReply => null,
+                _ when thread is not null => (ManyHandsPaths.InboxThread(thread.ConversationId), "Open the conversation"),
+                _ => (toWrite, "Write to them")
+            };
+        }
+    }
 
     private RecordInput Fresh() => new()
     {

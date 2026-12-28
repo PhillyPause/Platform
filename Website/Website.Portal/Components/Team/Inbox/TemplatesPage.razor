@@ -1,5 +1,7 @@
 @page "/team/inbox/templates"
 @inject CrmEmailRepository Emails
+@inject PartnerRepository Partners
+@inject EmailDispatcher Links
 
 <PageMeta Title="Templates" Description="Outreach email templates." NoIndex="true" />
 
@@ -7,7 +9,10 @@
     <div>
         <p class="mh-crumb"><a href="@ManyHandsPaths.Inbox">Inbox</a></p>
         <h1>Templates</h1>
-        <p class="mh-summary">Letters the team sends often. Start a new email from one and change what needs changing.</p>
+        <p class="mh-summary">
+            Letters the team sends often. Start a new email from one and change what needs changing. Letters to
+            partners are on each partner&rsquo;s own page, under Write to them.
+        </p>
     </div>
 </header>
 
@@ -64,17 +69,62 @@
     </section>
 </div>
 
+<section class="mh-panel" aria-labelledby="posts-head">
+    <div class="mh-panel-head">
+        <h2 id="posts-head">Posts</h2>
+        <p>Read the rules of the place first, and stay to answer</p>
+    </div>
+    <div class="mh-columns">
+        @for (var i = 0; i < _posts.Count; i++)
+        {
+            var post = _posts[i];
+            var id = $"post-{i}";
+            <div class="mh-form">
+                <h3>@post.Name</h3>
+                <p class="mh-small">@post.Where</p>
+                @if (post.Title is not null)
+                {
+                    <label class="mh-field">
+                        <span class="mh-label">Title</span>
+                        <input id="@($"{id}-title")" value="@post.Title" />
+                    </label>
+                }
+                <label class="mh-field">
+                    <span class="mh-label">Post</span>
+                    <textarea id="@id" rows="8">@post.Body</textarea>
+                </label>
+                <div class="mh-form-actions">
+                    @if (post.Title is not null)
+                    {
+                        <button class="mh-btn mh-btn-secondary" type="button" data-copy="@($"#{id}-title")" data-finish>Copy the title</button>
+                    }
+                    <button class="mh-btn mh-btn-secondary" type="button" data-copy="@($"#{id}")" data-finish>Copy the post</button>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
 @code {
+    /// <summary>The code on a post's link, so signups say they came from one.</summary>
+    private const string PostCode = "reddit";
+
     [SupplyParameterFromForm(FormName = "template")] private TemplateInput? Input { get; set; }
     [SupplyParameterFromForm(FormName = "remove")] private RemoveInput? Remove { get; set; }
 
     private IReadOnlyList<CrmEmailTemplate> _templates = [];
+    private IReadOnlyList<KitPost> _posts = [];
 
     protected override async Task OnInitializedAsync()
     {
         Input ??= new();
         Remove ??= new();
         _templates = await Emails.GetTemplatesAsync();
+
+        var next = PartnerWork.DefaultEvent(await Partners.GetEventsAsync());
+        _posts = PartnerLetters.Posts(
+            next is null ? null : new LetterEvent(next.Title, Show.Spoken(next.StartsAt), next.Location),
+            Links.SharedLink(next?.Slug, PostCode));
     }
 
     private async Task AddAsync()

@@ -53,7 +53,7 @@
     <div class="mh-stack">
         @if (IsPartner)
         {
-            <PartnerWork Partner="_partner!" Asks="_asks" People="_contacts" TrackingUrl="@TrackingUrl" OnRecorded="ReloadAsync" />
+            <PartnerWork Partner="_partner!" Asks="_asks" People="_contacts" Mail="_emails" TrackingUrl="@TrackingUrl" OnRecorded="ReloadAsync" />
         }
 
         <section class="mh-panel" aria-labelledby="people-head">
@@ -72,7 +72,7 @@
                                 <div class="mh-list-main">
                                     <strong>@contact.FullName</strong>@(contact.RoleTitle is { } role ? $", {role}" : "")
                                     <div class="mh-meta">
-                                        @if (contact.Email is { } email) { <span><a href="@($"{ManyHandsPaths.InboxCompose}?contact={contact.Id}")">@email</a></span> }
+                                        @if (contact.Email is { } email) { <span><a href="@(IsPartner ? ManyHandsPaths.TeamPartnerWrite(Id, contactId: contact.Id) : $"{ManyHandsPaths.InboxCompose}?contact={contact.Id}")">@email</a></span> }
                                         @if (contact.Phone is { } phone) { <span>@phone</span> }
                                     </div>
                                 </div>
@@ -167,6 +167,7 @@
                             <li>
                                 <div class="mh-list-main">
                                     <a href="@ManyHandsPaths.InboxThread(email.ConversationId)">@email.Subject</a>
+                                    @if (email.Status == EmailStatus.Failed) { <span class="mh-badge mh-badge-danger">not delivered</span> }
                                     <div class="mh-meta">
                                         <span>@(email.Direction == EmailDirection.Inbound ? "from" : "to") @(email.Direction == EmailDirection.Inbound ? email.FromAddress : email.ToAddress)</span>
                                         <span>@Show.Stamp(email.OccurredAt)</span>

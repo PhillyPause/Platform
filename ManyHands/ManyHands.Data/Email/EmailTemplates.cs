@@ -190,6 +190,43 @@ public static class EmailTemplates
             ],
             WayOut(unsubscribeUrl));
 
+    /// <summary>
+    /// To an organizer: someone they wrote to has answered. It carries the
+    /// answer, and a button rather than a reply address, because answering
+    /// belongs in the thread where everyone can see it.
+    /// </summary>
+    public static EmailContent OutreachAnswered(EmailSite site, string displayName, OutreachNews news, string unsubscribeUrl)
+    {
+        var who = news.OrganizationName ?? OutreachEmail.SenderAddress(news.Email.FromAddress);
+        var said = MailText.Split(news.Email.BodyText).Said;
+
+        return Compose(site, $"{who} wrote back",
+            preheader: news.Email.Subject,
+            [
+                Greeting(displayName),
+                Paragraph($"{news.Email.FromAddress} answered “{news.Email.Subject}”:"),
+                said.Length == 0 ? null : Quote(said.Length > LongestAnswer ? $"{said[..LongestAnswer].TrimEnd()}…" : said),
+                Button("Answer them", site.Link(ManyHandsPaths.InboxThread(news.Email.ConversationId)), "Answer them here:"),
+                Quiet("Write back from that page. A reply to this email comes to us, not to them.")
+            ],
+            WayOut(unsubscribeUrl));
+    }
+
+    /// <summary>To an organizer: a message of theirs bounced, so nobody is waiting to answer it.</summary>
+    public static EmailContent OutreachUndelivered(EmailSite site, string displayName, OutreachNews news, string unsubscribeUrl) =>
+        Compose(site, $"Not delivered: {news.Email.Subject}",
+            preheader: $"It never reached {news.Email.ToAddress}.",
+            [
+                Greeting(displayName),
+                Paragraph($"Your message “{news.Email.Subject}” never reached {news.Email.ToAddress}. The address may be wrong, or " +
+                          "no longer used. Look for another, or another way to reach them, and try again."),
+                Button("See the message", site.Link(ManyHandsPaths.InboxThread(news.Email.ConversationId)), "See the message:")
+            ],
+            WayOut(unsubscribeUrl));
+
+    /// <summary>As much of an answer as the email about it carries; the thread has it all.</summary>
+    private const int LongestAnswer = 1500;
+
     private static EmailPart BringAFriend(EmailSite site, EmailActivity activity)
     {
         var url = site.Link(activity.SignUpPath);

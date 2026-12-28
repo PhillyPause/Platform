@@ -1,0 +1,399 @@
+@page "/team/partners/{Id:guid}/write"
+@using ManyHands.Data.Email
+@inject CrmRepository Crm
+@inject CrmEmailRepository Emails
+@inject PartnerRepository Partners
+@inject OutreachEmail Outreach
+@inject EmailDispatcher Links
+@inject NavigationManager Navigation
+
+@* Writing to a partner. The kit's letter for them is here to start from, with
+   what we know filled in (PartnerLetters); what only the writer can say stays
+   in [brackets], and nothing goes while any are left. It goes by email from
+   here, or gets copied into wherever they take messages and marked as sent.
+   Either way the ask moves, so there is nothing to record afterwards. *@
+
+<PageMeta Title="@(_org is null ? "Write" : $"Write to {_org.Name}")" Description="Write to a partner." NoIndex="true" />
+
+@if (_org is null || _partner is null)
+{
+    return;
+}
+
+<header class="mh-page-head">
+    <div>
+        <p class="mh-crumb"><a href="@Back">@_org.Name</a></p>
+        <h1>@Heading</h1>
+        <p class="mh-summary">@PartnerText.AskTitle(_rung, _event?.Title)</p>
+    </div>
+</header>
+
+@if (_problem is not null)
+{
+    <p class="mh-error" role="alert">@_problem</p>
+}
+
+@if (_stop is not null)
+{
+    <p class="mh-notice">@_stop <a href="@Back">Back to @_org.Name</a></p>
+    return;
+}
+
+@if (_already is not null)
+{
+    <p class="mh-notice mh-notice-warn">
+        They are already being asked something: <a href="@ManyHandsPaths.TeamPartnerAsk(Id, _already.Id)">@PartnerText.AskTitle(_already.AskRung, _already.ActivityTitle)</a>.
+        One ask at a time works best.
+    </p>
+}
+
+@if (_ask is null)
+{
+    <nav class="mh-filter" aria-label="What to ask">
+        <span class="mh-filter-label">Ask them to</span>
+        @foreach (var rung in Enum.GetValues<AskRung>())
+        {
+            <a href="@Here(rung: rung)" aria-current="@(rung == _rung ? "page" : null)">@PartnerText.Rung(rung)</a>
+        }
+    </nav>
+    <nav class="mh-filter" aria-label="For which event">
+        <span class="mh-filter-label">For</span>
+        @foreach (var one in _events)
+        {
+            <a href="@Here(eventSlug: one.Slug)" aria-current="@(one.Id == _event?.Id ? "page" : null)">@one.Title</a>
+        }
+        <a href="@Here(eventSlug: NoEvent)" aria-current="@(_event is null ? "page" : null)">No event</a>
+    </nav>
+}
+@if (_people.Count > 1)
+{
+    <nav class="mh-filter" aria-label="To whom">
+        <span class="mh-filter-label">To</span>
+        @foreach (var person in _people)
+        {
+            <a href="@Here(to: person.Id)" aria-current="@(person.Id == _to?.Id ? "page" : null)">@person.FullName</a>
+        }
+    </nav>
+}
+
+<div class="mh-columns">
+    <section class="mh-panel mh-editor-panel" aria-label="The message">
+        <EditForm Model="Letter" FormName="letter" OnValidSubmit="SubmitAsync" class="mh-form mh-form-wide">
+            <DataAnnotationsValidator />
+            <input type="hidden" name="Letter.SendId" value="@Letter!.SendId" />
+            <input type="hidden" name="Letter.WrittenAt" value="@Letter!.WrittenAt" />
+            @if (_to is not null)
+            {
+                <p class="mh-meta">
+                    <span>To @_to.FullName, @_to.Email</span>
+                    <span>From @_from, @Outreach.Mailbox</span>
+                </p>
+            }
+            <label class="mh-field">
+                <span class="mh-label">Subject</span>
+                <InputText @bind-Value="Letter!.Subject" id="letter-subject" />
+                <ValidationMessage For="() => Letter!.Subject" />
+            </label>
+            <label class="mh-field">
+                <span class="mh-label">Message</span>
+                <InputTextArea @bind-Value="Letter!.Body" id="letter-body" rows="20" />
+                <span class="mh-help">What is in [brackets] is yours to fill in, or take out. It will not go while any are left.</span>
+                <ValidationMessage For="() => Letter!.Body" />
+            </label>
+            @if (_to is not null)
+            {
+                <div class="mh-form-actions">
+                    <button class="mh-btn mh-btn-primary" type="submit" name="Letter.Do" value="@Send">Send it</button>
+                    <span class="mh-help">
+                        @(Outreach.AnswersGoTo is { } elsewhere
+                            ? $"Answers go to {elsewhere}. When one comes, record it on their page."
+                            : "Their answer comes back here, moves the ask, and is emailed to you.")
+                    </span>
+                </div>
+                <details class="mh-fold mh-panel-foot">
+                    <summary>Send it another way</summary>
+                    @ByHand
+                </details>
+            }
+            else
+            {
+                @ByHand
+            }
+        </EditForm>
+    </section>
+
+    <aside class="mh-stack" aria-label="What we know about them">
+        <section class="mh-panel" aria-labelledby="know-head">
+            <h2 id="know-head">For the first line</h2>
+            @if (_partner.WhyTheyFit is { } why) { <p>@why</p> }
+            @if (_org.Description is { } about && about != _partner.WhyTheyFit) { <p>@about</p> }
+            <p class="mh-meta">
+                @if (_partner.Category is { } category) { <span>@category</span> }
+                @if (_partner.FoundVia is { } via) { <span>Found via @via</span> }
+                @if (_partner.ContactChannel is { } channel) { <span>Reach them: @channel</span> }
+                @if (Website is { } site) { <span><a href="@site" target="_blank" rel="noopener">Website</a></span> }
+            </p>
+            @if (_links.Count > 0)
+            {
+                <h3>Who they know</h3>
+                <ul class="mh-list">
+                    @foreach (var link in _links)
+                    {
+                        <li><div class="mh-list-main">@link.OtherName<div class="mh-meta"><span>@link.Connection</span></div></div></li>
+                    }
+                </ul>
+            }
+        </section>
+        @if (_people.Count == 0)
+        {
+            <p class="mh-small">Nobody there has an email address here. <a href="@($"{Back}#people-head")">Add someone</a> to send it from this page.</p>
+        }
+    </aside>
+</div>
+
+@code {
+    private const string Send = "send";
+    private const string SentByHand = "by-hand";
+    private const string NoEvent = "none";
+
+    [Parameter] public Guid Id { get; set; }
+
+    [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromQuery(Name = "ask")] private Guid? AskInHand { get; set; }
+    [SupplyParameterFromQuery(Name = "rung")] private string? RungName { get; set; }
+    [SupplyParameterFromQuery(Name = "event")] private string? EventSlug { get; set; }
+    [SupplyParameterFromQuery(Name = "to")] private Guid? To { get; set; }
+
+    [SupplyParameterFromForm(FormName = "letter")] private LetterInput? Letter { get; set; }
+
+    private CrmOrganization? _org;
+    private PartnerDetails? _partner;
+    private PartnerAsk? _ask;
+    private PartnerAsk? _already;
+    private AskRung _rung;
+    private PartnerEvent? _event;
+    private IReadOnlyList<PartnerEvent> _events = [];
+    private IReadOnlyList<CrmContact> _people = [];
+    private IReadOnlyList<OrganizationLink> _links = [];
+    private CrmContact? _to;
+    private CrmEmail? _last;
+    private string _from = string.Empty;
+    private string? _stop;
+    private string? _problem;
+
+    private static readonly InteractionKind[] Channels =
+        [InteractionKind.Message, InteractionKind.WebForm, InteractionKind.Email, InteractionKind.SocialMedia, InteractionKind.Letter];
+
+    private string Back => _ask is { } ask ? ManyHandsPaths.TeamPartnerAsk(Id, ask.Id) : ManyHandsPaths.TeamPartner(Id);
+
+    private string? Website => Show.SafeLink(_org?.Website);
+
+    private EngagementStatus Status => _ask?.Status ?? EngagementStatus.Draft;
+
+    private string Heading => Status switch
+    {
+        EngagementStatus.Draft => $"Write to {_org!.Name}",
+        EngagementStatus.Outreach => $"Follow up with {_org!.Name}",
+        _ => $"Write back to {_org!.Name}"
+    };
+
+    /// <summary>For Meetup, their own form and the like: copy it, open them, say it is done.</summary>
+    private RenderFragment ByHand => @<text>
+        <p class="mh-help">
+            Copy it, send it where they take messages@(_partner!.ContactChannel is { } channel ? $" ({channel})" : ""), then say so here.
+        </p>
+        <div class="mh-form-actions">
+            @if (Website is { } site)
+            {
+                <a class="mh-btn mh-btn-secondary" href="@site" target="_blank" rel="noopener" data-copy="#letter-body" data-finish>Copy it and open their site</a>
+            }
+            else
+            {
+                <button class="mh-btn mh-btn-secondary" type="button" data-copy="#letter-body" data-finish>Copy it</button>
+            }
+        </div>
+        <label class="mh-field">
+            <span class="mh-label">How it went</span>
+            <InputSelect @bind-Value="Letter!.How">
+                @foreach (var how in Channels) { <option value="@how">@PartnerText.Channel(how)</option> }
+            </InputSelect>
+        </label>
+        <div class="mh-form-actions">
+            <button class="mh-btn @(_to is null ? "mh-btn-primary" : "mh-btn-secondary")" type="submit" name="Letter.Do" value="@SentByHand">I sent it</button>
+        </div>
+    </text>;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Set before the first await: the page renders there, and the form
+        // needs a model to render at all.
+        var posted = Letter is not null;
+        Letter ??= new() { SendId = Guid.NewGuid() };
+
+        _partner = await Partners.GetPartnerAsync(Id);
+        _org = _partner?.Stage is null ? null : await Crm.GetOrganizationAsync(Id);
+        if (_org is null)
+        {
+            HttpContext.Response.StatusCode = StatusCodes.Status404NotFound;
+            return;
+        }
+
+        var asks = await Partners.GetAsksAsync(Id);
+        _events = await Partners.GetEventsAsync();
+        _links = await Partners.GetLinksAsync(Id);
+        _from = await Outreach.SenderNameAsync(HttpContext.User.VolunteerId());
+        ChooseAsk(asks);
+
+        // A person by name before an address that is nobody's in particular.
+        _people = [.. (await Crm.GetContactsAsync(Id))
+            .Where(p => !string.IsNullOrWhiteSpace(p.Email))
+            .OrderBy(p => p.FullName == PartnerText.GeneralAddress)];
+        _last = _ask is null ? null : (await Emails.GetForOrganizationAsync(Id)).FirstOrDefault(e => e.EngagementId == _ask.Id);
+        _to = _people.FirstOrDefault(p => p.Id == To)
+              ?? _people.FirstOrDefault(p => p.Id == _last?.ContactId)
+              ?? _people.FirstOrDefault();
+
+        if (NeverContact.Matches(_org.Name, _org.Website)) _stop = "PhillyPause does not contact this organisation.";
+        else if (_ask is { } ask
+                 && PartnerRules.Apply(ask.Status, ask.FollowedUpOn is not null, PartnerRules.StepForWriting(ask.Status)) is AskMove.Refused no) _stop = no.Why;
+
+        if (!posted && _stop is null) StartLetter();
+    }
+
+    private void ChooseAsk(IReadOnlyList<PartnerAsk> asks)
+    {
+        if (asks.FirstOrDefault(a => a.Id == AskInHand) is { } inHand)
+        {
+            _ask = inHand;
+            _rung = inHand.AskRung;
+            _event = _events.FirstOrDefault(e => e.Id == inHand.ActivityId);
+            return;
+        }
+
+        _rung = Enum.TryParse<AskRung>(RungName, ignoreCase: true, out var rung) && Enum.IsDefined(rung)
+            ? rung
+            : PartnerRules.NextRung(asks) ?? AskRung.SharedAction;
+        _event = EventSlug == NoEvent ? null : _events.FirstOrDefault(e => e.Slug == EventSlug) ?? PartnerWork.DefaultEvent(_events);
+
+        // Asked already, whatever way they got here: then this is about that.
+        _ask = asks.FirstOrDefault(a => a.IsOpen && a.Status != EngagementStatus.Draft && a.AskRung == _rung && a.ActivityId == _event?.Id);
+        if (_ask is null) _already = asks.FirstOrDefault(a => a.IsOpen && a.Status != EngagementStatus.Draft);
+    }
+
+    private void StartLetter()
+    {
+        var audience = _partner!.Audience ?? Audience.Civic;
+        var facts = new LetterFacts(
+            _org!.Name, _to?.FullName, PersonName.Proper(HttpContext.User.Identity?.Name ?? "[Your name]"),
+            _event is null ? null : new LetterEvent(_event.Title, Show.Spoken(_event.StartsAt), _event.Location),
+            Links.SharedLink(_event?.Slug, _partner.TrackingCode));
+
+        var letter = Status switch
+        {
+            EngagementStatus.Draft => PartnerLetters.First(audience, _rung, facts),
+            EngagementStatus.Outreach => PartnerLetters.FollowUp(_last?.Subject, audience, _rung, facts),
+            _ => PartnerLetters.Blank(_last?.Subject, audience, facts)
+        };
+
+        Letter!.WrittenAt = Status;
+        Letter.Subject = letter.Subject;
+        Letter.Body = letter.Body;
+        Letter.How = PartnerRules.LikelyChannel(0, _partner.ContactChannel);
+    }
+
+    private async Task SubmitAsync()
+    {
+        if (_stop is not null) return;
+
+        // The page was opened when the ask stood somewhere else: the button was
+        // pressed twice, or someone else got there first. Taking it as it
+        // comes would count a first message as the follow-up.
+        if (Letter!.WrittenAt != Status)
+        {
+            if (Letter.Do == Send && await Outreach.FindSentAsync(Letter.SendId) is { } already) Done(already.EngagementId);
+            else _problem = $"This has been recorded since you opened the page, and now stands at {PartnerText.AskStatus(Status)}. Nothing more was sent or recorded.";
+            return;
+        }
+
+        var by = HttpContext.User.VolunteerId();
+        var subject = Letter!.Subject.Trim();
+        var body = Letter.Body.Trim();
+        var wanted = new NewAsk(_rung, _event?.Id);
+
+        if (Letter.Do == Send)
+        {
+            if (_to?.Email is not { } address)
+            {
+                _problem = "Nobody there has an email address here. Add someone on their page, or send it another way.";
+                return;
+            }
+
+            _problem = PartnerLetters.NotReady(subject, body);
+            if (_problem is not null) return;
+
+            var askId = _ask?.Id ?? await Partners.AddAskAsync(Id, wanted);
+            var result = await Outreach.SendAsync(new OutreachLetter(
+                address, subject, body, Id, _to.Id, askId, _last?.ConversationId, by, Letter.SendId));
+
+            switch (result)
+            {
+                case OutreachResult.Refused no:
+                    _problem = no.Why;
+                    break;
+                case OutreachResult.Sent { Failed: true }:
+                    _problem = "That did not send, and the ask has not moved. Try again in a minute.";
+                    Letter.SendId = Guid.NewGuid();
+                    break;
+                case OutreachResult.Sent sent:
+                    Done(sent.Email.EngagementId);
+                    break;
+            }
+        }
+        else
+        {
+            var recorded = await Partners.RecordAsync(
+                Id, new PartnerEntry(PartnerRules.StepForWriting(Status), _ask?.Id, wanted, Letter.How, body, DateTimeOffset.UtcNow), by);
+
+            if (recorded is RecordResult.Recorded done) Done(done.AskId);
+            else _problem = recorded is RecordResult.Refused no ? no.Why : "That is not here any more.";
+        }
+    }
+
+    private void Done(Guid? askId) =>
+        Navigation.NavigateTo(askId is Guid id ? $"{ManyHandsPaths.TeamPartnerAsk(Id, id)}&sent=true" : ManyHandsPaths.TeamPartner(Id));
+
+    /// <summary>This page with one choice changed, which starts the letter afresh.</summary>
+    private string Here(AskRung? rung = null, string? eventSlug = null, Guid? to = null)
+    {
+        var query = new List<string>();
+        if (_ask is not null) query.Add($"ask={_ask.Id}");
+        else
+        {
+            query.Add($"rung={rung ?? _rung}");
+            query.Add($"event={Uri.EscapeDataString(eventSlug ?? _event?.Slug ?? NoEvent)}");
+        }
+
+        if ((to ?? To) is Guid person) query.Add($"to={person}");
+        return $"{ManyHandsPaths.TeamPartnerWrite(Id)}?{string.Join('&', query)}";
+    }
+
+    private sealed class LetterInput
+    {
+        public string? Do { get; set; }
+        public Guid SendId { get; set; }
+
+        /// <summary>Where the ask stood when the letter was started.</summary>
+        public EngagementStatus WrittenAt { get; set; }
+
+        [Required(ErrorMessage = "Give it a subject.")]
+        [StringLength(300)]
+        public string Subject { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Write something first.")]
+        [StringLength(10_000, ErrorMessage = "That is too long: 10,000 characters at most.")]
+        public string Body { get; set; } = string.Empty;
+
+        public InteractionKind How { get; set; }
+    }
+}

@@ -144,6 +144,23 @@ public static class ManyHandsPaths
     /// <summary>The same page with one ask in hand.</summary>
     public static string TeamPartnerAsk(Guid organizationId, Guid askId) => $"{TeamPartner(organizationId)}?ask={askId}";
 
+    /// <summary>
+    /// Writing to a partner. <c>?ask=</c> names an ask there already is; for a
+    /// new one, <c>?rung=</c> and <c>?event=</c> say what. <c>?to=</c> picks a
+    /// person.
+    /// </summary>
+    public static string TeamPartnerWrite(Guid organizationId, Guid? askId = null, Guid? contactId = null, string? eventSlug = null)
+    {
+        var query = string.Join('&', new[]
+        {
+            askId is null ? null : $"ask={askId}",
+            contactId is null ? null : $"to={contactId}",
+            eventSlug is null ? null : $"event={Uri.EscapeDataString(eventSlug)}"
+        }.OfType<string>());
+
+        return $"{TeamPartner(organizationId)}/write{(query.Length == 0 ? string.Empty : $"?{query}")}";
+    }
+
     /// <summary>The path a partner shares: the front page, with their code on it.</summary>
     public static string PartnerLink(string trackingCode) => TrackingCode.Append("/", trackingCode);
 

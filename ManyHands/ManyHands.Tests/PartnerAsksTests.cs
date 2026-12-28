@@ -57,6 +57,17 @@ public sealed class PartnerAsksTests
     public void The_stage_moves_forward_by_itself_and_never_back(PartnerStage from, PartnerStep step, PartnerStage to) =>
         Assert.Equal(to, PartnerRules.StageAfter(from, step));
 
+    [Theory]
+    [InlineData(EngagementStatus.Draft, PartnerStep.Wrote)]
+    [InlineData(EngagementStatus.Outreach, PartnerStep.FollowedUp)]
+    [InlineData(EngagementStatus.Scheduling, PartnerStep.Wrote)]
+    [InlineData(EngagementStatus.Confirmed, PartnerStep.Wrote)]
+    [InlineData(EngagementStatus.Completed, PartnerStep.Note)]
+    [InlineData(EngagementStatus.Declined, PartnerStep.Note)]
+    [InlineData(EngagementStatus.NoReply, PartnerStep.FollowedUp)]
+    public void What_writing_amounts_to_depends_on_where_the_ask_stands(EngagementStatus status, PartnerStep step) =>
+        Assert.Equal(step, PartnerRules.StepForWriting(status));
+
     [Fact]
     public void The_follow_up_falls_due_a_week_after_asking()
     {

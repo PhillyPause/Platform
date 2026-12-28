@@ -51,6 +51,13 @@ public sealed class PartnerSheetTests
     public void PauseAI_US_is_never_contacted(string name, string? website) =>
         Assert.True(NeverContact.Matches(name, website));
 
+    [Theory]
+    [InlineData("someone@pauseai-us.org", true)]
+    [InlineData("info@pauseai.info", false)]
+    [InlineData("someone@example.test", false)]
+    [InlineData(null, false)]
+    public void Nor_is_any_address_of_theirs(string? address, bool theirs) => Assert.Equal(theirs, NeverContact.MatchesAddress(address));
+
     [Fact]
     public void Other_organisations_may_be() => Assert.False(NeverContact.Matches("PauseAI (Philly) Meetup group", "https://www.meetup.com/pauseai-philly"));
 

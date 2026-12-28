@@ -29,6 +29,14 @@ public sealed class EmailDispatcher(
     /// <summary>The picture and reading an activity's emails carry, if it has any.</summary>
     public ActivityFeature? FeatureOf(string slug) => _options.Features.GetValueOrDefault(slug);
 
+    /// <summary>
+    /// The link a letter or a post carries: an event's own page, or the site's
+    /// front page when it is about none, with the code that says who brought
+    /// them, when there is one.
+    /// </summary>
+    public string SharedLink(string? eventSlug, string? code) => Link(TrackingCode.Append(
+        eventSlug is null ? "/" : FeatureOf(eventSlug)?.Path ?? ManyHandsPaths.Activity(eventSlug), code));
+
     /// <summary>An absolute link to one of <see cref="ManyHandsPaths"/>.</summary>
     public string Link(string path) => $"{PublicBaseUrl}{path}";
 

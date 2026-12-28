@@ -22,17 +22,21 @@ public sealed class EmailOptions
     public string? ApiKey { get; set; }
 
     /// <summary>
-    /// Where outreach mail — to offices, venues, the press — goes out from and
+    /// Where outreach mail — to offices, venues, partners — goes out from and
     /// replies come back to. Falls back to <see cref="FromAddress"/>.
     /// </summary>
     public string? OutreachAddress { get; set; }
 
     /// <summary>
-    /// The shared secret the inbound mail webhook expects in its
-    /// <c>X-Inbound-Token</c> header. Unset means the webhook is off: it
-    /// answers 404 rather than taking anonymous mail.
+    /// A Resend key that can read the mail it receives for
+    /// <see cref="OutreachAddress"/>'s domain: one with full access, where
+    /// <see cref="ApiKey"/> only sends. It is the switch. Without it nothing is
+    /// fetched, and answers to outreach go to <see cref="ReplyToAddress"/>, so
+    /// none are lost.
     /// </summary>
-    public string? InboundSecret { get; set; }
+    public string? InboundApiKey { get; set; }
+
+    public bool ReceivesMail => UsesResend && !string.IsNullOrWhiteSpace(InboundApiKey);
 
     /// <summary>The public origin every link in an email is built on.</summary>
     public string PublicBaseUrl { get; set; } = "http://localhost:5203";

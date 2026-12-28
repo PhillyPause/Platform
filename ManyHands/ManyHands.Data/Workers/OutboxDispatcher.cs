@@ -25,6 +25,7 @@ public sealed class OutboxDispatcher(
     PingRepository pings,
     InviteRepository invites,
     AuthTokenRepository tokens,
+    CrmEmailRepository outreach,
     EmailDispatcher email,
     DiscordQueries discordQueries,
     IDiscordSender discord,
@@ -69,6 +70,10 @@ public sealed class OutboxDispatcher(
 
             case OutboxKinds.InviteSent:
                 await HandleInviteAsync(message, ct);
+                break;
+
+            case OutboxKinds.OutreachNews:
+                await HandleOutreachNewsAsync(message, ct);
                 break;
 
             default:
@@ -330,6 +335,24 @@ public sealed class OutboxDispatcher(
         // until they accept. One unsolicited invite is what the organizer
         // vouched for by sending it.
         await email.SendRawAsync(null, issued.Invite.Email, content, "invite.sent", ct: ct);
+    }
+
+    /// <summary>
+    /// Someone answered outreach mail, or a message of ours never reached them.
+    /// Nobody sits watching the inbox, so whoever is dealing with them hears
+    /// of it by email. With nobody dealing with them, it waits in the inbox.
+    /// </summary>
+    private async Task HandleOutreachNewsAsync(OutboxMessage message, CancellationToken ct)
+    {
+        if (ReadGuid(message.Payload, "emailId") is not Guid emailId) return;
+        if (await outreach.GetNewsAsync(emailId, ct) is not { TellId: Guid tellId } news) return;
+        if (await volunteers.GetByIdAsync(tellId, ct) is not { IsDeleted: false } writer) return;
+
+        var content = news.Email.Direction == EmailDirection.Inbound
+            ? EmailTemplates.OutreachAnswered(email.Site, writer.DisplayName, news, email.UnsubscribeUrl(writer.CommsKey))
+            : EmailTemplates.OutreachUndelivered(email.Site, writer.DisplayName, news, email.UnsubscribeUrl(writer.CommsKey));
+
+        await email.SendAsync(writer, content, OutboxKinds.OutreachNews, ct: ct);
     }
 
     internal static Guid? ReadGuid(string payload, string property)

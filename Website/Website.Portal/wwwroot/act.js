@@ -2,7 +2,9 @@
 // without them. Event delegation, so enhanced navigation needs nothing
 // re-attached.
 //
-// 1. Copy: a button with data-copy="#id" copies that field's text.
+// 1. Copy: a button with data-copy="#id" copies that field's text. With
+//    data-finish it copies nothing while the text still has something in
+//    [brackets] for its writer to fill in, and shows them the first.
 // 2. Email: a link with data-mailto="address" rebuilds its mailto: from the
 //    subject and body fields as they are now, so what the reader edited is
 //    what their mail app opens. Without script, the link still carries the
@@ -36,13 +38,26 @@ const opened = (element) => {
   }
 };
 
+const unfilled = (field) => /\[[^[\]\r\n]{1,300}\]/.exec(field.value ?? '');
+
 document.addEventListener('click', async (event) => {
   const copy = event.target.closest('[data-copy]');
   if (copy) {
     const field = document.querySelector(copy.dataset.copy);
     if (!field) return;
     const text = fill('value' in field ? field.value : field.textContent, valuesOf(copy));
-    const label = copy.textContent;
+    // Kept from the first press, so a second one soon after does not take
+    // "Copied" for the button's own words.
+    const label = copy.dataset.label ??= copy.textContent;
+    const left = 'finish' in copy.dataset ? unfilled(field) : null;
+    if (left) {
+      event.preventDefault();
+      field.focus();
+      field.setSelectionRange(left.index, left.index + left[0].length);
+      copy.textContent = 'Fill in the [brackets] first';
+      setTimeout(() => { copy.textContent = label; }, 2500);
+      return;
+    }
     try {
       await navigator.clipboard.writeText(text);
       copy.textContent = 'Copied';

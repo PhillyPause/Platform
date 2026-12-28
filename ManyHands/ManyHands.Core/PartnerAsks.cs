@@ -55,7 +55,7 @@ public sealed record PartnerAsk(
 }
 
 /// <summary>An event partners can be asked to help with.</summary>
-public sealed record PartnerEvent(Guid Id, string Title, string Slug, DateTimeOffset? StartsAt);
+public sealed record PartnerEvent(Guid Id, string Title, string Slug, DateTimeOffset? StartsAt, string? Location = null);
 
 /// <summary>What recording a step does to an ask: where it moves, or why it cannot.</summary>
 public abstract record AskMove
@@ -151,6 +151,27 @@ public static class PartnerRules
             _ => new AskMove.Refused("Only an ask still waiting for an answer can be closed as No reply.")
         };
     }
+
+    /// <summary>
+    /// What writing to them about an ask amounts to: the first message, the
+    /// one follow-up, or just talking once they have answered. An ask that has
+    /// ended with an answer takes a note, since thanking someone who said no is
+    /// not asking again; one that ended without an answer takes nothing, and
+    /// <see cref="Apply"/> says so.
+    /// </summary>
+    public static PartnerStep StepForWriting(EngagementStatus status) => status switch
+    {
+        EngagementStatus.Outreach or EngagementStatus.NoReply => PartnerStep.FollowedUp,
+        EngagementStatus.Completed or EngagementStatus.Declined => PartnerStep.Note,
+        _ => PartnerStep.Wrote
+    };
+
+    /// <summary>
+    /// What hearing from them amounts to. Someone who said no and then writes
+    /// "good luck" has not changed their mind; a person decides that.
+    /// </summary>
+    public static PartnerStep StepForHearing(EngagementStatus status) =>
+        status is EngagementStatus.Declined ? PartnerStep.Note : PartnerStep.Replied;
 
     /// <summary>
     /// The stage after a step. It moves forward by itself, up to Helping, and
