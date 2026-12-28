@@ -82,7 +82,7 @@ SDK and the publish. Three things it imposes:
 
 The domain's registration and its DNS are both at Cloudflare, in the account
 that signs in as `louis@phillypause.org` and holds nothing else
-(`keyla`/`zod.ns.cloudflare.com`). It renews every August. Two records carry
+(`keyla`/`zod.ns.cloudflare.com`). It renews itself each July. Two records carry
 the site, both **proxied**:
 
 | Type | Name | Target |

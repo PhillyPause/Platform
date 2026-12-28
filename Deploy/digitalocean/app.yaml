@@ -74,8 +74,14 @@ services:
         scope: RUN_TIME
         value: info@phillypause.org
 
-      # Mail to partners and offices goes from here. Answers go to the
-      # ReplyToAddress until Email__InboundApiKey is set (HOSTING.md).
+      # Resend's second key, with full access: it reads the answers that come
+      # back to the address below (HOSTING.md). Encrypted like the first.
+      - key: Email__InboundApiKey
+        scope: RUN_TIME
+        type: SECRET
+        value: EV[1:t+ui3avFlbwRqb2BQxFH5EyOcYMaIr+V:JCO0Sey3tpO4BNXB2wJEFCkp0ii35mVDF5Ta5bhN6C3Yz23zYinVJ737LsjmJzv9BE8nZA==]
+
+      # Mail to partners and offices goes from here, and answers come back to it.
       - key: Email__OutreachAddress
         scope: RUN_TIME
         value: partners@mail.phillypause.org
