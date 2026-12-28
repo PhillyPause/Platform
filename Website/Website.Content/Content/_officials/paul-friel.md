@@ -27,6 +27,14 @@ committees:
   - "Energy"
   - "Gaming Oversight"
 ai_record:
+  - summary: "Announced a bill for 2027 to let towns pause data-center applications for up to a year while they write their rules."
+    date: 2026-12-09
+    source: "https://www.palegis.us/house/co-sponsorship/memo?memoID=50710"
+    verified: true
+  - summary: "Announced with Rep. Pielli and others a bill for 2027 to stop data centers from becoming public utilities."
+    date: 2026-12-01
+    source: "https://www.palegis.us/house/co-sponsorship/memo?memoID=49493"
+    verified: true
   - summary: "Voted for SB 806, now Act 99, which makes advertisers say so when AI-made content could mislead buyers. It passed the House 163-40."
     date: 2026-10-07
     source: "https://www.palegis.us/house/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=1510"

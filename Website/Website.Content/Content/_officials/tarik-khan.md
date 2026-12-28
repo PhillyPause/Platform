@@ -31,6 +31,10 @@ ai_record:
     date: 2026-12-03
     source: "https://www.palegis.us/house/co-sponsorship/memo?memoID=50174"
     verified: true
+  - summary: "Announced with Rep. Venkat and others, from both parties, a bill for 2027 on how hospitals and insurers use AI, to bring back HB 1925."
+    date: 2026-12-01
+    source: "https://www.palegis.us/house/co-sponsorship/memo?memoID=49477"
+    verified: true
   - summary: "Announced a bill for 2027 against deceptive AI impersonations of candidates, to bring back HB 811."
     date: 2026-12-01
     source: "https://www.palegis.us/house/co-sponsorship/memo?memoID=49959"

@@ -23,6 +23,10 @@ website: "https://www.pahouse.com/ciresi"
 committees:
   - "Communications & Technology (Chair)"
 ai_record:
+  - summary: "Announced with Rep. Haddock a resolution for 2027 against a federal ban on state AI laws, to follow HR 425."
+    date: 2026-12-28
+    source: "https://www.palegis.us/house/co-sponsorship/memo?memoID=51288"
+    verified: true
   - summary: "Announced with Rep. Ortitay a bill for 2027 to show people which images, video and audio were made by AI."
     date: 2026-12-15
     source: "https://www.palegis.us/house/co-sponsorship/memo?memoID=50994"
@@ -34,6 +38,10 @@ ai_record:
   - summary: "Announced a bill for 2027 to require a person to review AI decisions about firing and other job matters."
     date: 2026-12-02
     source: "https://www.palegis.us/house/co-sponsorship/memo?memoID=49979"
+    verified: true
+  - summary: "Announced with Rep. Venkat and others, from both parties, a bill for 2027 on how hospitals and insurers use AI, to bring back HB 1925."
+    date: 2026-12-01
+    source: "https://www.palegis.us/house/co-sponsorship/memo?memoID=49477"
     verified: true
   - summary: "Voted for SB 806, now Act 99, which makes advertisers say so when AI-made content could mislead buyers. It passed the House 163-40."
     date: 2026-10-07

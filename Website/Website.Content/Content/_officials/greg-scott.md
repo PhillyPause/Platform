@@ -31,6 +31,10 @@ ai_record:
     date: 2026-12-08
     source: "https://www.palegis.us/house/co-sponsorship/memo?memoID=50585"
     verified: true
+  - summary: "Announced with Rep. Venkat and others, from both parties, a bill for 2027 on how hospitals and insurers use AI, to bring back HB 1925."
+    date: 2026-12-01
+    source: "https://www.palegis.us/house/co-sponsorship/memo?memoID=49477"
+    verified: true
   - summary: "Announced with Rep. Shusterman a bill for 2027 on catastrophic risks from the most powerful AI: safety frameworks, incident reports, whistleblower protection and outside audits."
     date: 2026-12-01
     source: "https://www.palegis.us/house/co-sponsorship/memo?memoID=49593"

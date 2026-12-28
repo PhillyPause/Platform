@@ -32,6 +32,10 @@ ai_record:
     date: 2026-12-08
     source: "https://www.palegis.us/house/co-sponsorship/memo?memoID=50585"
     verified: true
+  - summary: "Announced with Rep. Friel and others a bill for 2027 to stop data centers from becoming public utilities."
+    date: 2026-12-01
+    source: "https://www.palegis.us/house/co-sponsorship/memo?memoID=49493"
+    verified: true
   - summary: "Announced with Rep. Khan and others a bill for 2027 against deceptive AI impersonations of candidates."
     date: 2026-12-01
     source: "https://www.palegis.us/house/co-sponsorship/memo?memoID=49959"
