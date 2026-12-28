@@ -149,9 +149,8 @@ ingress:
 domains:
   - domain: phillypause.org
     type: PRIMARY
-    # Cloudflare keeps the nameservers, so App Platform is told about the
-    # domain but does not manage its DNS. The CNAME goes in at Cloudflare.
-    zone: phillypause.org
+    # Cloudflare keeps the DNS, so neither entry has a `zone`: with one, App
+    # Platform waits for the nameservers to be its own and never makes its
+    # own certificate.
   - domain: www.phillypause.org
     type: ALIAS
-    zone: phillypause.org
