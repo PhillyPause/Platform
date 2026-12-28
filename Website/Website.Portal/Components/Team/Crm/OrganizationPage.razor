@@ -39,7 +39,7 @@
             @if (_org.State is { } state) { <span>@state@(_org.District is { } d ? $"-{d}" : "")</span> }
             @if (Show.SafeLink(_org.Website) is { } site) { <span><a href="@site" target="_blank" rel="noopener">Website</a></span> }
             <span>@_contacts.Count @(_contacts.Count == 1 ? "person" : "people")</span>
-            <span>@_tasks.Count still to do</span>
+            @if (!IsPartner || _tasks.Count > 0) { <span>@_tasks.Count still to do</span> }
         </p>
     </div>
 </header>
@@ -181,6 +181,32 @@
     </div>
 
     <aside class="mh-stack" aria-label="About them">
+        <section class="mh-panel" aria-labelledby="partner-head">
+            <h2 id="partner-head">@(IsPartner ? "About them" : "Partner with them")</h2>
+            @if (NeverContact.Matches(_org.Name, _org.Website))
+            {
+                <p class="mh-small">PhillyPause does not contact this organisation.</p>
+            }
+            else
+            {
+                @if (IsPartner)
+                {
+                    @if (_partner!.WhyTheyFit is { } why) { <p>@why</p> }
+                    @if (_org.Description is { } about && about != _partner.WhyTheyFit) { <p>@about</p> }
+                    <p class="mh-meta">
+                        @if (_partner.Category is { } category) { <span>@category</span> }
+                        @if (_partner.ContactChannel is { } channel) { <span>Reach them: @channel</span> }
+                        @if (_partner.FoundVia is { } via) { <span>Found via @via</span> }
+                    </p>
+                }
+                else
+                {
+                    <p class="mh-small">A partner is a group we ask to share our link, lend us a table or co-host. They get a place on the partners&rsquo; board.</p>
+                }
+                <PartnerForm OrganizationId="Id" Partner="_partner" OnSaved="PartnerSavedAsync" />
+            }
+        </section>
+
         @if (IsPartner && _links.Count > 0)
         {
             <section class="mh-panel" aria-labelledby="links-head">
@@ -240,35 +266,9 @@
             </section>
         }
 
-        <section class="mh-panel" aria-labelledby="partner-head">
-            <h2 id="partner-head">@(IsPartner ? "About them" : "Partner with them")</h2>
-            @if (NeverContact.Matches(_org.Name, _org.Website))
-            {
-                <p class="mh-small">PhillyPause does not contact this organisation.</p>
-            }
-            else
-            {
-                @if (IsPartner)
-                {
-                    @if (_partner!.WhyTheyFit is { } why) { <p>@why</p> }
-                    @if (_org.Description is { } about && about != _partner.WhyTheyFit) { <p>@about</p> }
-                    <p class="mh-meta">
-                        @if (_partner.Category is { } category) { <span>@category</span> }
-                        @if (_partner.ContactChannel is { } channel) { <span>Reach them: @channel</span> }
-                        @if (_partner.FoundVia is { } via) { <span>Found via @via</span> }
-                    </p>
-                }
-                else
-                {
-                    <p class="mh-small">A partner is a group we ask to share our link, lend us a table or co-host. They get a place on the partners&rsquo; board.</p>
-                }
-                <PartnerForm OrganizationId="Id" Partner="_partner" OnSaved="PartnerSavedAsync" />
-            }
-        </section>
-
         <section class="mh-panel" aria-labelledby="details-head">
             <h2 id="details-head">Details</h2>
-            <details class="mh-fold" open="@(!IsPartner)">
+            <details class="mh-fold" open="@(!IsPartner || _detailsPosted)">
             <summary>Name, kind and address</summary>
             <EditForm Model="Details" FormName="details" OnValidSubmit="SaveDetailsAsync" class="mh-form">
                 <DataAnnotationsValidator />
@@ -338,6 +338,7 @@
     private IReadOnlyList<TimelineEntry> _timeline = [];
     private IReadOnlyList<CrmEmail> _emails = [];
     private string? _notice;
+    private bool _detailsPosted;
 
     protected override async Task OnInitializedAsync()
     {
@@ -354,6 +355,8 @@
             return;
         }
 
+        // Posted, so its fold stays open until it is saved: a problem has to be seen.
+        _detailsPosted = Details is not null;
         Details ??= DetailsInput.From(_org);
         await ReloadAsync();
 
@@ -412,6 +415,7 @@
             Details!.Kind, Details.Name.Trim(), Blank(Details.Description), Blank(Details.Website),
             Blank(Details.Address), Blank(Details.State)?.ToUpperInvariant(), Blank(Details.District)));
         _notice = "Saved.";
+        _detailsPosted = false;
         await ReloadAsync();
     }
 

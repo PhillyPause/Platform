@@ -50,12 +50,14 @@ visible to the organizers so we know which offices are hearing from people.
 If you are not signed in it is kept with nobody's name on it. Deleting
 yourself keeps the count and removes your notes.
 
-## If we contact you about policy
+## If we contact you about policy, or about working together
 
 We keep a list of the offices and people we talk to about AI policy: elected
 officials, their staff, and organisations. For each we hold the work contact
 details they publish or give us, notes on our meetings, and the emails we
-exchange. Members of Congress come from the public
+exchange. We keep the same for local groups we ask to work with us, and which
+of our organizers is in touch with them. Members of Congress come from the
+public
 [congress-legislators](https://github.com/unitedstates/congress-legislators)
 dataset. If you are on that list and want to know what we hold, or want to be
 taken off it, write to us.

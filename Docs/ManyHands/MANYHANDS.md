@@ -25,7 +25,7 @@ Simplicity is the point: nothing here exists to serve a second organisation.
 | Organizing | Create, edit and publish activities; the roster; QR check-in at the door; invite people by email; change who is an organizer; export participation |
 | CRM | Organizations, contacts, a timeline of interactions, an engagement pipeline, tasks |
 | Outreach email | Compose, send, and receive replies inside ManyHands, threaded; unrecognised mail is kept for triage |
-| Partners | The Outreach Kit's partners: priority, where outreach stands, the ask ladder, each one's tracking link and what it has brought, how organisations know each other; the Partner Tracker sheet pasted in, and out as a file |
+| Partners | Groups we ask for help: whose each one is, how we get on with them, what we have asked and what comes next; a board per event; each one's tracking link and what it has brought; who knows whom; the Partner Tracker sheet pasted in, and a list out as a file |
 | Officials | The members of Congress, refreshed weekly from a public dataset, importable into the CRM |
 | Outreach | A log of members and visitors contacting their officials from the action centre (`/act`): their own record, and the organizers' view of who is reaching whom |
 | Discord | Announce on publish, a thread per activity, a DM on signup, slash commands, interest pings, role sync |
@@ -303,7 +303,7 @@ Also under `/team`, also for organizers: `Components/Team/Crm` and
 | `/team/crm` | Organizations, filterable by kind; every open task; adding one |
 | `/team/crm/organization/{id}` | People, engagements, tasks, the timeline and its mail; details |
 | `/team/crm/pipeline` | Every engagement as a card in its column, moved with arrows |
-| `/team/crm/engagement/{id}` | Tasks, the timeline, and details: status, category, owner, when |
+| `/team/crm/engagement/{id}` | Tasks, the timeline, and details: status, category, owner, when. A partner's ask opens on the partner's page instead |
 | `/team/crm/officials` | Members of Congress for PA and its neighbours; import one as an organization |
 | `/team/outreach` | Calls and messages from the action centre: this week and month, by official, the most active members, federal offices nobody has reached, the latest; the log as a CSV |
 | `/team/inbox` | Every outreach thread, and the ones from senders nobody has identified |
@@ -333,15 +333,36 @@ Also under `/team`, also for organizers: `Components/Team/Crm` and
 ### Partner outreach
 
 The Outreach Kit's way of growing the list: ask organisations whose members
-already care about AI to share PhillyPause with them. A partner is a CRM
-organization with an outreach status; offices and venues without one are
-untouched by any of this.
+already care about AI to share PhillyPause with them, and build on whoever
+says yes. Two things are kept apart, so an event ending closes what was asked
+for it and leaves the relationship where it was:
+
+- **A partner** is a CRM organization with a stage (`PartnerStage`: New, In
+  touch, Helping, Partner, Not now) and an owner, the organizer who looks
+  after them. Offices and venues have no stage and are untouched by any of
+  this.
+- **An ask** is one thing asked of one partner, for one event or for none: a
+  CRM engagement with a rung of the ask ladder on it (`PartnerAsk`), so the
+  timeline, tasks and mail work for it as for any other. It stands at To ask,
+  Asked, Talking, Said yes or Done, or ends at Said no or No reply. Asks are
+  on the partners' board; the pipeline shows every other engagement.
 
 | Route | Page |
 |---|---|
-| `/team/partners` | Every partner as a grid (in the organizers' app): priority, status, audience, how many people its link brought and how many confirmed, the last touch, and the next step. Above it, confirmed members against the goal of 1,000, split into partners' links, other links and no code. "Download the list" is `/team/partners.csv` |
-| `/team/partners/import` | The Partner Tracker sheet, pasted in: a tab's cells with their heading row, or a CSV's text. Partners, and the links between organisations |
-| `/team/crm/organization/{id}` | Gains an Outreach section: status, priority, audience, the highest rung of the ask ladder they have said yes to, their tracking link with a QR code for flyers, who joined through it, and how they connect to other organisations |
+| `/team/partners/board` | One event's asks, a column for each place an ask can stand; the rally's until it is over, then the next event's, or `?event=` a slug. A partner not asked yet is a card under To ask, the A list first and B and C folded. Everyone's, mine or nobody's. The heading counts who was asked, who said yes, and who signed up through a partner's link (`signups.referral`). A card's buttons record what needs no explaining |
+| `/team/partners/{id}` | One partner: the next step, the form that records what happened, everything asked of them, people, tasks, the timeline, who they know, and their tracking link with a QR code for flyers and who joined through it. The same page as `/team/crm/organization/{id}`, which sends a partner's visitors here |
+| `/team/partners` | Every partner as a grid (in the organizers' app): priority, stage, owner, how many people its link brought and how many confirmed, the last touch, and the next step. Above it, confirmed members against the goal of 1,000, split into partners' links, other links and no code. "Download the list" is `/team/partners.csv` |
+| `/team/partners/import` | The Partner Tracker sheet, pasted in: a tab's cells with their heading row, or a CSV's text. Partners, and the links between organisations. An email address in the Contact channel becomes someone to write to; a link's end is found by name, with or without what is in brackets |
+
+- **The next step is worked out, never typed** (`PartnerRules`): find who to
+  write to, make the ask, follow up on a day, answer them, or stop.
+- **Recording what happened is what moves things.** "I sent it", "They
+  replied" and the rest put an entry on the timeline and move the ask, all or
+  nothing. The stage moves forward by itself, up to Helping; Partner and Not
+  now are set by a person. Whoever first writes to a partner nobody has
+  becomes their owner.
+- **Deleting an organizer** leaves their partners with nobody, who then show
+  under Nobody's yet.
 
 Settled, from the kit:
 
@@ -350,8 +371,10 @@ Settled, from the kit:
   members.
 - **One email at a time, written for that organisation, one ask in it.**
   There is no bulk send.
-- **Follow up once, seven days after the first email, then stop.** The next
-  step says when; a partner that does not answer the follow-up is No reply.
+- **Follow up once, seven days after asking, then stop.** The next step says
+  when, a second follow-up is refused, and seven days after the first the ask
+  is to be closed as No reply. Once they have answered it is a conversation,
+  and the rule is only whose turn it is.
 - **Work the list A first.** A: AI-risk groups that already agree. B: unions,
   creatives, libraries and parents with an AI fight of their own. C: broader
   civic, tech and media.
@@ -475,7 +498,7 @@ Postgres, one schema (`public`), defined by
 | `email_messages` | Volunteers' transactional mail, as sent |
 | `data_protection_keys` | The keys that sign the sign-in cookie and form tokens |
 | `external_publications`, `activity_pings`, `discord_role_grants` | What has been announced, who has been pinged, which Discord roles the bot granted |
-| `crm_*` | The CRM and outreach mail. A partner's outreach lives on its `crm_organizations` row (`outreach_status`, `priority`, `audience`, `ask_rung`, `tracking_code`, unique among live rows), and `crm_organization_links` holds how organisations know each other |
+| `crm_*` | The CRM and outreach mail. A partner is a `crm_organizations` row with a `stage` (and `owner_id`, `priority`, `audience`, `tracking_code`, unique among live rows); an ask is a `crm_engagements` row with an `ask_rung` (and `activity_id`, `asked_at`, `followed_up_at`, `replied_at`); `crm_organization_links` holds how organisations know each other. `outreach_status`, `first_contacted_at`, `followed_up_at`, `replied_at` and `ask_rung` on `crm_organizations` are not read: `0006_partner_asks.sql` turned them into stages and asks |
 | `federal_officials`, `sync_runs` | The officials directory and its refreshes |
 | `outreach_actions` | Who contacted which official from `/act`, how and when (`0005_outreach.sql`) |
 

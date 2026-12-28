@@ -64,7 +64,7 @@
 else
 {
     <EditForm Model="Move" FormName="board" OnSubmit="MoveAsync">
-        <div class="mh-board">
+        <div class="mh-board mh-board-six">
             @foreach (var column in Columns)
             {
                 var cards = _cards.Where(c => column.Holds.Contains(c.Status)).ToList();

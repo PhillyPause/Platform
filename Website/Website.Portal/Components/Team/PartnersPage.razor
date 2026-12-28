@@ -38,46 +38,43 @@
     <GridPageSettings PageSize="25" PageSizes="PageSizes" />
     <GridFilterSettings Type="Syncfusion.Blazor.Grids.FilterType.FilterBar" Mode="FilterBarMode.Immediate" ImmediateModeDelay="250" />
     <GridColumns>
+        @* The name takes what the others leave, so they step aside as the screen narrows: a phone keeps
+           the name and the next step. *@
         <GridColumn Field="@nameof(Row.Name)" HeaderText="Organization" ClipMode="ClipMode.EllipsisWithTooltip" FilterSettings="Contains">
             <Template>
                 @{ var row = (Row)context; }
                 <a href="@ManyHandsPaths.TeamPartner(row.Id)" target="_top">@row.Name</a>
             </Template>
         </GridColumn>
-        <GridColumn Field="@nameof(Row.Priority)" HeaderText="Priority" Width="104" TextAlign="TextAlign.Center">
+        <GridColumn Field="@nameof(Row.Priority)" HeaderText="Priority" Width="104" TextAlign="TextAlign.Center"
+                    HideAtMedia="(min-width: 640px)">
             <FilterTemplate>
                 <ChoiceFilter Label="Show priority" Choices="Priorities" Value="@_priorityFilter"
                               OnChange="value => FilterChoiceAsync(nameof(Row.Priority), value)" />
             </FilterTemplate>
         </GridColumn>
-        <GridColumn Field="@nameof(Row.Stage)" HeaderText="Stage" Width="130">
+        <GridColumn Field="@nameof(Row.Stage)" HeaderText="Stage" Width="130" HideAtMedia="(min-width: 640px)">
             <FilterTemplate>
                 <ChoiceFilter Label="Show stage" Choices="Stages" Value="@_stageFilter"
                               OnChange="value => FilterChoiceAsync(nameof(Row.Stage), value)" />
             </FilterTemplate>
         </GridColumn>
         <GridColumn Field="@nameof(Row.Owner)" HeaderText="Owner" Width="150" ClipMode="ClipMode.EllipsisWithTooltip" FilterSettings="Contains"
-                    HideAtMedia="(min-width: 720px)" />
-        <GridColumn Field="@nameof(Row.Audience)" HeaderText="Audience" Width="170" ClipMode="ClipMode.EllipsisWithTooltip"
-                    HideAtMedia="(min-width: 1200px)">
-            <FilterTemplate>
-                <ChoiceFilter Label="Show audience" Choices="Audiences" Value="@_audienceFilter"
-                              OnChange="value => FilterChoiceAsync(nameof(Row.Audience), value)" />
-            </FilterTemplate>
-        </GridColumn>
+                    HideAtMedia="(min-width: 1100px)" />
         @* Everyone the partner's link brought, and of those, how many confirmed. *@
-        <GridColumn Field="@nameof(Row.Brought)" HeaderText="Brought" Width="104" TextAlign="TextAlign.Right" AllowFiltering="false">
+        <GridColumn Field="@nameof(Row.Brought)" HeaderText="Brought" Width="104" TextAlign="TextAlign.Right" AllowFiltering="false"
+                    HideAtMedia="(min-width: 800px)">
             <FilterTemplate></FilterTemplate>
         </GridColumn>
         <GridColumn Field="@nameof(Row.Confirmed)" HeaderText="Confirmed" Width="116" TextAlign="TextAlign.Right" AllowFiltering="false"
-                    HideAtMedia="(min-width: 720px)">
+                    HideAtMedia="(min-width: 1200px)">
             <FilterTemplate></FilterTemplate>
         </GridColumn>
         <GridColumn Field="@nameof(Row.LastTouch)" HeaderText="Last touch" Type="ColumnType.Date" Format="MM/dd/yyyy" Width="130"
-                    AllowFiltering="false" HideAtMedia="(min-width: 1100px)">
+                    AllowFiltering="false" HideAtMedia="(min-width: 1540px)">
             <FilterTemplate></FilterTemplate>
         </GridColumn>
-        <GridColumn Field="@nameof(Row.NextStep)" HeaderText="Next step" Width="190" ClipMode="ClipMode.EllipsisWithTooltip" AllowFiltering="false">
+        <GridColumn Field="@nameof(Row.NextStep)" HeaderText="Next step" Width="170" ClipMode="ClipMode.EllipsisWithTooltip" AllowFiltering="false">
             <FilterTemplate></FilterTemplate>
         </GridColumn>
     </GridColumns>
@@ -88,12 +85,11 @@
     private static readonly string[] PageSizes = ["25", "50", "100", "All"];
     private static readonly string[] Priorities = ["A", "B", "C"];
     private static readonly string[] Stages = [.. Enum.GetValues<PartnerStage>().Select(PartnerText.Stage)];
-    private static readonly string[] Audiences = [.. Enum.GetValues<Audience>().Select(PartnerText.Audience)];
     private static readonly FilterSettings Contains = new() { Operator = Syncfusion.Blazor.Operator.Contains };
 
     /// <summary>One grid row: flat, so every column sorts and filters on a plain value.</summary>
     private sealed record Row(
-        Guid Id, string Name, string Priority, string Stage, string Owner, string Audience, int Brought, int Confirmed,
+        Guid Id, string Name, string Priority, string Stage, string Owner, int Brought, int Confirmed,
         DateTime? LastTouch, string NextStep);
 
     private SfGrid<Row>? _grid;
@@ -101,7 +97,6 @@
     private MemberGoal _goal = new(0, 0, 0, 0);
     private string _priorityFilter = string.Empty;
     private string _stageFilter = string.Empty;
-    private string _audienceFilter = string.Empty;
 
     protected override async Task OnInitializedAsync()
     {
@@ -109,7 +104,6 @@
         _goal = await Partners.GetGoalAsync();
         _rows = [.. (await Partners.GetPartnersAsync()).Select(p => new Row(
             p.Id, p.Name, p.Priority ?? string.Empty, PartnerText.Stage(p.Stage), p.OwnerName ?? string.Empty,
-            p.Audience is { } audience ? PartnerText.Audience(audience) : string.Empty,
             p.Members, p.ConfirmedMembers,
             p.LastTouchAt is { } touched ? LocalTime.ToLocal(touched).Date : null,
             PartnerText.Next(p.NextOn(today), Show.Day)))];
@@ -120,8 +114,7 @@
         switch (field)
         {
             case nameof(Row.Priority): _priorityFilter = value; break;
-            case nameof(Row.Stage): _stageFilter = value; break;
-            default: _audienceFilter = value; break;
+            default: _stageFilter = value; break;
         }
 
         if (_grid is null) return;

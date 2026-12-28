@@ -576,14 +576,19 @@ html:has(.mh-app), html:has(.mh-app) body { background: var(--mh-cream); }
 
 .mh-next { border-top: 3px solid var(--mh-ink); }
 .mh-next-due { border-top-color: var(--mh-red); }
-.mh-next > .mh-card-label { margin: 0; }
-.mh .mh-next-step { margin: 2px 0 var(--mh-4); font-family: var(--mh-display); font-weight: 800; font-size: 1.5rem; line-height: 1.2; }
-.mh-next-due .mh-next-step { color: var(--mh-red-deep); }
+.mh .mh-next > .mh-card-label { margin: 0; font-size: var(--mh-text-xs); letter-spacing: 0.12em; text-transform: uppercase; color: var(--mh-muted); }
+.mh .mh-next-step { margin: 2px 0 var(--mh-4); font-family: var(--mh-display); font-weight: 800; font-size: 1.5rem; line-height: 1.2; color: var(--mh-ink); }
+.mh .mh-next-due .mh-next-step { color: var(--mh-red-deep); }
 
 .mh .mh-board-card p { margin: 4px 0 0; font-size: var(--mh-text-sm); }
+/* The buttons carry their own padding; pulled back, their words line up with the card's. */
+.mh-board-card > .mh-board-moves { margin-inline: -8px; flex-wrap: wrap; row-gap: 0; }
+.mh-board-moves .mh-btn { white-space: nowrap; }
+/* Six columns, so narrower than the pipeline's: all of them fit a wide screen. */
+.mh-board-six { grid-auto-columns: minmax(12rem, 1fr); gap: var(--mh-3); }
 .mh-board-ask { color: var(--mh-ink-soft); }
 .mh-board-next { font-weight: 600; }
-.mh-board-due { color: var(--mh-red-deep); }
+.mh .mh-board-due { color: var(--mh-red-deep); }
 .mh-board-moves:empty { display: none; }
 
 /* --- the inbox: a conversation -------------------------------------------- */
