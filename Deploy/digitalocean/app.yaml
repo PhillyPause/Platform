@@ -152,6 +152,11 @@ ingress:
         path:
           prefix: /
 
+# App Platform swaps every address in a page for "[email protected]" and puts it
+# back with a script that runs only on a full page load, so one click between
+# pages broke every mailto:. Cloudflare's own copy of this is off too (HOSTING.md).
+disable_email_obfuscation: true
+
 domains:
   - domain: phillypause.org
     type: PRIMARY
