@@ -148,7 +148,7 @@ else
             if (Environment.IsDevelopment() && !Sender.IsLive)
             {
                 _devLink = ManyHandsPaths.RedeemSignIn(token);
-                _devCode = SignInCode.Show(code);
+                _devCode = code;
             }
         }
 

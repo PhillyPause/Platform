@@ -30,7 +30,7 @@ public static class EmailTemplates
             [
                 Greeting(displayName),
                 Button("Sign in", linkUrl, $"Here is your {Org} sign-in link:"),
-                Code("Or type this code where you asked to sign in:", SignInCode.Show(code)),
+                Code("Or type this code where you asked to sign in:", code),
                 Quiet($"Either works once and expires in {(int)validFor.TotalMinutes} minutes. If you did not " +
                       "ask to sign in, ignore this email. Nothing has changed."),
                 WrittenOut(linkUrl)

@@ -307,12 +307,9 @@ public static class SignInCode
     internal static string Generate() =>
         RandomNumberGenerator.GetInt32(0, 1_000_000).ToString("D6", System.Globalization.CultureInfo.InvariantCulture);
 
-    /// <summary>"123 456" in an email: two halves are easier to carry to another screen.</summary>
-    public static string Show(string code) => $"{code[..3]} {code[3..]}";
-
     /// <summary>
-    /// The digits someone typed, with spaces and dashes taken out, as they
-    /// might copy "123 456"; null for anything that is not six digits.
+    /// The digits someone typed, with any spaces and dashes taken out; null
+    /// for anything that is not six digits.
     /// </summary>
     public static string? Normalize(string? typed)
     {

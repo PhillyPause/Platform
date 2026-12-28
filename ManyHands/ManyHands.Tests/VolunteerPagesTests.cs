@@ -139,7 +139,7 @@ public sealed class VolunteerPagesTests(DatabaseFixture db) : IAsyncLifetime
         var person = _portal.Browser();
 
         var signedIn = await Forms.SubmitAsync(person, $"{ManyHandsPaths.SignIn}?ReturnUrl=%2Fvolunteer%2Fme", "sign-in-code",
-            ("Code.Email", email), ("Code.Digits", SignInCode.Show(code)));
+            ("Code.Email", email), ("Code.Digits", code));
 
         Assert.Equal(HttpStatusCode.Redirect, signedIn.StatusCode);
         Assert.Equal(ManyHandsPaths.Me, signedIn.Headers.Location?.PathAndQuery);

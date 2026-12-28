@@ -83,7 +83,8 @@ public sealed partial class EmailTextTests
         var (subject, body, html) = All()["sign-in"];
 
         subject.Should().Contain("sign-in").And.Contain("code").And.Contain("PhillyPause");
-        body.Should().Contain("Hi Maya,").And.Contain(SignInUrl).And.Contain(SignInCode.Show("042917")).And.Contain("20 minutes");
+        body.Should().Contain("Hi Maya,").And.Contain(SignInUrl).And.Contain("042917").And.Contain("20 minutes");
+        html.Should().Contain(">042917<", "a code split in two is hard to select and copy");
 
         // Requested by the recipient: an unsubscribe here would let someone
         // opt out of their own sign-in.
