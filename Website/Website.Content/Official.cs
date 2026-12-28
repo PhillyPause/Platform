@@ -41,7 +41,7 @@ public sealed record OfficialPhone(string Label, string Number)
 
 /// <summary>
 /// One thing they did or said that bears on AI: a vote, a bill, a statement, a
-/// hearing. <see cref="Verified"/> is a person having checked it against
+/// hearing. <see cref="Verified"/> is its having been checked against
 /// <see cref="Source"/>; unchecked items are shown in development only.
 /// </summary>
 public sealed record OfficialRecordItem(DateOnly? Date, string Summary, Uri? Source, bool Verified);
