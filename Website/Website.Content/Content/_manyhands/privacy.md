@@ -41,7 +41,7 @@ event, so a count of twelve people stays twelve, without you attached.
 
 ## If you tell us you called or wrote
 
-The action centre's "I called" and "I sent it" buttons keep a record that
+The action center's "I called" and "I sent it" buttons keep a record that
 it happened: which official, by phone, email, form or post, when, how a
 call went if you say, and a note if you write one. Never what you said or
 wrote to them. If you are signed in it is yours, on
@@ -53,7 +53,7 @@ yourself keeps the count and removes your notes.
 ## If we contact you about policy, or about working together
 
 We keep a list of the offices and people we talk to about AI policy: elected
-officials, their staff, and organisations. For each we hold the work contact
+officials, their staff, and organizations. For each we hold the work contact
 details they publish or give us, notes on our meetings, and the emails we
 exchange, which go through Resend too. We keep the same for local groups we
 ask to work with us, and which of our organizers is in touch with them.
