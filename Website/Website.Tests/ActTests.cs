@@ -1,9 +1,12 @@
 using System.Net;
 using System.Text;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using FluentAssertions;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Website.Content;
@@ -267,8 +270,9 @@ public partial class ActTests(WebApplicationFactory<Program> factory) : IClassFi
             .And.NotContain("name=\"_handler\" value=\"log\"", "the outreach log is ManyHands', and it is off");
 
         // The tests run as Development, where unchecked research is shown:
-        // shown or not, nothing tells a reader it is unchecked.
-        page.Should().NotContain("Needs checking").And.NotContain("Not yet checked").And.NotContain("unchecked");
+        // shown or not, nothing tells a reader it is unchecked. A source's own
+        // address may use the word, so only the text counts.
+        Tag().Replace(page, " ").Should().NotContain("Needs checking").And.NotContain("Not yet checked").And.NotContain("unchecked");
 
         foreach (Match link in ExternalLink().Matches(page))
             link.Value.Should().Contain("target=\"_blank\"", $"{path}: every external link opens a new window ({link.Value})");
@@ -276,6 +280,24 @@ public partial class ActTests(WebApplicationFactory<Program> factory) : IClassFi
         foreach (Match mail in MailtoLink().Matches(page))
             mail.Groups[1].Value.Should().Contain("?subject=", $"{path}: a bare mailto is a bug");
     }
+
+    [Fact]
+    public async Task Readers_see_the_AI_record_items_that_were_checked_and_no_others()
+    {
+        var mixed = Store.All.First(o => o.AiRecord.Any(i => i.Verified) && o.AiRecord.Any(i => !i.Verified));
+        using var app = factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(
+            services => services.Configure<ActOptions>(options => options.ShowUnverified = false)));
+
+        var page = await app.CreateClient().GetStringAsync($"/act/officials/{mixed.Key}");
+
+        foreach (var item in mixed.AiRecord)
+            page.Contains($"href=\"{HtmlEncoder.Default.Encode(item.Source!.ToString())}\"").Should().Be(item.Verified, item.Summary);
+    }
+
+    [Fact]
+    public void Every_AI_record_item_says_where_it_comes_from() =>
+        Store.All.SelectMany(o => o.AiRecord.Select(item => (o.Key, item))).Where(x => x.item.Source is null)
+            .Should().BeEmpty("a claim about an official with no source is not ours to make");
 
     [Theory]
     [InlineData("/act/officials/nobody-at-all")]
@@ -334,6 +356,9 @@ public partial class ActTests(WebApplicationFactory<Program> factory) : IClassFi
 
     [GeneratedRegex("<a [^>]*href=\"https?://[^\"]+\"[^>]*>")]
     private static partial Regex ExternalLink();
+
+    [GeneratedRegex("<[^>]+>")]
+    private static partial Regex Tag();
 
     [GeneratedRegex("href=\"(mailto:[^\"]*)\"")]
     private static partial Regex MailtoLink();

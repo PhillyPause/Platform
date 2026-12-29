@@ -28,18 +28,34 @@ committees:
   - "Armed Services (Cyber, Information Technologies, and Innovation; Military Personnel)"
   - "Permanent Select Committee on Intelligence (Defense Intelligence and Overhead Architecture; Open Source Intelligence)"
 ai_record:
-  - summary: "Voted Yea on the TAKE IT DOWN Act (S. 146; criminalises publishing non-consensual intimate images, including AI deepfakes, and requires platforms to remove them), House roll call 104, passed 409-2; signed into law May 19, 2025."
+  - summary: "Voted for the Export Controls Modernization Act (S. 6088), which would limit exports of advanced AI chips to China. The House passed it 331-0."
+    date: 2026-12-21
+    source: "https://clerk.house.gov/evs/2026/roll382.xml"
+    verified: true
+  - summary: "Led a letter from 66 current and incoming members of Congress asking House leaders for a joint House and Senate committee on AI, citing the need for swift action on AI safety."
+    date: 2026-12-15
+    source: "https://houlahan.house.gov/news/documentsingle.aspx?DocumentID=5281"
+    verified: true
+  - summary: "Introduced the WARP Act (H.R. 11216), which would make the Defense Department study how relying on AI affects troops' skills and readiness."
+    date: 2026-12-03
+    source: "https://houlahan.house.gov/news/documentsingle.aspx?DocumentID=5278"
+    verified: true
+  - summary: "Co-sponsored H.R. 10448, which would take a federal tax break away from data centers."
+    date: 2026-09-16
+    source: "https://www.congress.gov/bill/119th-congress/house-bill/10448/cosponsors"
+    verified: true
+  - summary: "Voted against H.R. 1, the budget bill, which then included a 10-year ban on state AI laws. The House passed it 215-214. This was a vote on the whole bill, not on AI alone."
+    date: 2025-05-22
+    source: "https://clerk.house.gov/evs/2025/roll145.xml"
+    verified: true
+  - summary: "Voted for the TAKE IT DOWN Act, now law, which makes platforms remove intimate images posted without consent, including AI deepfakes. The House passed it 409-2."
     date: 2025-04-28
     source: "https://clerk.house.gov/evs/2025/roll104.xml"
-    verified: false
-  - summary: "Voted Nay on House passage of H.R. 1 (roll call 145, 215-214), the reconciliation bill that at that stage contained a 10-year moratorium on state AI laws. This was a vote on the whole bill, not on the AI provision alone."
-    date: 2025-05-22
-    source: "https://clerk.house.gov/Votes/2025145"
-    verified: false
-  - summary: "Co-led the Preparing Election Administrators for AI Act (H.R. 8353, 118th Congress), directing the Election Assistance Commission and NIST to help election officials manage AI risks."
-    date: 2024-05-01
+    verified: true
+  - summary: "Co-led with Rep. Fitzpatrick the Preparing Election Administrators for AI Act, federal guidelines on what AI means for running elections."
+    date: 2024-05-14
     source: "https://fitzpatrick.house.gov/2024/5/fitzpatrick-houlahan-lamborn-spanberger-introduce-bipartisan-bill-to-protect-elections-from-potential-ai-risks"
-    verified: false
+    verified: true
 sources:
   - "https://houlahan.house.gov/"
   - "https://clerk.house.gov/xml/lists/MemberData.xml"

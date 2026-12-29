@@ -24,6 +24,6 @@ verified: false
 updated: 2026-11-21
 ---
 
-A licensed clinical social worker first elected commissioner in 2007 and now in her fifth term. She was chosen board chair at the January 5, 2026 reorganisation after serving as vice chair in 2025.
+A licensed clinical social worker first elected commissioner in 2007 and now in her fifth term. She was chosen board chair at the January 5, 2026 reorganization after serving as vice chair in 2025.
 
 Also: Board Chair (2026).

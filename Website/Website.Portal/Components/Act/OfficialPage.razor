@@ -4,9 +4,9 @@
 @inject IOptions<ActOptions> Options
 
 @* One official, in the Act dialog: who they are, how to reach them, and what
-   they have done or said about AI, each item with its source. Items nobody
-   has checked are shown in development only (ActOptions.ShowUnverified), and
-   nothing marks them either way. *@
+   they have done or said about AI, each item with its source. Items not
+   checked against their source are shown in development only
+   (ActOptions.ShowUnverified), and nothing marks them either way. *@
 
 @if (_official is { } o)
 {

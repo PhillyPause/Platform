@@ -28,6 +28,11 @@ committees:
   - "Environment"
   - "Public Property and Public Works"
   - "Finance"
+ai_record:
+  - summary: "On a possible data center in the 6th District: “a no, until we really figure this whole thing out.” Said the larger questions belong with the federal government."
+    date: 2026-09-17
+    source: "https://www.inquirer.com/politics/philadelphia/mayor-parker-signs-data-center-order-task-force-20260917.html"
+    verified: true
 sources:
   - "https://phlcouncil.com/michaeldriscoll/"
   - "https://phlcouncil.com/council-members/"

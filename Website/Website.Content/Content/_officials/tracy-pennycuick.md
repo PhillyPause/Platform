@@ -29,36 +29,29 @@ committees:
   - "Judiciary"
   - "Law & Justice"
 ai_record:
-  - summary: "Prime sponsor of SB 649 making non-consensual deepfakes a 'digital forgery' crime; passed Senate 50-0 and House 199-3, signed as Act 35 of 2025."
-    date: 2025-07-07
-    source: "https://www.palegis.us/legislation/bills/2025/sb649"
-    verified: false
-  - summary: "With Sen. Nick Miller, wrote to Pennsylvania's congressional delegation urging removal of the proposed 10-year federal moratorium/preemption on state AI laws from the budget reconciliation bill."
-    date: 2025-05-29
-    source: "https://senatorpennycuick.com/2025/05/29/sens-pennycuick-and-miller-call-on-congress-to-remove-ai-regulation-ban-from-u-s-budget-bill/"
-    verified: false
-  - summary: "Prime sponsor of SB 1090, disclosures and safeguards for AI chat interactions to protect children, with duties for the Attorney General; passed Senate 49-1, pending in House Communications & Technology."
-    date: 2026-03-17
-    source: "https://www.palegis.us/legislation/bills/2025/sb1090"
-    verified: false
-  - summary: "Co-sponsor of SB 806 (AI-generated content disclosure), enacted as Act 99 of 2026."
-    source: "https://www.palegis.us/legislation/bills/2025/sb806"
-    verified: false
-  - summary: "Co-sponsor with Sen. Rothman of SB 939 (Commonwealth Opportunity Zone: AI/data-centre regulatory sandbox, faster permitting, limits on stricter local zoning); she amended it in Feb 2026 to remove the permitting and zoning provisions, and it stalled."
-    date: 2025-07-14
-    source: "https://spotlightpa.org/news/2026/10/data-centers-pennsylvania-senate-race-pennycuick-thomas-24th/"
-    verified: false
-  - summary: "Introduced a Data Center Accountability and Community Protection package (SB 1442, 1461, 1469, 1470, 1473: large-load tariffs, bring-your-own-energy, water conservation) and SB 1408 banning secret NDAs for data-centre deals (reported 11-0 on Sep 29, 2026)."
-    date: 2026-05-27
+  - summary: "Sponsored a set of bills on data centers: who pays for their power, how much water they use and what the public is told. None got a final vote."
+    date: 2026-09-24
     source: "https://www.palegis.us/senate/co-sponsorship/memo?memoID=48781"
     verified: false
-  - summary: "Sponsored SB 1368 (ban 'nudification' apps; reported 11-0 June 10, 2026) and SB 1413 (updating invasion-of-privacy law for AI-generated images; in Judiciary)."
-    date: 2026-06-01
-    source: "https://www.palegis.us/senate/committees/5/communications-and-technology"
-    verified: false
-  - summary: "Co-sponsor of Coleman's SB 1345 allowing municipal moratoria on new high-impact data centres."
+  - summary: "Co-sponsored and voted for SB 806, now Act 99 of 2026, which makes advertisers say so when AI-made content could mislead buyers. It passed the Senate 48-2."
+    date: 2026-06-10
+    source: "https://www.palegis.us/senate/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=421"
+    verified: true
+  - summary: "Co-sponsored SB 1345, letting towns pause new applications for high-impact data centers. It never got a vote in the full Senate."
     date: 2026-06-04
     source: "https://www.palegis.us/legislation/bills/2025/sb1345"
+    verified: true
+  - summary: "Sponsored and voted for SB 1090, the SAFECHAT Act, safeguards for children who use AI chatbots. It passed the Senate 49-1; the House never voted on it."
+    date: 2026-03-17
+    source: "https://www.palegis.us/senate/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=332"
+    verified: true
+  - summary: "Sponsored and voted for SB 649, now Act 35 of 2025, which makes it a crime to pass off a deepfake as real in order to defraud or injure someone. It passed the Senate 50-0."
+    date: 2025-06-10
+    source: "https://www.palegis.us/senate/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=103"
+    verified: true
+  - summary: "Wrote with Sen. Miller to Pennsylvania's members of Congress, asking them to take a 10-year ban on state AI laws out of the budget bill."
+    date: 2025-05-29
+    source: "https://senatorpennycuick.com/2025/05/29/sens-pennycuick-and-miller-call-on-congress-to-remove-ai-regulation-ban-from-u-s-budget-bill/"
     verified: false
 sources:
   - "https://www.palegis.us/senate/members/bio/1912/sen-pennycuick"
@@ -69,6 +62,6 @@ verified: false
 updated: 2026-11-21
 ---
 
-Retired U.S. Army lieutenant colonel and helicopter pilot, former Montgomery County veterans-affairs director, elected in 2022. As Communications & Technology chair she authored Pennsylvania's deepfake law and the Senate's AI-chatbot bill; she lost re-election on November 3, 2026 to Democrat Chris Thomas in a race dominated by data-centre policy.
+Retired U.S. Army lieutenant colonel and helicopter pilot, former Montgomery County veterans-affairs director, elected in 2022. As Communications & Technology chair she authored Pennsylvania's deepfake law and the Senate's AI-chatbot bill; she lost re-election on November 3, 2026 to Democrat Chris Thomas in a race dominated by data-center policy.
 
 Also: Chair, Senate Communications & Technology Committee (2025-26).

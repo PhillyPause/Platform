@@ -29,34 +29,42 @@ committees:
   - "Agriculture, Nutrition, and Forestry"
   - "Commission on Security and Cooperation in Europe"
 ai_record:
-  - summary: "Voted Yea on Senate roll call 363 (Blackburn Amdt. 2814), which struck the 10-year moratorium on state AI laws from the reconciliation bill H.R. 1; agreed 99-1."
-    date: 2025-07-01
-    source: "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00363.htm"
-    verified: false
-  - summary: "Attended the pre-summit dinner on July 14 for Sen. McCormick's Pennsylvania Energy and Innovation Summit (he returned to Washington for the summit day) and called the announced data-centre and energy deals 'huge wins and investments' for Pennsylvania."
-    date: 2025-07-15
-    source: "https://triblive.com/news/pennsylvania/fetterman-says-deals-announced-at-pittsburgh-summit-are-huge-wins-and-investments-in-pa"
-    verified: false
-  - summary: "Introduced with Sen. Ted Budd the National Programmable Cloud Laboratories Network Act, to create an NSF-led network of up to six remotely accessible, AI-enabled automated research labs."
-    date: 2025-12-15
-    source: "https://www.fetterman.senate.gov/fetterman-budd-introduce-legislation-to-create-first-national-network-of-ai-enabled-automated-labs"
-    verified: false
-  - summary: "Criticised the Sanders/Ocasio-Cortez AI Data Center Moratorium Act on X, calling it 'China First' and arguing guardrails can be set without ceding AI leadership to China."
-    date: 2026-03-01
-    source: "https://www.foxnews.com/politics/fetterman-slams-ai-data-center-moratorium-proposal-china-first"
-    verified: false
-  - summary: "Co-introduced with Sen. McCormick the Unmanned Autonomous Systems Strategy Act (a military drone and autonomous-systems strategy bill; autonomy-related rather than AI safety)."
-    date: 2026-05-21
-    source: "https://www.mccormick.senate.gov/news/press-releases/pennsylvania-senators-mccormick-and-fetterman-introduce-bill-to-accelerateu-s-military-drone-and-autonomous-systems-strategy/"
-    verified: false
-  - summary: "Rejected Sen. Sanders's call to pause AI development in a post on X, saying a pause would let China lead."
+  - summary: "Wrote with Sen. McCormick that AI companies need stronger legal liability and the riskiest models need more federal oversight, “not histrionics and moratoriums.”"
+    date: 2026-10-01
+    source: "https://www.mccormick.senate.gov/news/op-eds/john-fetterman-and-dave-mccormick-how-to-regulate-ai/"
+    verified: true
+  - summary: "Dismissed “AI doomsdaying” in a post on X, and warned that China gains when the U.S. overreacts to AI."
+    date: 2026-08-22
+    source: "https://www.foxnews.com/politics/fetterman-aligns-trump-ai-push-warns-china-benefits-us-overreaction"
+    verified: true
+  - summary: "Rejected Sen. Sanders's call for AI companies to pause development, saying a pause would let China take the lead."
     date: 2026-08-10
     source: "https://foxbaltimore.com/station/share/senator-john-fetterman-rejects-bernie-sanderss-call-to-pause-ai-development-must-not-happen-china"
-    verified: false
-  - summary: "Co-wrote with Sen. McCormick an op-ed, 'How to Regulate AI' (The Free Press), opposing moratoriums but calling for strong legal liability for AI companies, targeted oversight of models with biological, cyber or nuclear risks, and community 'covenants' for data centres. Date from the publication's author listing; op-ed text not read directly."
-    date: 2026-10-01
-    source: "https://justthenews.com/nation/states/center-square/fetterman-and-mccormick-team-how-regulate-ai"
-    verified: false
+    verified: true
+  - summary: "Co-sponsored the No Robot Bosses Act (S. 4833), which would limit how employers use automated systems to make decisions about workers."
+    date: 2026-06-18
+    source: "https://www.congress.gov/bill/119th-congress/senate-bill/4833/cosponsors"
+    verified: true
+  - summary: "Introduced with Sen. McCormick the Unmanned and Autonomous Systems Strategy Act (S. 4633), on drones and autonomous systems for the military."
+    date: 2026-05-21
+    source: "https://www.mccormick.senate.gov/news/press-releases/pennsylvania-senators-mccormick-and-fetterman-introduce-bill-to-accelerateu-s-military-drone-and-autonomous-systems-strategy/"
+    verified: true
+  - summary: "Called a proposed national moratorium on AI data centers “China First,” and said guardrails can be set without “handing the win on AI to China.”"
+    date: 2026-03-26
+    source: "https://www.foxnews.com/politics/fetterman-slams-ai-data-center-moratorium-proposal-china-first"
+    verified: true
+  - summary: "Introduced with Sen. Budd a bill (S. 3468) to build a national network of automated, AI-enabled research labs."
+    date: 2025-12-11
+    source: "https://www.fetterman.senate.gov/fetterman-budd-introduce-legislation-to-create-first-national-network-of-ai-enabled-automated-labs"
+    verified: true
+  - summary: "Called the data-center and energy deals announced at Sen. McCormick's Pittsburgh summit “huge wins and investments” for Pennsylvania."
+    date: 2025-07-16
+    source: "https://triblive.com/news/pennsylvania/fetterman-says-deals-announced-at-pittsburgh-summit-are-huge-wins-and-investments-in-pa"
+    verified: true
+  - summary: "Voted to strip a 10-year ban on state AI laws from the budget bill, H.R. 1. The Senate agreed 99-1."
+    date: 2025-07-01
+    source: "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00363.htm"
+    verified: true
 sources:
   - "https://www.fetterman.senate.gov/contact/"
   - "https://www.senate.gov/general/committee_assignments/assignments.htm"

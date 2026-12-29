@@ -24,11 +24,10 @@ public sealed class ActOptions
     public string Vintage { get; set; } = "Current_Current";
 
     /// <summary>
-    /// Show AI record items nobody has checked yet. True in development (set in
-    /// appsettings.Development.json), false everywhere else, so nothing
-    /// unchecked reaches a reader. Nothing on the page marks an item either
-    /// way: checking is done before the directory goes live, not shown to
-    /// readers.
+    /// Show AI record items that have not been checked against their source.
+    /// True in development (set in appsettings.Development.json), false
+    /// everywhere else, so nothing unchecked reaches a reader. Nothing on the
+    /// page marks an item either way.
     /// </summary>
     public bool ShowUnverified { get; set; }
 }

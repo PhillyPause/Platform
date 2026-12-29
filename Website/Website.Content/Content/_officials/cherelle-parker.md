@@ -15,17 +15,26 @@ phones:
 contact_form: "https://www.phila.gov/departments/mayor/mayors-correspondence-form"
 website: "https://www.phila.gov/departments/mayor/"
 ai_record:
-  - summary: "Her administration's Office of Innovation and Technology and Law Department published a citywide AI-use policy for city departments (tool logging, risk/equity assessments, ban on unapproved consumer generative AI, mandatory training from April 1, 2026); the AI governance committee it relies on was not confirmed to exist as of July 2026."
-    source: "https://technical.ly/civics/philadelphia-municipal-ai-rules-missing-committee/"
-    verified: false
-  - summary: "Signed Executive Order No. 6-26 creating a Citywide Data Center Task Force to study potential benefits and harms of data centers and recommend guardrails by June 30, 2027; the order does not authorise any data centre development. She has not taken a position on a moratorium."
+  - summary: "Had not taken a position on whether Philadelphia should host the largest data centers, The Philadelphia Inquirer reported."
+    date: 2026-09-17
+    source: "https://www.inquirer.com/politics/philadelphia/mayor-parker-signs-data-center-order-task-force-20260917.html"
+    verified: true
+  - summary: "Signed an executive order creating a task force to study data centers and recommend rules by June 30, 2027. The order approves no data center."
     date: 2026-09-16
     source: "https://www.phila.gov/2026-09-21-mayor-parker-highlights-administration-priorities-as-philadelphia-city-council-returns-to-session/"
-    verified: false
-  - summary: "Administration officials testified at Council's first hearing on city AI use, committing to an employee AI framework and a cross-departmental AI governance committee by spring 2026."
+    verified: true
+  - summary: "The city published rules for its own use of AI: departments must log and justify each tool and test its effect on residents. By July the committee meant to oversee them could not be shown to exist."
+    date: 2026-03-31
+    source: "https://technical.ly/civics/philadelphia-municipal-ai-rules-missing-committee/"
+    verified: true
+  - summary: "City officials told Council's first hearing on AI that they would write rules for city employees and set up a committee to oversee AI."
     date: 2025-10-15
     source: "https://technical.ly/civics/philadelphia-ai-regulation-hearing-policy/"
-    verified: false
+    verified: true
+  - summary: "Signed Bill 240823, which bans software that sets rents using data landlords would not normally share."
+    date: 2024-11-13
+    source: "https://technical.ly/civics/philly-ai-rent-fixing-ban-faces-first-legal-test/"
+    verified: true
 sources:
   - "https://www.phila.gov/departments/mayor/"
   - "https://www.inquirer.com/politics/philadelphia/data-center-moratorium-philadelphia-ai-20260914.html"

@@ -24,10 +24,10 @@ website: "https://phlcouncil.com/kenyattajohnson/"
 committees:
   - "Council President (presides over Council)"
 ai_record:
-  - summary: "Through a spokesperson, said Council and the administration continue discussions on the future of data centres in the city; has not committed to a data-centre moratorium."
-    date: 2026-09-14
-    source: "https://www.inquirer.com/politics/philadelphia/data-center-moratorium-philadelphia-ai-20260914.html"
-    verified: false
+  - summary: "Said “we don't support any type of hyperscale data centers,” citing noise and the environment. Was looking at regulations but not yet at a moratorium."
+    date: 2026-09-17
+    source: "https://www.inquirer.com/politics/philadelphia/mayor-parker-signs-data-center-order-task-force-20260917.html"
+    verified: true
 sources:
   - "https://phlcouncil.com/kenyattajohnson/"
   - "https://phlcouncil.com/council-members/"

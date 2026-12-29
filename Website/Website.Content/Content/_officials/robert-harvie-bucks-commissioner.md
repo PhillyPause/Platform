@@ -16,17 +16,14 @@ phones:
 email: "CommHarvie@buckscounty.org"
 website: "https://www.buckscounty.gov/192"
 ai_record:
-  - summary: "Celebrated Amazon's data-centre investment at the Keystone Trade Center in Falls Township (post on X) and attended Gov. Shapiro's announcement of the project."
-    source: "https://www.inquirer.com/politics/election/bob-harvie-ai-data-centers-stance-tv-ad-20260910.html"
-    verified: false
-  - summary: "Said he supports Gov. Shapiro's plan to regulate data centres and that the county is helping municipalities update zoning ordinances."
-    date: 2026-05-04
-    source: "https://keystonenewsroom.com/news/as-data-centers-cause-stir-bucks-county-officials-weigh-support/"
-    verified: false
-  - summary: "Launched a congressional TV ad calling for a moratorium on AI data-centre development ('I don't want any more data centers. I want a moratorium.'), and said he hoped a Democratic Congress would hold hearings on a moratorium."
+  - summary: "Called for a moratorium on AI data centers in a congressional campaign ad: “I don't want any more data centers. I want a moratorium.” The year before, celebrated Amazon's investment in a Falls Township data center."
     date: 2026-09-10
     source: "https://www.inquirer.com/politics/election/bob-harvie-ai-data-centers-stance-tv-ad-20260910.html"
-    verified: false
+    verified: true
+  - summary: "Supported Governor Shapiro's plan to regulate data centers and said the county was helping towns update their zoning."
+    date: 2026-05-04
+    source: "https://keystonenewsroom.com/news/as-data-centers-cause-stir-bucks-county-officials-weigh-support/"
+    verified: true
 sources:
   - "https://www.buckscounty.gov/192"
   - "https://www.buckscounty.gov/190/Commissioners"

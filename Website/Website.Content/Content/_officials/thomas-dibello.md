@@ -17,10 +17,10 @@ phones:
 email: "thomas@montgomerycountypa.gov"
 website: "https://www.montgomerycountypa.gov/person/thomas-dibello"
 ai_record:
-  - summary: "Supported the county's new AI guidelines ('guidelines should be put in place') while saying 'we're not at panic state yet' about warnings from tech CEOs."
-    date: 2026-09-01
+  - summary: "Said guidelines for AI companies “should be put in place,” and added “we're not at panic state yet.”"
+    date: 2026-09-17
     source: "https://www.govtech.com/artificial-intelligence/montgomery-county-pa-has-taken-a-number-of-steps-on-ai"
-    verified: false
+    verified: true
 sources:
   - "https://www.montgomerycountypa.gov/person/thomas-dibello"
   - "https://www.montgomerycountypa.gov/commissioners"

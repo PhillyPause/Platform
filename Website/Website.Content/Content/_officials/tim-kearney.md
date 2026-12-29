@@ -31,22 +31,30 @@ committees:
   - "Local Government"
   - "Transportation"
 ai_record:
-  - summary: "Voted yes on SB 649 (deepfakes as digital forgery), final passage 50-0."
-    date: 2025-06-10
-    source: "https://www.palegis.us/legislation/bills/2025/sb649"
-    verified: false
-  - summary: "Sponsor of SB 1297, a tax incentive for 'green' data centres."
-    date: 2025-09-22
-    source: "https://www.palegis.us/senate/co-sponsorship/search-results?keywords=data+center&dateStart=2025-01-01"
-    verified: false
-  - summary: "Co-sponsor of SB 1349, Digital Provenance Act."
-    date: 2026-06-01
+  - summary: "Co-sponsored SB 1507, a ban on companies using algorithms to fix prices. It never got a vote in the full Senate."
+    date: 2026-10-27
+    source: "https://www.palegis.us/legislation/bills/2025/sb1507"
+    verified: true
+  - summary: "Voted for SB 806, now Act 99 of 2026, which makes advertisers say so when AI-made content could mislead buyers. It passed the Senate 48-2."
+    date: 2026-06-10
+    source: "https://www.palegis.us/senate/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=421"
+    verified: true
+  - summary: "Co-sponsored SB 1349, the Digital Provenance Act, which would make AI companies offer a free tool that shows whether content was made by AI. It never got a vote in the full Senate."
+    date: 2026-06-04
     source: "https://www.palegis.us/legislation/bills/2025/sb1349"
-    verified: false
-  - summary: "Voted yes on SB 1090, the SAFECHAT Act (AI chatbot safeguards for minors: disclose the bot is not human, break reminders, crisis-resource referrals); passed Senate 49-1 with Sen. Doug Mastriano the only no vote."
+    verified: true
+  - summary: "Sponsored SB 1297, adding “green” requirements to the state tax break for data centers. It never got a vote in the full Senate."
+    date: 2026-04-23
+    source: "https://www.palegis.us/legislation/bills/2025/sb1297"
+    verified: true
+  - summary: "Voted for SB 1090, the SAFECHAT Act, safeguards for children who use AI chatbots. It passed the Senate 49-1; the House never voted on it."
     date: 2026-03-17
-    source: "https://www.altoonamirror.com/news/local-news/2026/03/pa-senate-ai-chatbot-safety-bill-passes/"
-    verified: false
+    source: "https://www.palegis.us/senate/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=332"
+    verified: true
+  - summary: "Voted for SB 649, now Act 35 of 2025, which makes it a crime to pass off a deepfake as real in order to defraud or injure someone. It passed the Senate 50-0."
+    date: 2025-06-10
+    source: "https://www.palegis.us/senate/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=103"
+    verified: true
 sources:
   - "https://www.palegis.us/senate/members/bio/1800/sen-kearney"
   - "https://en.wikipedia.org/wiki/2026_Pennsylvania_Senate_election"

@@ -27,30 +27,38 @@ committees:
   - "Judiciary"
   - "Rules & Executive Nominations"
 ai_record:
-  - summary: "Circulated a memo for an 'Artificial Intelligence Safety Measures Act' modelled on Illinois: large AI developers (USD 500m+ revenue) would publish catastrophic-risk frameworks (cyberattacks, weapons, loss of control), get annual third-party audits, report safety incidents within 72 hours, and protect whistleblowers. Not yet introduced at memo date."
-    date: 2026-07-06
-    source: "https://www.palegis.us/senate/co-sponsorship/memo?memoID=48995"
-    verified: false
-  - summary: "Prime sponsor of SB 1349, the Digital Provenance Act: disclosure of AI-generated synthetic content, content-verification tools, enforcement by the Attorney General's Bureau of Consumer Protection; in Communications & Technology Committee."
-    date: 2026-06-04
-    source: "https://www.palegis.us/legislation/bills/2025/sb1349"
-    verified: false
-  - summary: "Co-author with Sen. Nick Miller of a memo to prohibit AI from providing mental-health therapy."
+  - summary: "Proposed with Sen. Miller to keep AI from giving mental-health therapy."
     date: 2026-09-16
     source: "https://www.palegis.us/senate/co-sponsorship/memo?memoID=49244"
-    verified: false
-  - summary: "Voted yes on SB 649 (deepfakes as digital forgery), final passage 50-0; co-sponsor of SB 293 (AI workforce report)."
-    date: 2025-06-10
-    source: "https://www.palegis.us/legislation/bills/2025/sb649"
-    verified: false
-  - summary: "Voted yes on SB 1090, the SAFECHAT Act (AI chatbot safeguards for minors: disclose the bot is not human, break reminders, crisis-resource referrals); passed Senate 49-1 with Sen. Doug Mastriano the only no vote."
+    verified: true
+  - summary: "Proposed the Artificial Intelligence Safety Measures Act: the largest AI developers would plan for catastrophic risks, get outside audits every year, report serious incidents and protect whistleblowers. It was not introduced before the session ended."
+    date: 2026-07-06
+    source: "https://www.palegis.us/senate/co-sponsorship/memo?memoID=48995"
+    verified: true
+  - summary: "Voted for SB 806, now Act 99 of 2026, which makes advertisers say so when AI-made content could mislead buyers. It passed the Senate 48-2."
+    date: 2026-06-10
+    source: "https://www.palegis.us/senate/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=421"
+    verified: true
+  - summary: "Sponsored SB 1349, the Digital Provenance Act, which would make AI companies offer a free tool that shows whether content was made by AI. It never got a vote in the full Senate."
+    date: 2026-06-04
+    source: "https://www.palegis.us/legislation/bills/2025/sb1349"
+    verified: true
+  - summary: "Voted for SB 1090, the SAFECHAT Act, safeguards for children who use AI chatbots. It passed the Senate 49-1; the House never voted on it."
     date: 2026-03-17
-    source: "https://www.altoonamirror.com/news/local-news/2026/03/pa-senate-ai-chatbot-safety-bill-passes/"
-    verified: false
-  - summary: "Co-sponsor of SB 1113 (Pisciottano) regulating AI use by health-care facilities, insurers and Medicaid/CHIP managed-care plans; in Institutional Sustainability & Innovation Committee."
+    source: "https://www.palegis.us/senate/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=332"
+    verified: true
+  - summary: "Co-sponsored SB 1113, rules for how health-care facilities, insurers and Medicaid plans use AI. It never got a vote in the full Senate."
     date: 2026-01-09
     source: "https://www.palegis.us/legislation/bills/2025/sb1113"
-    verified: false
+    verified: true
+  - summary: "Voted for SB 649, now Act 35 of 2025, which makes it a crime to pass off a deepfake as real in order to defraud or injure someone. It passed the Senate 50-0."
+    date: 2025-06-10
+    source: "https://www.palegis.us/senate/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=103"
+    verified: true
+  - summary: "Co-sponsored SB 293, a state report on AI and Pennsylvania's workforce. It never got a vote in the full Senate."
+    date: 2025-05-12
+    source: "https://www.palegis.us/legislation/bills/2025/sb293"
+    verified: true
 sources:
   - "https://www.palegis.us/senate/members/bio/1799/sen-collett"
   - "https://www.palegis.us/senate/co-sponsorship/search-results?keywords=artificial+intelligence&dateStart=2025-01-01"
