@@ -251,7 +251,7 @@
               ?? _people.FirstOrDefault(p => p.Id == _last?.ContactId)
               ?? _people.FirstOrDefault();
 
-        if (NeverContact.Matches(_org.Name, _org.Website)) _stop = "PhillyPause does not contact this organisation.";
+        if (NeverContact.Matches(_org.Name, _org.Website)) _stop = "PhillyPause does not contact this organization.";
         else if (_ask is { } ask
                  && PartnerRules.Apply(ask.Status, ask.FollowedUpOn is not null, PartnerRules.StepForWriting(ask.Status)) is AskMove.Refused no) _stop = no.Why;
 

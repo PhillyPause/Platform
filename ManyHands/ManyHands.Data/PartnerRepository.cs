@@ -303,7 +303,7 @@ public sealed class PartnerRepository(NpgsqlDataSource db)
         var org = await GetRowAsync(conn, tx, organizationId, ct, forUpdate: true);
         if (org?.Stage is not { } stage) return new RecordResult.NotFound();
         if (NeverContact.Matches(org.Name, org.Website))
-            return new RecordResult.Refused("PhillyPause does not contact this organisation.");
+            return new RecordResult.Refused("PhillyPause does not contact this organization.");
 
         var note = Blank(entry.Note);
         if (entry.Step == PartnerStep.Note && note is null)

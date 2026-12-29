@@ -212,7 +212,7 @@
         [StringLength(ActivitySlug.MaxLength, ErrorMessage = "Keep the address to 60 characters.")]
         public string? Slug { get; set; }
 
-        [Required(ErrorMessage = "Give it a title volunteers will recognise.")]
+        [Required(ErrorMessage = "Give it a title volunteers will recognize.")]
         [StringLength(200, ErrorMessage = "That title is too long.")]
         public string Title { get; set; } = string.Empty;
 

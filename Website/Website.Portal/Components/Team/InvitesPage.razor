@@ -148,7 +148,7 @@
                 "revoke" => await Invites.RevokeAsync(inviteId),
                 _ => false
             };
-            _notice = done ? (parts[0] == "resend" ? "Sent again, with a fresh link." : "Cancelled. The link no longer works.") : null;
+            _notice = done ? (parts[0] == "resend" ? "Sent again, with a fresh link." : "Canceled. The link no longer works.") : null;
         }
 
         _invites = await Invites.ListAsync();
@@ -180,7 +180,7 @@
         InviteState.Sent => $"sent {LocalTime.ToLocal(invite.SentAt ?? invite.CreatedAt):MMM d}",
         InviteState.Accepted => $"joined {LocalTime.ToLocal(invite.AcceptedAt!.Value):MMM d}",
         InviteState.Expired => "expired",
-        _ => "cancelled"
+        _ => "canceled"
     };
 
     private sealed class SendInput

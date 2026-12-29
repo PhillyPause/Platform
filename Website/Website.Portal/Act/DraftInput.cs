@@ -12,7 +12,7 @@ public sealed class DraftInput
     public string Name { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Where you live is what makes you a constituent.")]
-    [StringLength(80, ErrorMessage = "A neighbourhood or town and a zip code is plenty.")]
+    [StringLength(80, ErrorMessage = "A neighborhood or town and a zip code is plenty.")]
     public string Place { get; set; } = string.Empty;
 
     [StringLength(StoryLimit, ErrorMessage = "A sentence or two is best; this is more than a page.")]

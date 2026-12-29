@@ -236,7 +236,7 @@ public sealed class DeepInfraDrafter(
         - Put the constituent's own reasons first, in their words where you can.
         - Make exactly one clear request: the ask you are given, worded naturally.
         - End by asking where the official stands.
-        - Do not mention AI assistance, PhillyPause, or any organisation unless the constituent's notes do.
+        - Do not mention AI assistance, PhillyPause, or any organization unless the constituent's notes do.
         {(kind == DraftKind.Email
             ? "- Format: the first line is 'Subject: ' and a subject of under ten words. Then a blank line, then the letter, "
               + "beginning 'Dear <salutation>,' and signed with the constituent's name and place. At most 220 words."
