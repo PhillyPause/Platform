@@ -24,7 +24,7 @@ Short, because there is not much to say.
 
 ## Contacting your representatives
 
-The [action centre](/act) needs to know a little about you to help, and
+The [action center](/act) needs to know a little about you to help, and
 keeps none of it:
 
 - **Your address**, if you type it to find who represents you, goes to the
@@ -56,7 +56,7 @@ What we do **not** do with it:
 
 - Sell, rent or share it with anyone.
 - Use it to track you across other websites.
-- Add you to anything else, or pass you to another organisation.
+- Add you to anything else, or pass you to another organization.
 
 Ask us and we will tell you exactly what we hold about you, or delete it. You
 do not need to give a reason.

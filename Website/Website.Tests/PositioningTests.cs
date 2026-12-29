@@ -41,9 +41,7 @@ public class PositioningTests
     private static readonly string[] AllowedDenials =
     [
         "not a local group of PauseAI US",
-        "local group of any national organisation",
-        "a local group of any national organisation",
-        "local group of any national organization" // the press kit's spelling
+        "local group of any national organization"
     ];
 
     [Theory]

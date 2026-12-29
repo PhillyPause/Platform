@@ -23,4 +23,4 @@ verified: false
 updated: 2026-11-20
 ---
 
-A former civil-rights and criminal-defence lawyer first elected district attorney in 2017 on a criminal-justice-reform platform. He won a third term in November 2025, defeating Pat Dugan in both the Democratic primary and the general election.
+A former civil-rights and criminal-defense lawyer first elected district attorney in 2017 on a criminal-justice-reform platform. He won a third term in November 2025, defeating Pat Dugan in both the Democratic primary and the general election.

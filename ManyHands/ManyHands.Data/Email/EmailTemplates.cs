@@ -89,7 +89,7 @@ public static class EmailTemplates
                 Activity(site, activity, "See the activity page for timing"),
                 Guide(site, activity),
                 BringAFriend(site, activity),
-                Linked("Can no longer make it? ", "Let the organizers know by cancelling", site.Link(ManyHandsPaths.Me))
+                Linked("Can no longer make it? ", "Let the organizers know by canceling", site.Link(ManyHandsPaths.Me))
             ],
             WayOut(unsubscribeUrl), activity.Feature);
 

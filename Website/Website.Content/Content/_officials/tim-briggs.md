@@ -75,6 +75,6 @@ verified: false
 updated: 2026-11-21
 ---
 
-Democrat representing part of Montgomery County. In 2025-26 he chaired the House Judiciary Committee, which handles criminal-law measures such as deepfake offences.
+Democrat representing part of Montgomery County. In 2025-26 he chaired the House Judiciary Committee, which handles criminal-law measures such as deepfake offenses.
 
 Also: Judiciary Committee (Chair, 2025-26).

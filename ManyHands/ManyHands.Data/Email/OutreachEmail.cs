@@ -105,7 +105,7 @@ public sealed class OutreachEmail(
         var to = letter.To.Trim();
         var organization = letter.OrganizationId is Guid org ? await crm.GetOrganizationAsync(org, ct) : null;
         if (NeverContact.MatchesAddress(to) || NeverContact.Matches(organization?.Name, organization?.Website))
-            return new OutreachResult.Refused("PhillyPause does not contact this organisation.");
+            return new OutreachResult.Refused("PhillyPause does not contact this organization.");
 
         var ask = letter.EngagementId is Guid engagement ? await partners.GetAskAsync(engagement, ct) : null;
         var step = ask is null ? PartnerStep.Note : PartnerRules.StepForWriting(ask.Status);

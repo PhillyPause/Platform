@@ -163,6 +163,9 @@ mail arrives pre-sorted — a bare `mailto:` is a bug.
 - Attribution is **structural, not editorial**: `<SourceCredit>` renders the
   five elements CC BY 4.0 requires from frontmatter. A page with `source:` and
   no credit fails a test.
+- **American spelling in everything a reader sees**: pages, emails, papers.
+  Quotations keep the spelling of their source. Code names and these docs may
+  differ.
 - **Static server rendering is the default.** A page becomes
   `InteractiveWebAssembly` only when it genuinely needs interactivity. Every
   such opt-in costs the reader a WASM download; justify it.

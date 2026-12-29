@@ -70,7 +70,7 @@ public sealed class VolunteerDataRepository(NpgsqlDataSource db)
             """
             SELECT a.title AS activity,
                    a.starts_at,
-                   CASE g.status WHEN 0 THEN 'Confirmed' WHEN 1 THEN 'Waitlisted' ELSE 'Cancelled' END AS status,
+                   CASE g.status WHEN 0 THEN 'Confirmed' WHEN 1 THEN 'Waitlisted' ELSE 'Canceled' END AS status,
                    g.checked_in_at,
                    g.created_at AS signed_up_at
             FROM signups g

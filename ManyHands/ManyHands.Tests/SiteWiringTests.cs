@@ -13,7 +13,8 @@ namespace ManyHands.Tests;
 [Collection(DatabaseCollection.Name)]
 public sealed class SiteWiringTests(DatabaseFixture db) : IAsyncLifetime
 {
-    private const string StaticEventDay = "Saturday 30 January";
+    // With its closing tag: the rally banner gives the same day, followed by the year.
+    private const string StaticEventDay = "Saturday, January 30</div>";
     private const string StaticEventName = "Regulate AI Now!!";
 
     private PortalFactory _portal = null!;

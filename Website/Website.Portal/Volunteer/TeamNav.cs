@@ -30,7 +30,7 @@ public static class TeamNav
     [
         new("My page", ManyHandsPaths.Me, Symbols.Person),
         new("Public events", ManyHandsPaths.Events, Symbols.Public),
-        new("Action centre", "/act", Symbols.Campaign),
+        new("Action center", "/act", Symbols.Campaign),
         new("Front page", "/", Symbols.Home)
     ];
 

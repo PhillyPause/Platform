@@ -18,7 +18,7 @@ Everyone who represents you can do something. They cannot all do the same thing,
 
 **The General Assembly**, 50 senators and 203 representatives, can pass Pennsylvania's own AI laws. States have already done so: California and New York have both passed laws requiring the largest AI developers to publish safety plans and report serious incidents. Pennsylvania has so far legislated on deepfakes and AI-generated abuse material, not on the systems themselves.
 
-**The Governor** signs or vetoes those bills, sets the state's own use of AI, and leads on where the state wants data centres built.
+**The Governor** signs or vetoes those bills, sets the state's own use of AI, and leads on where the state wants data centers built.
 
 **The Attorney General** enforces consumer-protection law, which already covers some of what AI products do to people.
 
@@ -26,10 +26,10 @@ Everyone who represents you can do something. They cannot all do the same thing,
 
 **Philadelphia's Mayor and City Council**, 17 members, ten for districts and seven at large, can hold hearings, pass resolutions that put the city on the record, and set the rules for the city's own use of AI.
 
-**The counties**: Bucks, Chester and Montgomery are run by three-member boards of commissioners, and Delaware County by a five-member council. They can pass resolutions and set their own use of AI. Where data centres go is mostly decided by townships and boroughs, with county planning commissions advising.
+**The counties**: Bucks, Chester and Montgomery are run by three-member boards of commissioners, and Delaware County by a five-member council. They can pass resolutions and set their own use of AI. Where data centers go is mostly decided by townships and boroughs, with county planning commissions advising.
 
 A resolution from a city or county does not change federal law. It does tell your members of Congress that their own voters, and the officials who know those voters best, are paying attention.
 
 ## So, who first?
 
-Congress. That is where a pause would be decided. Then Harrisburg, then home. The [action centre](/act) shows you all of them for your address, in that order.
+Congress. That is where a pause would be decided. Then Harrisburg, then home. The [action center](/act) shows you all of them for your address, in that order.

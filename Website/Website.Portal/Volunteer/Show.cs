@@ -79,6 +79,6 @@ public static class Show
     {
         SignupStatus.Confirmed => "Signed up",
         SignupStatus.Waitlisted => "On the waitlist",
-        _ => "Cancelled"
+        _ => "Canceled"
     };
 }
